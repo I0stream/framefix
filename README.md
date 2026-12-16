@@ -5,7 +5,7 @@
 
 We looked at the Steam Frame, looked at the empty air in front of us, and had a thought so profound we had to sit down. **What if that was our entire desk?**
 
-Now we can hang two 1080p displays in midair, float a window off the desktop, switch workspaces by voice, and ask Codex a question without keeping a terminal open. Then we say **“Hey Frame”**, hear the chime, say **“hide screens”**, and our entire monitor budget disappears.
+Now we can hang two 1080p displays in midair, float a window off the desktop, switch workspaces by voice, and ask Codex a question without keeping a terminal open. Then we say **“Frame”**, hear the chime, say **“hide screens”**, and our entire monitor budget disappears.
 
 Yes, we put a voice command on the thing we just spent hours building so we could make it go away. **Visionaries.** Please allow a moment for the applause to die down.
 
@@ -46,12 +46,12 @@ Frametop Settings is the control panel for displays, layout profiles, voice, con
 
 ## Offline command sheet
 
-Say **Hey Frame**, wait for the chime, then say **show commands** or **open command sheet**. The sheet detaches from the dashboard grid so you can move it with the grab bar. **Show commands** preserves the position of a free-floating sheet. Say **center commands** to bring it back about a metre in front of you. The **Framefix Commands** launcher and `./sheet.py` also open a searchable Qt viewer. It reads the command tables directly from COMMANDS.md at launch. No browser or GitHub login is required. Press Ctrl+F to search and Escape to close. Run `./sheet.py install` to refresh the launcher after moving this checkout or `./sheet.py remove` to remove it.
+Say **Frame**, wait for the chime, then say **show commands** or **open command sheet**. The sheet detaches from the dashboard grid so you can move it with the grab bar. **Show commands** preserves the position of a free-floating sheet. Say **center commands** to bring it back about a metre in front of you. The **Framefix Commands** launcher and `./sheet.py` also open a searchable Qt viewer. It reads the command tables directly from COMMANDS.md at launch. No browser or GitHub login is required. Press Ctrl+F to search and Escape to close. Run `./sheet.py install` to refresh the launcher after moving this checkout or `./sheet.py remove` to remove it.
 
 When **open browser** needs a new Frametop window, Framefix launches the Chromium Flatpak with a separate user data directory named `framefix-frametop`. That profile starts without your native sign-ins. Existing Frametop windows are reused until closed. Standard desktop shortcuts, external links and your default browser settings are unchanged. If Chromium reports profile errors, save your work and close duplicate browser instances normally before reopening. Avoid deleting browser data or lock files while Chrome is running.
 
 ## Voice
-Say **Hey Frame**, wait for the little 988 Hz chime, then say **open browser**. That's it. We measured our genius in hertz.
+The default keyword boost is 1.575, up 5% from Frametop’s 1.5. Say **Frame**, wait for the little 988 Hz chime, then say **open browser**. That's it. We measured our genius in hertz.
 
 | Say after the chime | What happens |
 | --- | --- |
@@ -60,7 +60,7 @@ Say **Hey Frame**, wait for the little 988 Hz chime, then say **open browser**. 
 | **Hide second screen** or **Show second screen** | Change the second panel’s visibility |
 | **Workspace Focus** or **Workspace Work** | Switch between one centered display and two angled displays |
 
-You can also press **Meta+Shift+H** with the input relay active or use **Hide/Show Screens** in the Frametop menu. If you already have custom voice settings, choose **Hey Frame** and enable sounds in Frametop Settings → Voice.
+You can also press **Meta+Shift+H** with the input relay active or use **Hide/Show Screens** in the Frametop menu. If you already have custom voice settings, choose **Frame** and enable sounds in Frametop Settings → Voice.
 
 ### Capture the moment
 
@@ -74,7 +74,7 @@ Say **start recording**, **stop recording**, or **take a screenshot**. Even “C
 - Codex followed by a question. Approve the prompt on the desktop. A background read-only Codex job uses the installed CLI account and can send project context to Codex. Cancel Codex and interrupt Codex stop the current job. Show transcript displays completed turns.
 - project followed by a configured lowercase name. The default is framefix. An optional ~/.config/framefix-projects.json replaces the mapping, e.g. `{"framefix":"~/Desktop/framefix"}`.
 
-After “Hey Frame”, active Chromium and Spotify streams dip while the voice service listens and transcribes. PipeWire's master volume and the wake chime stay unchanged. The local user service uses `pactl` and Frametop Voice events. It restores levels on completion, disconnect or timeout and skips streams you adjusted manually. Use `./ducking remove` or `./ducking install` to disable or enable it.
+After “Frame”, active Chromium and Spotify streams dip while the voice service listens and transcribes. PipeWire's master volume and the wake chime stay unchanged. The local user service uses `pactl` and Frametop Voice events. It restores levels on completion, disconnect or timeout and skips streams you adjusted manually. Use `./ducking remove` or `./ducking install` to disable or enable it.
 
 Hold left D-pad down for dictation. Change wake phrases or disable listening in Frametop Settings → Voice. Wake mode keeps the microphone open locally. Frametop can log recognized commands to its journal and unmatched commands under ~/.local/state/frametop/voice. Avoid dictating secrets. Codex history is under ~/.local/state/framefix/assistant and the CLI's own storage. The helper scripts run from this checkout. Run ./configure again after moving it, removing the stale voice entry first.
 

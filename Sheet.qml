@@ -18,7 +18,7 @@ ApplicationWindow {
         anchors.fill: parent
         anchors.margins: 24
         spacing: 14
-        Label { text: "Hey Frame"; font.pixelSize: 32; font.bold: true; color: "#84e5cc" }
+        Label { text: "Frame"; font.pixelSize: 32; font.bold: true; color: "#84e5cc" }
         Label {
             text: "Wait for the chime, then say a command."
             font.pixelSize: 19; color: "#d3dfee"; wrapMode: Text.Wrap

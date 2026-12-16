@@ -1,6 +1,6 @@
 # Framefix voice commands
 
-Say **Hey Frame**, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. It does not confirm that the action succeeded.
+Say **Frame**, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. It does not confirm that the action succeeded.
 
 ## Capture
 
@@ -10,7 +10,7 @@ Say **Hey Frame**, wait for the short high chime, then speak. The wake detector 
 | **Stop recording** · Stop the recording · Finish recording | Finalize the video started by Framefix |
 | **Take a screenshot** · Make a screenshot · Grab a screen shot · Screenshot | Save a PNG of the headset view |
 
-Try **“Hey Frame, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
+Try **“Frame, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
 
 Videos go to `~/Videos/framecorder/` and may sync to devices paired with Framecorder. Screenshots go to `~/Pictures/Framefix/`. A screenshot takes the first frame of a short silent temporary video. Finish recording before taking a screenshot. If you started recording from Framecorder's own dashboard, use that dashboard to stop it.
 
@@ -27,7 +27,7 @@ Videos go to `~/Videos/framecorder/` and may sync to devices paired with Frameco
 | **Volume up** · Volume down | Change headset output by five percentage points |
 | **Mute** · Unmute | Silence or restore headset output, including the wake chime |
 
-**Music while listening.** Say **Hey Frame**, wait for the chime and music dip, then say **next song**. Active Chromium and Spotify audio dips while the command is heard and transcribed. It returns afterward, on a timeout or on disconnection. Master volume stays unchanged. Other audio playing through Chromium can dip too. The wake phrase itself must still be heard over the music. From the project folder run `./ducking remove` to disable this behavior or `./ducking install` to restore it.
+**Music while listening.** Say **Frame**, wait for the chime and music dip, then say **next song**. Active Chromium and Spotify audio dips while the command is heard and transcribed. It returns afterward, on a timeout or on disconnection. Master volume stays unchanged. Other audio playing through Chromium can dip too. The wake phrase itself must still be heard over the music. From the project folder run `./ducking remove` to disable this behavior or `./ducking install` to restore it.
 
 Chromium can expose the active media tab without naming its website. If Spotify is in a browser, another active tab may receive the command. With multiple matching players, Framefix skips the action.
 

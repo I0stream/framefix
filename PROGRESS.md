@@ -29,3 +29,6 @@ Verified that both voice routes open the same floating Qt command viewer, and bo
 
 ## Command sheet placement
 The command sheet was snapping to dashboard columns on release. The Frametop launch path now detaches the sheet from the grid and supports Center commands. Live checks confirmed a free-floating panel about a metre ahead, unchanged desktop poses and no repositioning on repeated Show commands. The next controller drag ended without a tile snap in the log. 78 tests passed.
+
+## Single-word wake
+Verified the running keyword file contains FRAME with boost 1.575 and threshold 0.25. The microphone, wake detector and music ducking service are active. All 78 tests passed. Physical detection accuracy remains unmeasured.

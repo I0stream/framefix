@@ -99,7 +99,8 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
             v.configure(True)
             data = json.loads(v.CONFIG.read_text())
             self.assertTrue(data["wake_word"] and data["sounds"])
-            self.assertEqual(data["wake_phrases"], ["HEY FRAME"])
+            self.assertEqual(data["wake_phrases"], ["FRAME"])
+            self.assertEqual(data["advanced"]["wake"]["boost"], 1.575)
             commands, errors = voice_commands.parse(data["commands"])
             self.assertFalse(errors)
             for phrase in ("Pause Spotify.", "Play Spotify", "Resume music"):
@@ -116,12 +117,12 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
             commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
             self.assertFalse(errors)
             for request, action in [
-                ("Hey Frame can you uhh do the thing, like uh make a screenshot", "screenshot"),
+                ("Frame can you uhh do the thing, like uh make a screenshot", "screenshot"),
                 ("Can you take a screen shot for me?", "screenshot"),
                 ("Grab a quick screenshot please.", "screenshot"),
                 ("Start a recording", "start"), ("Record my screen", "start"),
                 ("Please stop the screen recording", "stop"), ("Finish recording", "stop")]:
-                text, _ = voice_commands.strip_wake(request, ["HEY FRAME"])
+                text, _ = voice_commands.strip_wake(request, ["FRAME"])
                 hit = voice_commands.match(text, commands)
                 self.assertIsNotNone(hit, request)
                 self.assertEqual(v.route(" ".join(hit.argv[2:]))[-1],action)

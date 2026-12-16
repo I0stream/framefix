@@ -89,7 +89,9 @@ def configure(enable):
                        "cancel codex", "interrupt codex", "show transcript", *MEDIA, *phrases.LEADS, "next", "previous", "skip", "last", "spotify"]:
             commands.append({"say": [phrase], "run": prefix + [phrase]})
         data.setdefault("wake_word", True)
-        data.setdefault("wake_phrases", ["HEY FRAME"])
+        if "wake_phrases" not in data:
+            data["wake_phrases"] = ["FRAME"]
+            data.setdefault("advanced", {}).setdefault("wake", {}).setdefault("boost", 1.575)
         data.setdefault("sounds", True)
     data["commands"] = commands
     with tempfile.NamedTemporaryFile("w", dir=CONFIG.parent, delete=False) as f:
