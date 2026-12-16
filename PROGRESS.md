@@ -45,3 +45,6 @@ A 12-second transient user-identity broker test with process-only privileges and
 
 ## Directional mouse navigation
 Built a separate Frametop 0.4.2 pointer helper and staged a user service override. Checked its container libraries, four directions, staggered and differently sized panels, launch fallback, and an offscreen QML Steam button with a mock action. Steam's live menu interface check passed. Opening the sheet now preserves desktop visibility. The current SteamVR session lacks the pointer driver and has an inactive input relay. Both are configured for next launch. Physical movement and dashboard clicks remain unverified.
+
+## Status testing checklist
+Future status reports include prioritized tests, prerequisites and pass criteria, split between physical headset checks and automated verification.

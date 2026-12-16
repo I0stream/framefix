@@ -10,5 +10,6 @@ Keep COMMANDS.md current when voice behavior changes. Include natural phrases, l
 When the owner says "status" in chat, give a concise project-wide report. Check ROADMAP.md, PROGRESS.md, recent commits and the working tree first. Use these sections.
 - **Where we are** — summarize what works and what changed. Separate live verification, simulations and untested work.
 - **What needs doing next** — prioritize immediate actions, blockers and any owner input needed.
+- **What we need to test** — give a prioritized checklist with steps and expected results. Separate physical headset checks for the owner from automated checks I can run. Flag prerequisites, interruptions and unverified results.
 - **What remains** — cover outstanding milestones and acceptance tests across the full project.
 - **What's missing from the vision** — give your own assessment of overlooked needs, why they matter and practical suggestions. Label proposals separately from agreed scope.
