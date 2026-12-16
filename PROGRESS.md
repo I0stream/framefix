@@ -32,3 +32,7 @@ The command sheet was snapping to dashboard columns on release. The Frametop lau
 
 ## Single-word wake
 Verified the running keyword file contains FRAME with boost 1.575 and threshold 0.25. The microphone, wake detector and music ducking service are active. All 78 tests passed. Physical detection accuracy remains unmeasured.
+
+## 2026-12-16 — Near-object occlusion
+
+Measured unmodified Room View and benchmarked Frametop hand and forearm projection and offscreen compositing. Added [offline geometry and matching checks](occlusion/README.md) for a one-foot foreground and four-foot panel. All probes and the project checks passed. OpenVR camera metadata was insufficient for stereo capture. Live camera testing awaits authorization. No desktop or compositor changes deployed.
