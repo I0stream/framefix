@@ -39,3 +39,6 @@ Measured unmodified Room View and benchmarked Frametop hand and forearm projecti
 
 ## Project reporting
 Added a standing chat shortcut for “status” covering verified progress, next actions, remaining work and independent recommendations.
+
+## Live camera access
+A 12-second transient user-identity broker test with process-only privileges and isolated temporary buffers received both Arcturus luma feeds at 2 fps idle by the final sample and four tracking feeds near 30 fps. The broker reported half-size copies and stale samples. It exited cleanly at the time limit, leaving no shared ring or file capabilities. No images recorded. Next measure matched timestamps at operating rate and verify active crop, eye order and alignment. Live occlusion remains off.
