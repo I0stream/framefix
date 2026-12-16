@@ -26,3 +26,6 @@ Added Next and Previous with MPRIS capability checks. Verified that both target 
 
 ## Offline commands and Chromium profiles
 Verified that both voice routes open the same floating Qt command viewer, and both command prefixes loaded. The viewer uses local Markdown tables. New voice-launched Chromium instances request separate Frametop user data. Existing browser sessions and system-wide link handling are unchanged. Separate profile launch arguments were tested without starting another browser. 75 automated tests passed.
+
+## Command sheet placement
+The command sheet was snapping to dashboard columns on release. The Frametop launch path now detaches the sheet from the grid and supports Center commands. Live checks confirmed a free-floating panel about a metre ahead, unchanged desktop poses and no repositioning on repeated Show commands. The next controller drag ended without a tile snap in the log. 78 tests passed.

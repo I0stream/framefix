@@ -35,6 +35,7 @@ Chromium can expose the active media tab without naming its website. If Spotify 
 
 | Say | Result |
 | --- | --- |
+| **Center commands** · Centre commands | Bring the command sheet in front of you. Drag its grab bar to leave it where you want. |
 | **Show commands** · Open command sheet | Search this sheet offline in Framefix Commands |
 | **Open browser** · Open Chromium · Open Chrome | Reuse an existing Frametop Chromium window or launch one with a separate browser profile |
 | **Close browser** | Ask a single matching browser window to close |

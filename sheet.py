@@ -39,6 +39,8 @@ Terminal=false
 if __name__ == "__main__":
     if sys.argv[1:] in (["install"], ["remove"]):
         launcher(sys.argv[1] == "remove")
+    elif sys.argv[1:] != ["--viewer"] and os.environ.get("XDG_RUNTIME_DIR", "").endswith("/frametop"):
+        os.execv(sys.executable, [sys.executable, str(HERE / "panels.py"), "open", "framefix-commands"])
     else:
         data = list(rows((HERE / "COMMANDS.md").read_text()))
         os.execv("/usr/bin/qml6", ["qml6", str(HERE / "Sheet.qml"), "--", json.dumps(data)])

@@ -46,7 +46,7 @@ Frametop Settings is the control panel for displays, layout profiles, voice, con
 
 ## Offline command sheet
 
-Say **Hey Frame**, wait for the chime, then say **show commands** or **open command sheet**. The **Framefix Commands** launcher and `./sheet.py` also open a searchable Qt viewer. It reads the command tables directly from COMMANDS.md at launch. No browser or GitHub login is required. Press Ctrl+F to search and Escape to close. Run `./sheet.py install` to refresh the launcher after moving this checkout or `./sheet.py remove` to remove it.
+Say **Hey Frame**, wait for the chime, then say **show commands** or **open command sheet**. The sheet detaches from the dashboard grid so you can move it with the grab bar. **Show commands** preserves the position of a free-floating sheet. Say **center commands** to bring it back about a metre in front of you. The **Framefix Commands** launcher and `./sheet.py` also open a searchable Qt viewer. It reads the command tables directly from COMMANDS.md at launch. No browser or GitHub login is required. Press Ctrl+F to search and Escape to close. Run `./sheet.py install` to refresh the launcher after moving this checkout or `./sheet.py remove` to remove it.
 
 When **open browser** needs a new Frametop window, Framefix launches the Chromium Flatpak with a separate user data directory named `framefix-frametop`. That profile starts without your native sign-ins. Existing Frametop windows are reused until closed. Standard desktop shortcuts, external links and your default browser settings are unchanged. If Chromium reports profile errors, save your work and close duplicate browser instances normally before reopening. Avoid deleting browser data or lock files while Chrome is running.
 

@@ -162,4 +162,33 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
         self.assertTrue(any("Next song" in row[1] for row in rows))
         self.assertEqual(v.route("show commands"),v.route("open command sheet"))
         self.assertEqual(v.route("show commands")[-1],panels.SHEET)
-        self.assertEqual(panels.launch_args(panels.SHEET)[-1],str(sheet.HERE / "sheet.py"))
+        self.assertEqual(panels.launch_args(panels.SHEET)[-2:],[str(sheet.HERE / "sheet.py"), "--viewer"])
+
+    def test_free_sheet(self):
+        from unittest.mock import Mock
+        sock = Mock()
+        def ask(cmd):
+            if cmd == "get 7":
+                return "ok " + "0 " * 15 + "tiled"
+            if cmd == "head":
+                return "ok 1 1.6 2 90"
+            return "ok"
+        sock.ask.side_effect = ask
+        panels.position_sheet(sock, 7, False)
+        self.assertEqual([c.args[0] for c in sock.ask.call_args_list],
+                         ["get 7","anchor 7 off","head","place 7 0.0500 1.5200 2.0000 90.00 -5 0"])
+        sock.reset_mock()
+        sock.ask.side_effect = lambda cmd: "ok " + "0 " * 15 + "none"
+        panels.position_sheet(sock, 7, False)
+        sock.ask.assert_called_once_with("get 7")
+
+    def test_refloat_sheet(self):
+        docked = dict(id="sheet",panel=1,floating=False)
+        floating = dict(id="sheet",panel=6,floating=True)
+        with patch.object(panels.sp,"run") as run, patch.object(panels,"windows",return_value=[floating]):
+            self.assertEqual(panels.float_sheet(docked),floating)
+            self.assertEqual(run.call_args.args[0],[panels.FLOAT,"float","sheet"])
+
+    def test_center_commands(self):
+        self.assertEqual(v.route("Center commands"), v.route("Centre commands"))
+        self.assertEqual(v.route("Center commands")[-2:], ["center",panels.SHEET])
