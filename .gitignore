@@ -1,0 +1,10 @@
+__pycache__/
+.env
+.env.*
+*.pem
+*.key
+*.wav
+*.mp4
+*.log
+.transcripts/
+*.local.json

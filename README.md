@@ -1,0 +1,74 @@
+# FRAMEFIX 🚀
+### Two monitors. Zero monitor arms. An absolutely insufferable team of visionaries.
+
+We looked at the Steam Frame, looked at the empty air in front of us, and had a thought so profound we had to sit down. **What if that was our entire desk?**
+
+Now we can hang two 1080p displays in midair, float a window off the desktop, switch workspaces by voice, and ask Codex a question without keeping a terminal open. Then we say **“Hey Frame”**, hear the chime, say **“hide screens”**, and our entire monitor budget disappears.
+
+Yes, we put a voice command on the thing we just spent hours building so we could make it go away. **Visionaries.** Please allow a moment for the applause to die down.
+
+## What actually works
+
+We’ve run two independent outputs, switched Work → Focus → Work, and verified a floating window on Steam Frame. The local wake detector and chime are configured. The Codex bridge is a read-only prototype. Physical wake accuracy, reboot restoration and Arcturus compatibility still need headset testing. Remote networking, depth occlusion and spatial speakers are on the [roadmap](ROADMAP.md). Even geniuses need a backlog.
+
+## Build it
+
+On a Steam Frame with SteamOS VR, SteamVR, Python 3, Podman, curl and unzip, clone this repository into a permanent location. Review [install](install) before running it. It downloads the pinned Frametop release and local models, sets the desktop launcher, registers a pointer driver and enables user services. Budget several GB of free space. Save your work before restarting SteamVR.
+
+```bash
+git clone https://github.com/I0stream/framefix.git
+cd framefix
+./install
+./configure
+./check ~/.local/share/frametop/releases/current
+```
+
+Restart SteamVR to load the input relay and driver. A fresh configuration enables local microphone listening. The first two profiles are created only when no layout exists.
+
+## The other visionaries
+
+| Project | Role in the build |
+| --- | --- |
+| [Frametop v0.4.2](https://github.com/Frametop/frametop/tree/v0.4.2) | The foundation. Desktop, compositor for the desktop panels, profiles, pointer, voice daemon, sounds and settings. Our installer downloads its official release. |
+| [Podman](https://github.com/containers/podman) and [Distrobox](https://github.com/89luca89/distrobox) | Rootless container runtime and integration used by Frametop |
+| [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [Silero VAD](https://github.com/snakers4/silero-vad) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Local speech components supplied through Frametop |
+| [OpenAI Codex](https://github.com/openai/codex) | Optional. Install and sign in separately. The bridge expects the CLI at `~/.local/bin/codex`. |
+| [Frametop Mac host kit](https://github.com/Frametop/frametop/tree/v0.4.2/host/macos) and [Windows host kit](https://github.com/Frametop/frametop/tree/v0.4.2/host/windows) | Optional upstream companions for remote displays. Keep hosts private. |
+
+The [research list](ROADMAP.md) covers Tailscale, FrameDock, Arcturus and experimental passthrough projects. Third-party code and models remain under their respective licenses.
+
+## Your impossibly excellent desktop
+
+Frametop Settings is the control panel for displays, layout profiles, voice, controller bindings and power. Native Desktop remains available under Launch a program. Work starts with two 1080p panels in an arc. Focus centers one and hides the second. Save changes with Layout & profiles, including any floating apps you want reopened. Profiles use head-relative placement. Work is the startup profile until changed.
+
+## Voice
+Say **Hey Frame**, wait for the little 988 Hz chime, then say **open browser**. That's it. We measured our genius in hertz.
+
+| Say after the chime | What happens |
+| --- | --- |
+| **Hide screens** | Temporarily hide the Frametop panels and leave apps running |
+| **Show screens** | Bring the panels back |
+| **Hide second screen** or **Show second screen** | Change the second panel’s visibility |
+| **Workspace Focus** or **Workspace Work** | Switch between one centered display and two angled displays |
+
+You can also press **Meta+Shift+H** with the input relay active or use **Hide/Show Screens** in the Frametop menu. If you already have custom voice settings, choose **Hey Frame** and enable sounds in Frametop Settings → Voice.
+
+### More things to say
+
+- open or close browser, files, Obsidian, Godot or remote desktop. Close requires exactly one matching window.
+- float window, dock window, workspace Focus, workspace Work
+- volume up, volume down, mute, unmute, play media or pause media. Media requires one MPRIS player on the Frametop desktop.
+- Codex followed by a question. Approve the prompt on the desktop. A background read-only Codex job uses the installed CLI account and can send project context to Codex. Cancel Codex and interrupt Codex stop the current job. Show transcript displays completed turns.
+- project followed by a configured lowercase name. The default is framefix. An optional ~/.config/framefix-projects.json replaces the mapping, e.g. `{"framefix":"~/Desktop/framefix"}`.
+
+Hold left D-pad down for dictation. Change wake phrases or disable listening in Frametop Settings → Voice. Wake mode keeps the microphone open locally. Frametop can log recognized commands to its journal and unmatched commands under ~/.local/state/frametop/voice. Avoid dictating secrets. Codex history is under ~/.local/state/framefix/assistant and the CLI's own storage. The helper scripts run from this checkout. Run ./configure again after moving it, removing the stale voice entry first.
+
+## Maintenance
+Run `./check ~/.local/share/frametop/releases/current` for regression tests. For a fresh installation run ./install then ./configure. The installer pins v0.4.2 and verifies its digest. To update, review the new release, change the version and digest together, rerun the installer and checks, then restart SteamVR when work is saved. Frametop keeps the previous release for rollback via its install.sh. No unattended upgrades.
+
+Use ./rollback preview to review removal, ./rollback disable to restore the stock desktop launcher and stop voice, or ./rollback uninstall for upstream removal keeping settings and models. If the uninstaller returns 3, reboot and repeat. This leaves Framefix files, backups and transcripts in place. Snapshots under ~/.local/state/framefix include OpenVR state. Compare individual files before restoring to avoid discarding later room calibration or preferences.
+
+## Headset acceptance
+Save open work before restarting SteamVR. Check auto-launch and two independent panels. Float a file manager, move, rotate and resize it, then save Work. Switch to Focus and back. Check both eyes with Arcturus color passthrough active. Verify voice and dictation. Restart SteamVR and later reboot to check restoration, including the floating app. Record any differences in PROGRESS.md. No depth occlusion is enabled.
+
+For a live desktop check, ./smoke temporarily switches to Focus, opens a nine-second floating test dialog, checks its window state and returns to Work. Only run this when ready to switch profiles.

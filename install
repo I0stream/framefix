@@ -1,0 +1,28 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+systemctl --user is-active steamvr.service
+work=$(mktemp -d)
+zip=${1:-$work/Frametop.zip}
+if [ $# -eq 0 ]; then
+  curl -fsSL --retry 4 https://github.com/Frametop/frametop/releases/download/v0.4.2/Frametop.zip -o "$zip"
+fi
+echo "fc22828e784dcbf0bd88b162402c0bb0e7ced4e75c7dfb7da9cb55d32b631b7e  $zip" | sha256sum -c -
+unzip -q "$zip" -d "$work"
+script=$(find "$work" -name install-release.sh -print -quit)
+test -f "$script"
+cd "$HOME"
+backup=.local/state/framefix/$(date +%s)
+mkdir -p "$backup"
+for f in .config/frametop* .config/openvr .local/share/applications/deckard-nested-desktop.desktop .config/systemd/user/*/*frametop* .bashrc; do
+  if [[ -e $f || -L $f ]]; then cp -a --parents "$f" "$backup/"; fi
+done
+echo "Snapshot $backup"
+bash "$script" --yes --no-hands --no-hand-recorder --no-gaze --no-bluetooth --no-camera --no-together
+cd ~/.local/share/frametop/releases/current
+./desktops.sh autostart on
+./desktops.sh autostart status
+systemctl --user is-enabled frametop-autostart.service
+FT_AUTOSTART_DRY=1 bash session/autostart.sh | grep 'would start'

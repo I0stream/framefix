@@ -1,0 +1,10 @@
+#!/bin/bash
+set -eu
+bash -n install
+PYTHONPATH="${1:-/tmp/framefix-source}/voice" python3 -m unittest test_voice
+tmp=$(mktemp -d)
+HOME="$tmp" python3 seed.py "${1:-/tmp/framefix-source}"
+cd "${1:-/tmp/framefix-source}"
+python3 session/tests/test_autostart.py
+python3 -m unittest discover -s layout/tests -p test_layout_file.py
+python3 -m unittest discover -s voice/test -p test_commands.py

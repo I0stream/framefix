@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+ft=$HOME/.local/share/frametop/releases/current
+"$ft/float/ft-float" list
+./framevoice.py command 'workspace Focus'
+trap './framevoice.py command "workspace Work"' EXIT
+sleep 2
+"$ft/layout/ft-layout" layouts | grep -F '* Focus'
+"$ft/float/ft-float" run /usr/bin/timeout 9 /usr/bin/kdialog --title Framefix --msgbox 'Frametop display test. This closes automatically.'
+sleep 4
+"$ft/float/ft-float" list
+"$ft/float/ft-float" spotlist | python3 -c 'import sys,json; windows=json.loads(sys.stdin.read().removeprefix("ok ")); assert any("Framefix" in w["title"] and w["floating"] for w in windows)'
