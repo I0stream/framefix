@@ -2,7 +2,7 @@
 set -eu
 for file in install configure rollback smoke; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
-PYTHONPATH="$root/voice" python3 -m unittest test_voice
+PYTHONPATH="$root/voice" python3 -m unittest test_voice test_recovery
 tmp=$(mktemp -d)
 HOME="$tmp" python3 seed.py "$root"
 cd "$root"

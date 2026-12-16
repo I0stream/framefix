@@ -15,3 +15,8 @@ Verified that Open Browser activated an existing floating Chromium window withou
 - Integrated Framecorder 0.2.1 and host FFmpeg. Verified a 1920×1080 HEVC recording with AAC audio, clean stop and a 1920×1080 PNG in a private temporary directory. Framecorder emitted nonfatal rate and tier warnings during screenshot capture. No test files retained.
 - Confirmed the running voice service reloaded the new command prefixes. Local grammar tests include filler words, indirect requests, negation and conflicting actions. Live spoken recognition of the new commands remains to be checked.
 - 61 automated tests passed, including COMMANDS.md coverage. The separate ./check_capture test records real headset output and system audio briefly and cleans up afterward.
+
+## Update fallback
+Installed user-level systemd checks for Frametop autostart and the dashboard patch. Verified the service is enabled, both conditions loaded, launchers validate, and the unchanged-build maintenance run exits successfully. Saved private settings snapshots. Simulated update, failed start, recovery, removal and foreign-file protection passed. 65 automated tests passed.
+
+Frametop diagnostics still report an inactive input relay, unloaded pointer driver and unavailable dashboard debugger before the initial SteamVR restart. The build baseline records versions only. A physical restart, recovery launcher test and real OS upgrade remain unverified.

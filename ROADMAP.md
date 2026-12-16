@@ -5,3 +5,11 @@
 4. Pair via Tailscale with owner authentication. Evaluate Frametop remote displays and [FrameDock](https://github.com/guix8/framedock), RDP, SSH, SFTP mounts, sync, build, rendering and inference jobs. Test both Mac and Windows companions and reconnect.
 5. Benchmark unmodified passthrough first. Frametop camrec borrows XRService buffers with extra privileges. Its hands and NPU services are optional. Measure hand and arm mask latency and edge errors before calibrated stereo, metric per-eye projection, temporal reprojection and furniture tests. Validate fallback on failure. [Arcturus](https://arcturus.vision/developers) documents blending for local apps. [OpenVR 1926](https://github.com/ValveSoftware/openvr/issues/1926) concerns overlay access. [AutoPass](https://github.com/bod09/frame-autopass) switches camera modes and [Steam Link native passthrough](https://github.com/McFredward/steam-link-native-passthrough) targets streaming. Neither establishes metric occlusion. Track [community projects](https://github.com/kosantosbik/awesome-steam-frame).
 6. Test persistent PipeWire per-source spatial speakers and stereo playback. Integrate settings and updates across components.
+
+## Next priority — automatic maintenance
+
+- [x] Detect changed SteamOS and SteamVR builds before Frametop desktop autostart and the dashboard patch. Keep a separate Native Desktop route, private settings snapshots and local diagnostics.
+- [ ] Verify the guard on a real SteamVR restart, reboot and OS update. Confirm the input relay, pointer driver, dashboard, controller dictation, camera and layouts before marking versions known-good.
+- [ ] Add health checks for the Steam client, KWin, Frametop releases, Framecorder helper, Codex and voice. Distinguish a sleeping headset from a broken service.
+- [ ] Add a local recovery panel with readable results, optional spoken alerts and one-click selective settings restore. Bound snapshot retention while retaining the last verified setup.
+- [ ] Automate reversible repairs for known failures with tests and rollback. Keep unknown builds on hold and avoid interrupting sessions, recordings or work. Require explicit opt-in for experimental compositor changes.

@@ -70,6 +70,25 @@ Say **start recording**, **stop recording**, or **take a screenshot**. Even “C
 
 Hold left D-pad down for dictation. Change wake phrases or disable listening in Frametop Settings → Voice. Wake mode keeps the microphone open locally. Frametop can log recognized commands to its journal and unmatched commands under ~/.local/state/frametop/voice. Avoid dictating secrets. Codex history is under ~/.local/state/framefix/assistant and the CLI's own storage. The helper scripts run from this checkout. Run ./configure again after moving it, removing the stale voice entry first.
 
+## Recovery after a SteamOS update
+
+**Launch a program → Native Desktop** opens the stock desktop independently of Framefix. **Framefix Safe Mode** opens that same desktop and pauses Frametop desktop autostart and its dashboard patch on subsequent starts. Save your work before restarting SteamVR. Existing apps keep running until you close them.
+
+At SteamVR startup, a changed SteamOS build or SteamVR version file, an unreadable baseline or a missing Frametop startup script blocks those two automatic starts. A failed Frametop autostart also sets a persistent hold. When a hold is detected at startup, the maintenance service snapshots desktop, layout, floating-window and voice settings and runs Frametop's diagnostic script after a short delay. Reports and snapshots stay under `~/.local/state/framefix/recovery/`. Settings are copied at installation and when checks run, not continuously.
+
+Use Native Desktop while investigating. After checking compatibility, **Framefix Resume** accepts the installed build and clears the hold for the next SteamVR start. This is a manual override even if diagnostics have warnings. A version mismatch also clears if you return to the original build. An explicit safe-mode or failed-start hold persists until resumed.
+
+| From the project folder | Effect |
+| --- | --- |
+| `./recovery.py status` | Show current gate and latest diagnostic summary |
+| `./recovery.py check` | Snapshot settings and run Frametop diagnostics now |
+| `./recovery.py safe` | Pause the two automatic starts without launching a desktop |
+| `./recovery.py resume` | Accept current versions and clear the hold |
+| `./recovery.py remove` | Remove the guard and launchers, retaining snapshots |
+| `./recovery.py install` | Install or refresh the standalone guard after an update |
+
+The guard leaves SteamVR, its registered drivers, other user services and manual desktop launches alone. It cannot recover an unbootable OS or a SteamVR failure that prevents access to the launcher. It never installs software updates, restores settings automatically or restarts SteamVR.
+
 ## Maintenance
 Run `./check ~/.local/share/frametop/releases/current` for regression tests. For a fresh installation run ./install then ./configure. The installer pins v0.4.2 and verifies its digest. To update, review the new release, change the version and digest together, rerun the installer and checks, then restart SteamVR when work is saved. Frametop keeps the previous release for rollback via its install.sh. No unattended upgrades.
 

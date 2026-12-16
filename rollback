@@ -12,6 +12,7 @@ case "${1:-}" in
     "$root/desktops.sh" uninstall
     ;;
   uninstall)
+    "$(dirname "$(realpath "$0")")/recovery.py" remove
     exec "$root/uninstall.sh" --yes --keep settings --keep voice --keep avatars --keep recordings --keep distrobox
     ;;
   *) echo 'Choose preview, disable or uninstall'; exit 2 ;;
