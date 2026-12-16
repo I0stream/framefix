@@ -72,3 +72,9 @@ Use ./rollback preview to review removal, ./rollback disable to restore the stoc
 Save open work before restarting SteamVR. Check auto-launch and two independent panels. Float a file manager, move, rotate and resize it, then save Work. Switch to Focus and back. Check both eyes with Arcturus color passthrough active. Verify voice and dictation. Restart SteamVR and later reboot to check restoration, including the floating app. Record any differences in PROGRESS.md. No depth occlusion is enabled.
 
 For a live desktop check, ./smoke temporarily switches to Focus, opens a nine-second floating test dialog, checks its window state and returns to Work. Only run this when ready to switch profiles.
+
+## Publishing changes
+
+This headset has a local Git post-commit hook. Every commit to `main` pushes to `I0stream/framefix` when online. Uncommitted edits stay local. If a push fails, the next successful push includes the pending commits. Use `git push` to retry immediately. Disable automatic publishing with `chmod -x .git/hooks/post-commit` in this checkout. The hook stays on the maintainer's device. Cloning the project never opts you into publishing.
+
+Run `./check` to test against the installed Frametop release or `./check /path/to/frametop` for another source tree.
