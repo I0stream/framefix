@@ -5,3 +5,10 @@ Run ./check with a matching Frametop source tree, update PROGRESS.md and commit 
 This project's main branch is public. On the maintainer headset, commits to main automatically push to I0stream/framefix. Inspect staged changes before committing. Keep local inventory, account information, personal paths and runtime logs out of public files.
 
 Keep COMMANDS.md current when voice behavior changes. Include natural phrases, limitations and output locations. Run ./check for coverage. ./check_capture is a separate live headset recording test that temporarily captures the headset view and system audio.
+
+## Project status
+When the owner says "status" in chat, give a concise project-wide report. Check ROADMAP.md, PROGRESS.md, recent commits and the working tree first. Use these sections.
+- **Where we are** — summarize what works and what changed. Separate live verification, simulations and untested work.
+- **What needs doing next** — prioritize immediate actions, blockers and any owner input needed.
+- **What remains** — cover outstanding milestones and acceptance tests across the full project.
+- **What's missing from the vision** — give your own assessment of overlooked needs, why they matter and practical suggestions. Label proposals separately from agreed scope.
