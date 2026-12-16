@@ -1,0 +1,20 @@
+#!/bin/bash
+set -euo pipefail
+export HOME=$(mktemp -d)
+trap 'rm -rf -- "$HOME"' EXIT
+export XDG_RUNTIME_DIR=$HOME
+ft=$HOME/.local/share/frametop/releases/current
+mkdir -p "$ft/scripts" "$ft/pointer/helper/build" "$HOME/build" "$HOME/actions"
+cp mouse/launch "$HOME/"
+stock=$ft/pointer/helper/build/ft-pointer
+printf '#!/bin/bash\necho "$1"\nexit "${FAIL:-0}"\n' > "$ft/scripts/in-box"
+touch "$stock" "$HOME/build/ft-pointer"
+chmod +x "$HOME/build/ft-pointer" "$ft/scripts/in-box"
+sha256sum "$stock" > "$HOME/upstream.sha256"
+realpath "$stock" > "$HOME/original"
+[[ $("$HOME/launch" | tail -1) == "$HOME/build/ft-pointer" ]]
+if FAIL=1 "$HOME/launch" >/dev/null; then exit 1; fi
+[[ $("$HOME/launch") == "$stock" ]]
+rm "$HOME/framefix-pointer-failed"
+echo changed >> "$stock"
+[[ $("$HOME/launch") == "$stock" ]]

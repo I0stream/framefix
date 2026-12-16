@@ -17,3 +17,7 @@
 - [ ] Add health checks for the Steam client, KWin, Frametop releases, Framecorder helper, Codex and voice. Distinguish a sleeping headset from a broken service.
 - [ ] Add a local recovery panel with readable results, optional spoken alerts and one-click selective settings restore. Bound snapshot retention while retaining the last verified setup.
 - [ ] Automate reversible repairs for known failures with tests and rollback. Keep unknown builds on hold and avoid interrupting sessions, recordings or work. Require explicit opt-in for experimental compositor changes.
+
+## Mouse navigation
+- [x] Stage directional edge switching and a Steam menu button with stock pointer fallback.
+- [ ] After SteamVR relaunch confirm the driver and input relay, switch between a desktop and command sheet in both directions, test a stacked layout, drag and resize, and click inside Steam.

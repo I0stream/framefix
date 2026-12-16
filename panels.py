@@ -85,7 +85,7 @@ def open_app(sock, app, layout, center=False):
     panel = win["panel"]
     if not panel:
         raise ValueError("No panel assigned")
-    if sock.ask("state").startswith("ok always 1 "):
+    if app != SHEET and sock.ask("state").startswith("ok always 1 "):
         for i in range(1, len(layout.get("screens", [])) + 1):
             sock.ask(f"conceal {i}")
     if app == SHEET:

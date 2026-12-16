@@ -1,0 +1,33 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+base=$HOME/.local/share/framefix/mouse
+drop=$HOME/.config/systemd/user/frametop-pointer.service.d/80-framefix-edges.conf
+if [[ -L $drop ]] || { [[ -e $drop ]] && ! grep -qx '# Framefix mouse edges' "$drop"; }; then
+    echo "Preserving unmanaged override" >&2; exit 1
+fi
+case ${1:-status} in
+  install)
+    ft=$(realpath "$HOME/.local/share/frametop/releases/current")
+    stock=$ft/pointer/helper/build/ft-pointer
+    grep -Fxq "ExecStart=$ft/scripts/in-box $stock" "$HOME/.config/systemd/user/frametop-pointer.service"
+    mkdir -p "$base/build" "$(dirname "$drop")"
+    ./build "$base/build/ft-pointer.new"
+    mv "$base/build/ft-pointer.new" "$base/build/ft-pointer"
+    ln -sfnT "$ft/pointer/helper/actions" "$base/actions"
+    install -m755 launch "$base/launch"
+    sha256sum "$stock" > "$base/upstream.sha256"
+    realpath "$stock" > "$base/original"
+    printf '%s\n' '# Framefix mouse edges' '[Service]' 'ExecStart=' 'ExecStart=%h/.local/share/framefix/mouse/launch' > "$drop"
+    systemctl --user daemon-reload ;;
+  remove)
+    if [[ -f $drop ]]; then
+        rm -- "$drop"
+        systemctl --user daemon-reload
+        rm -f -- "$base"/{build/ft-pointer,actions,launch,upstream.sha256,original}
+    fi ;;
+  status) systemctl --user show frametop-pointer.service -p ActiveState -p ExecStart ;;
+  *) exit 2 ;;
+esac

@@ -1,9 +1,13 @@
 #!/bin/bash
 set -eu
-for file in install configure rollback smoke ducking; do bash -n "$file"; done
+for file in install configure rollback smoke ducking mouse/build mouse/switch mouse/launch; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
 PYTHONPATH="$root/voice" python3 -m unittest test_voice test_recovery test_music
 tmp=$(mktemp -d)
+bash mouse/test-launch
+python3 mouse/test-sheet.py
+g++ -std=c++17 -O2 mouse/test.cpp -o "$tmp/edge-test"
+"$tmp/edge-test"
 HOME="$tmp" python3 seed.py "$root"
 cd "$root"
 python3 session/tests/test_autostart.py

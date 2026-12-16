@@ -42,3 +42,6 @@ Added a standing chat shortcut for “status” covering verified progress, next
 
 ## Live camera access
 A 12-second transient user-identity broker test with process-only privileges and isolated temporary buffers received both Arcturus luma feeds at 2 fps idle by the final sample and four tracking feeds near 30 fps. The broker reported half-size copies and stale samples. It exited cleanly at the time limit, leaving no shared ring or file capabilities. No images recorded. Next measure matched timestamps at operating rate and verify active crop, eye order and alignment. Live occlusion remains off.
+
+## Directional mouse navigation
+Built a separate Frametop 0.4.2 pointer helper and staged a user service override. Checked its container libraries, four directions, staggered and differently sized panels, launch fallback, and an offscreen QML Steam button with a mock action. Steam's live menu interface check passed. Opening the sheet now preserves desktop visibility. The current SteamVR session lacks the pointer driver and has an inactive input relay. Both are configured for next launch. Physical movement and dashboard clicks remain unverified.

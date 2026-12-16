@@ -69,3 +69,9 @@ Use **Frametop Settings → Voice** to change the wake phrase, sounds or control
 ## Maintaining this sheet
 
 Update this file alongside changes to `framevoice.py`, `phrases.py`, `panels.py`, `playback.py` and `capture.py`. Run `./check` to check command coverage. Keep examples here limited to implemented commands.
+
+## Mouse navigation
+
+With Framefix edge switching active, move through a desktop or floating panel edge toward another visible panel. Keep moving past any resize handle or grab bar. Move up or down for stacked panels. Click to give the destination keyboard focus. Dragging keeps the current target.
+
+Click **Open Steam** at the top of this sheet for the Steam dashboard. A tap of **Meta** also toggles Steam with Frametop’s default keyboard bindings. Use the normal 3D pointer inside the dashboard.

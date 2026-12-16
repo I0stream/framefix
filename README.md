@@ -112,3 +112,11 @@ For a live desktop check, ./smoke temporarily switches to Focus, opens a nine-se
 This headset has a local Git post-commit hook. Every commit to `main` pushes to `I0stream/framefix` when online. Uncommitted edits stay local. If a push fails, the next successful push includes the pending commits. Use `git push` to retry immediately. Disable automatic publishing with `chmod -x .git/hooks/post-commit` in this checkout. The hook stays on the maintainer's device. Cloning the project never opts you into publishing.
 
 Run `./check` to test against the installed Frametop release or `./check /path/to/frametop` for another source tree.
+
+## Mouse navigation
+
+Run `./mouse/switch install` with Frametop 0.4.2, Bash and g++ on the Frame. The build uses Frametop’s installed pointer source and SteamVR library. The user service override takes effect at the next SteamVR launch. Save work first. Run `./mouse/switch status` to see the configured launch path. Use `./mouse/switch remove` to restore the original helper on the following launch.
+
+Move off a panel into a gap toward the next desktop, floating app or remote display. The helper looks up to 48° ahead, prefers a landing on the same row or column and checks the target from the eye before moving. If the closest landing is covered, the cursor stays free. Move past handles within 450 ms. Games, gaze mode, hand rays, drags and Steam's dashboard keep Frametop's normal navigation. Use **Open Steam** on the command sheet to toggle Steam.
+
+The installed release stays intact. A changed upstream pointer binary or release path selects the stock helper. If the modified helper exits with an error, the service retries with the stock helper for the rest of the login session. After upgrades, check compatibility before reinstalling. No SteamVR compositor changes are involved.

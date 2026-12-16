@@ -1,0 +1,19 @@
+#!/bin/bash
+# Use the original helper on upstream changes or a retry after a crash.
+set -eu
+base=$(dirname "$(realpath "$0")")
+ft=$(realpath "$HOME/.local/share/frametop/releases/current")
+stock=$ft/pointer/helper/build/ft-pointer
+helper=$stock
+if [[ -x $base/build/ft-pointer && -d $base/actions ]] &&
+   sha256sum --status -c "$base/upstream.sha256" &&
+   [[ $(realpath "$stock") == "$(cat "$base/original")" ]] &&
+   [[ ! -e $XDG_RUNTIME_DIR/framefix-pointer-failed ]]; then
+    helper=$base/build/ft-pointer
+fi
+if [[ $helper == "$stock" ]]; then exec "$ft/scripts/in-box" "$stock"; fi
+echo "Framefix mouse edge switching enabled"
+"$ft/scripts/in-box" "$helper" || {
+    touch "$XDG_RUNTIME_DIR/framefix-pointer-failed"
+    exit 1
+}
