@@ -23,3 +23,6 @@ Frametop diagnostics still report an inactive input relay, unloaded pointer driv
 
 ## Music controls
 Added Next and Previous with MPRIS capability checks. Verified that both target a playing Chromium session without actually changing tracks. Confirmed the Frametop daemon loaded next, previous and skip. The per-user music listener is enabled and active. A live volume test reduced the Chromium stream to 45% of its original mixer setting and restored both channels exactly. Echo cancellation and noise suppression were already routed on the headset. Actual recognition accuracy over music remains unmeasured. 73 tests passed.
+
+## Offline commands and Chromium profiles
+Verified that both voice routes open the same floating Qt command viewer, and both command prefixes loaded. The viewer uses local Markdown tables. New voice-launched Chromium instances request separate Frametop user data. Existing browser sessions and system-wide link handling are unchanged. Separate profile launch arguments were tested without starting another browser. 75 automated tests passed.

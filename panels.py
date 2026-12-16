@@ -4,13 +4,28 @@ from pathlib import Path
 import subprocess as sp
 import sys
 import time
+import sheet
 
 ROOT = Path.home() / ".local/share/frametop/releases/current"
 FLOAT = str(ROOT / "float/ft-float")
 
+BROWSER = "org.chromium.Chromium"
+SHEET = "framefix-commands"
+
+def launch_args(app):
+    if app == BROWSER:
+        profile = Path.home() / ".var/app" / BROWSER / "config/framefix-frametop"
+        return [FLOAT, "run", "/usr/bin/flatpak", "run", BROWSER, f"--user-data-dir={profile}"]
+    if app == SHEET:
+        return [FLOAT, "run", "/usr/bin/python3", str(sheet.HERE / "sheet.py")]
+    return [FLOAT, "launch", app]
+
 def windows(app):
     reply = sp.check_output([FLOAT, "spotlist"], text=True, timeout=6)
-    return [w for w in json.loads(reply.removeprefix("ok "))
+    entries = json.loads(reply.removeprefix("ok "))
+    if app == SHEET:
+        return [w for w in entries if w["title"] == sheet.TITLE]
+    return [w for w in entries
             if w["app"].removesuffix(".desktop") == app]
 
 def visibility(sock, action, layout):
@@ -23,7 +38,7 @@ def visibility(sock, action, layout):
 def open_app(sock, app, layout):
     matches = windows(app)
     if not matches:
-        sp.run([FLOAT, "launch", app], check=True, timeout=8)
+        sp.run(launch_args(app), check=True, timeout=8)
         for _ in range(40):
             time.sleep(.25)
             matches = windows(app)

@@ -147,3 +147,19 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
                        "cancel codex", "interrupt codex", "show transcript", "workspace", "project",
                        *(f"{verb} {name}" for name in v.APPS for verb in ("open","close"))]:
             self.assertIn(phrase, sheet, f"Document {phrase!r} in COMMANDS.md")
+
+    def test_browser_isolation(self):
+        argv = panels.launch_args(panels.BROWSER)
+        self.assertEqual(argv[:5], [v.FLOAT, "run", "/usr/bin/flatpak", "run", panels.BROWSER])
+        self.assertTrue(argv[5].startswith("--user-data-dir="))
+        self.assertTrue(argv[5].endswith("/config/framefix-frametop"))
+        self.assertEqual(panels.launch_args("org.kde.dolphin"), [v.FLOAT, "launch", "org.kde.dolphin"])
+
+    def test_offline_sheet(self):
+        import sheet
+        rows = list(sheet.rows((sheet.HERE / "COMMANDS.md").read_text()))
+        self.assertTrue(any("Show commands" in row[1] for row in rows))
+        self.assertTrue(any("Next song" in row[1] for row in rows))
+        self.assertEqual(v.route("show commands"),v.route("open command sheet"))
+        self.assertEqual(v.route("show commands")[-1],panels.SHEET)
+        self.assertEqual(panels.launch_args(panels.SHEET)[-1],str(sheet.HERE / "sheet.py"))

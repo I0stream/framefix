@@ -22,6 +22,8 @@ PANELS = str(Path(SCRIPT).with_name("panels.py"))
 MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
 FIXED = {
+    "show commands": [sys.executable, PANELS, "open", "framefix-commands"],
+    "open command sheet": [sys.executable, PANELS, "open", "framefix-commands"],
     "hide screens": [sys.executable, PANELS, "hide"],
     "show screens": [sys.executable, PANELS, "show"],
     "hide second screen": [LAYOUT, "hide", "2"],

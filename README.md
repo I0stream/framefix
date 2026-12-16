@@ -44,6 +44,12 @@ The [research list](ROADMAP.md) covers Tailscale, FrameDock, Arcturus and experi
 
 Frametop Settings is the control panel for displays, layout profiles, voice, controller bindings and power. Native Desktop remains available under Launch a program. Work starts with two 1080p panels in an arc. Focus centers one and hides the second. Save changes with Layout & profiles, including any floating apps you want reopened. Profiles use head-relative placement. Work is the startup profile until changed.
 
+## Offline command sheet
+
+Say **Hey Frame**, wait for the chime, then say **show commands** or **open command sheet**. The **Framefix Commands** launcher and `./sheet.py` also open a searchable Qt viewer. It reads the command tables directly from COMMANDS.md at launch. No browser or GitHub login is required. Press Ctrl+F to search and Escape to close. Run `./sheet.py install` to refresh the launcher after moving this checkout or `./sheet.py remove` to remove it.
+
+When **open browser** needs a new Frametop window, Framefix launches the Chromium Flatpak with a separate user data directory named `framefix-frametop`. That profile starts without your native sign-ins. Existing Frametop windows are reused until closed. Standard desktop shortcuts, external links and your default browser settings are unchanged. If Chromium reports profile errors, save your work and close duplicate browser instances normally before reopening. Avoid deleting browser data or lock files while Chrome is running.
+
 ## Voice
 Say **Hey Frame**, wait for the little 988 Hz chime, then say **open browser**. That's it. We measured our genius in hertz.
 
