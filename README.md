@@ -55,9 +55,9 @@ You can also press **Meta+Shift+H** with the input relay active or use **Hide/Sh
 
 ### More things to say
 
-- open or close browser, files, Obsidian, Godot or remote desktop. Close requires exactly one matching window.
+- open or close browser, files, Obsidian, Godot or remote desktop. Open reuses the most recent matching Frametop window. Close requires exactly one match.
 - float window, dock window, workspace Focus, workspace Work
-- volume up, volume down, mute, unmute, play media or pause media. Media requires one MPRIS player on the Frametop desktop.
+- volume up, volume down, mute, unmute, pause Spotify, resume Spotify, play music or pause media. Framefix checks native and Frametop desktops. Spotify prefers the native app, then a single eligible Chromium media session. Chromium may expose another tab as the active player. Ambiguous requests are skipped.
 - Codex followed by a question. Approve the prompt on the desktop. A background read-only Codex job uses the installed CLI account and can send project context to Codex. Cancel Codex and interrupt Codex stop the current job. Show transcript displays completed turns.
 - project followed by a configured lowercase name. The default is framefix. An optional ~/.config/framefix-projects.json replaces the mapping, e.g. `{"framefix":"~/Desktop/framefix"}`.
 

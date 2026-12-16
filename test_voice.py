@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 import framevoice as v
+import panels
+import playback
 import voice_commands
 
 class TestVoice(unittest.TestCase):
@@ -15,9 +17,9 @@ class TestVoice(unittest.TestCase):
             v.configure(True)
             commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
             self.assertFalse(errors)
-            self.assertEqual(len(commands), len(v.FIXED) + 12)
+            self.assertEqual(len(commands), len(v.FIXED) + len(v.MEDIA) + 10)
             hit = voice_commands.match("Frame, open browser.", commands)
-            self.assertEqual(v.route(hit.argv[-1]), [v.FLOAT, "launch", "org.chromium.Chromium"])
+            self.assertEqual(v.route(hit.argv[-1]), [v.sys.executable, v.PANELS, "open", "org.chromium.Chromium"])
             v.configure(False)
             self.assertEqual(json.loads(v.CONFIG.read_text()), old)
 
@@ -35,8 +37,32 @@ class TestVoice(unittest.TestCase):
                 v.route("close obsidian")
 
     def test_media(self):
-        with patch.object(v,"output",return_value="org.mpris.MediaPlayer2.test"):
-            self.assertTrue(v.route("pause media", desktop=True)[-1].endswith(".Pause"))
+        active = ("org.mpris.mediaplayer2.chromium.instance2", "Playing", ["Pause"])
+        paused = ("org.mpris.mediaplayer2.test", "Paused", ["Play"])
+        with patch.object(playback, "sessions", return_value=[active, paused]):
+            for phrase in ("pause Spotify", "pause", "pause music", "pause media"):
+                self.assertEqual(v.route(phrase), ["Pause"])
+            self.assertEqual(v.route("resume music"), ["Play"])
+        with patch.object(playback, "sessions", return_value=[active, active]):
+            with self.assertRaises(ValueError):
+                v.route("pause spotify")
+
+    def test_existing_browser(self):
+        from unittest.mock import Mock
+        sock = Mock()
+        sock.ask.side_effect = lambda cmd: "ok 3 tile 0" if cmd == "tiles" else "ok always 1 60"
+        win = dict(id="one", panel=3, activeAt=1, floating=True)
+        layout = {"screens":[{},{}]}
+        with patch.object(panels,"windows",return_value=[win, dict(win,id="two",activeAt=2)]), patch.object(panels.sp,"run") as run:
+            panels.open_app(sock, "org.chromium.Chromium", layout)
+            run.assert_called_once_with([v.FLOAT, "activate", "two"], check=True, timeout=6)
+            self.assertEqual([call.args[0] for call in sock.ask.call_args_list],
+                             ["state","conceal 1","conceal 2","tiles","stay 3 on","show"])
+
+    def test_player_discovery(self):
+        with patch.object(playback,"buses",return_value=["unix:path=/bus"]), patch.object(playback,"query",side_effect=[
+            "org.mpris.MediaPlayer2.chromium.instance2", '{"data":true}', '{"data":"Playing"}']):
+            self.assertEqual(v.route("pause spotify")[-1], "Pause")
 
     def test_workspace(self):
         with tempfile.TemporaryDirectory() as d, patch.object(v, "HOME", Path(d)):
@@ -76,6 +102,9 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
             self.assertEqual(data["wake_phrases"], ["HEY FRAME"])
             commands, errors = voice_commands.parse(data["commands"])
             self.assertFalse(errors)
+            for phrase in ("Pause Spotify.", "Play Spotify", "Resume music"):
+                hit = voice_commands.match(phrase, commands)
+                self.assertEqual(hit.argv[2:], [phrase.lower().rstrip(".")])
             for phrase in ("Open browser.", "Hide screens", "Show screens", "Hide second screen", "Codex check Git"):
                 hit = voice_commands.match(phrase, commands)
                 self.assertIsNotNone(hit)
