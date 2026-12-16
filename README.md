@@ -1,4 +1,6 @@
 # FRAMEFIX 🚀
+
+**[Voice command sheet](COMMANDS.md)** · [Setup](#build-it) · [Roadmap](ROADMAP.md)
 ### Two monitors. Zero monitor arms. An absolutely insufferable team of visionaries.
 
 We looked at the Steam Frame, looked at the empty air in front of us, and had a thought so profound we had to sit down. **What if that was our entire desk?**
@@ -32,6 +34,7 @@ Restart SteamVR to load the input relay and driver. A fresh configuration enable
 | [Frametop v0.4.2](https://github.com/Frametop/frametop/tree/v0.4.2) | The foundation. Desktop, compositor for the desktop panels, profiles, pointer, voice daemon, sounds and settings. Our installer downloads its official release. |
 | [Podman](https://github.com/containers/podman) and [Distrobox](https://github.com/89luca89/distrobox) | Rootless container runtime and integration used by Frametop |
 | [sherpa-onnx](https://github.com/k2-fsa/sherpa-onnx), [Parakeet](https://huggingface.co/nvidia/parakeet-tdt-0.6b-v3), [Silero VAD](https://github.com/snakers4/silero-vad) and [whisper.cpp](https://github.com/ggml-org/whisper.cpp) | Local speech components supplied through Frametop |
+| [Framecorder](https://github.com/coah80/framecorder) and [FFmpeg](https://ffmpeg.org/) | Optional capture tools. Install Framecorder separately with its panel helper. Framefix uses its CLI at `~/.local/bin/framecorder` and the system FFmpeg for screenshots. |
 | [OpenAI Codex](https://github.com/openai/codex) | Optional. Install and sign in separately. The bridge expects the CLI at `~/.local/bin/codex`. |
 | [Frametop Mac host kit](https://github.com/Frametop/frametop/tree/v0.4.2/host/macos) and [Windows host kit](https://github.com/Frametop/frametop/tree/v0.4.2/host/windows) | Optional upstream companions for remote displays. Keep hosts private. |
 
@@ -52,6 +55,10 @@ Say **Hey Frame**, wait for the little 988 Hz chime, then say **open browser**. 
 | **Workspace Focus** or **Workspace Work** | Switch between one centered display and two angled displays |
 
 You can also press **Meta+Shift+H** with the input relay active or use **Hide/Show Screens** in the Frametop menu. If you already have custom voice settings, choose **Hey Frame** and enable sounds in Frametop Settings → Voice.
+
+### Capture the moment
+
+Say **start recording**, **stop recording**, or **take a screenshot**. Even “Can you uhh do the thing, like uh make a screenshot?” works with the local phrase parser. The [command sheet](COMMANDS.md) covers supported variants and limitations. Voice-started recordings include headset audio, omit microphone input and go to Framecorder’s normal folder. Existing pairing settings may sync them. Screenshots go to `~/Pictures/Framefix`.
 
 ### More things to say
 

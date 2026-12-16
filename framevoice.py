@@ -7,6 +7,7 @@ import subprocess as sp
 import sys
 import tempfile
 import playback
+import phrases
 
 HOME = Path.home()
 ROOT = HOME / ".local/share/frametop/releases/current"
@@ -47,6 +48,11 @@ def route(text):
         return [FLOAT, "run", helper, "ask", text.strip().split(None, 1)[1]]
     if key.startswith("project "):
         return [helper, "switch", key.split(" ", 1)[1]]
+    action, normalized = phrases.parse(text)
+    if action:
+        return [sys.executable, str(Path(SCRIPT).with_name("capture.py")), action]
+    if key.split(" ", 1)[0] in phrases.LEADS:
+        key = normalized
     if key in FIXED:
         return FIXED[key]
     verb, _, name = key.partition(" ")
@@ -76,7 +82,7 @@ def configure(enable):
     if enable:
         commands.append({"say": ["frame"], "run": prefix})
         for phrase in [*FIXED, "open", "close", "workspace", "project", "codex",
-                       "cancel codex", "interrupt codex", "show transcript", *MEDIA]:
+                       "cancel codex", "interrupt codex", "show transcript", *MEDIA, *phrases.LEADS]:
             commands.append({"say": [phrase], "run": prefix + [phrase]})
         data.setdefault("wake_word", True)
         data.setdefault("wake_phrases", ["HEY FRAME"])

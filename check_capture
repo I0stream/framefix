@@ -1,0 +1,23 @@
+#!/usr/bin/python3
+"""Explicit headset test. Temporary captures never enter the video sync folder."""
+import os
+import tempfile
+import capture as c
+
+os.umask(0o077)
+os.environ.update(XDG_RUNTIME_DIR=str(c.RUNTIME), DBUS_SESSION_BUS_ADDRESS=f"unix:path={c.RUNTIME}/bus")
+with tempfile.TemporaryDirectory(dir=c.RUNTIME) as tmp:
+    d = c.Path(tmp)
+    if c.active() or c.sp.run(["pgrep", "-x", "framecorder"]).returncode == 0:
+        raise SystemExit("Recorder busy")
+    try:
+        print(c.perform("start", d, d))
+        c.time.sleep(2)
+    finally:
+        if c.active():
+            print(c.perform("stop", d, d))
+    probe = ["env", "-u", "LD_LIBRARY_PATH", "/usr/bin/ffprobe", "-v", "error",
+             "-show_entries", "stream=codec_name,width,height:format=duration"]
+    c.run(*probe, next(d.glob("*.mp4")))
+    print(c.perform("screenshot", d, d))
+    c.run(*probe, next(d.glob("*.png")))

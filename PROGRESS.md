@@ -10,3 +10,8 @@
 
 ## Browser and playback
 Verified that Open Browser activated an existing floating Chromium window without creating a new one. Desktop panels stayed concealed. Pause Spotify resolved to a playing native desktop Chromium session in a dry run. No playback change was sent.
+
+## Local voice capture and command sheet
+- Integrated Framecorder 0.2.1 and host FFmpeg. Verified a 1920×1080 HEVC recording with AAC audio, clean stop and a 1920×1080 PNG in a private temporary directory. Framecorder emitted nonfatal rate and tier warnings during screenshot capture. No test files retained.
+- Confirmed the running voice service reloaded the new command prefixes. Local grammar tests include filler words, indirect requests, negation and conflicting actions. Live spoken recognition of the new commands remains to be checked.
+- 61 automated tests passed, including COMMANDS.md coverage. The separate ./check_capture test records real headset output and system audio briefly and cleans up afterward.

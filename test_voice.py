@@ -17,7 +17,7 @@ class TestVoice(unittest.TestCase):
             v.configure(True)
             commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
             self.assertFalse(errors)
-            self.assertEqual(len(commands), len(v.FIXED) + len(v.MEDIA) + 10)
+            self.assertEqual(len(commands), len(v.FIXED) + len(v.MEDIA) + len(v.phrases.LEADS) + 10)
             hit = voice_commands.match("Frame, open browser.", commands)
             self.assertEqual(v.route(hit.argv[-1]), [v.sys.executable, v.PANELS, "open", "org.chromium.Chromium"])
             v.configure(False)
@@ -109,3 +109,41 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
                 hit = voice_commands.match(phrase, commands)
                 self.assertIsNotNone(hit)
                 self.assertEqual(v.route(" ".join(hit.argv[2:])), v.route(phrase.rstrip(".")))
+
+    def test_capture_speech(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"voice"):
+            v.configure(True)
+            commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
+            self.assertFalse(errors)
+            for request, action in [
+                ("Hey Frame can you uhh do the thing, like uh make a screenshot", "screenshot"),
+                ("Can you take a screen shot for me?", "screenshot"),
+                ("Grab a quick screenshot please.", "screenshot"),
+                ("Start a recording", "start"), ("Record my screen", "start"),
+                ("Please stop the screen recording", "stop"), ("Finish recording", "stop")]:
+                text, _ = voice_commands.strip_wake(request, ["HEY FRAME"])
+                hit = voice_commands.match(text, commands)
+                self.assertIsNotNone(hit, request)
+                self.assertEqual(v.route(" ".join(hit.argv[2:]))[-1],action)
+
+    def test_not_capture(self):
+        for request in ("can you not start recording", "please don't record my screen",
+                        "start recording and stop recording", "how do I take a screenshot",
+                        "screenshot settings", "stop recording tomorrow"):
+            with self.assertRaises(ValueError, msg=request):
+                v.route(request)
+        self.assertEqual(v.route("Can you, um, open the browser please?"),v.route("open browser"))
+        self.assertEqual(v.route("Codex explain how to start recording")[-2],"ask")
+
+    def test_recording_scope(self):
+        import capture
+        with tempfile.TemporaryDirectory() as d, patch.object(capture, "RUNTIME", Path(d)), patch.object(capture,"active", return_value=False), patch.object(capture,"run") as run:
+            self.assertIn("No voice",capture.perform("stop"))
+            run.assert_not_called()
+
+    def test_command_sheet(self):
+        sheet = Path(__file__).with_name("COMMANDS.md").read_text().lower()
+        for phrase in [*v.FIXED, *v.MEDIA, "start recording", "stop recording", "take a screenshot",
+                       "cancel codex", "interrupt codex", "show transcript", "workspace", "project",
+                       *(f"{verb} {name}" for name in v.APPS for verb in ("open","close"))]:
+            self.assertIn(phrase, sheet, f"Document {phrase!r} in COMMANDS.md")
