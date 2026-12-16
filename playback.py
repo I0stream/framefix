@@ -4,6 +4,16 @@ import os
 from pathlib import Path
 import subprocess as sp
 
+TRACKS = {
+    "Next": ("next", "next song", "next track", "skip", "skip song", "skip track",
+             "skip this song", "skip to the next song", "play the next song",
+             "play next song", "next song on spotify", "spotify next", "go to the next song"),
+    "Previous": ("previous", "previous song", "previous track", "last song",
+                 "go back a song", "play the previous song", "play previous song",
+                 "previous song on spotify", "spotify previous", "go to the previous song"),
+}
+TRACK_ACTION = {phrase: action for action, phrases in TRACKS.items() for phrase in phrases}
+
 PATH = "/org/mpris/MediaPlayer2"
 PLAYER = "org.mpris.MediaPlayer2.Player"
 
@@ -38,20 +48,22 @@ def sessions(action):
                 return json.loads(query(*base, "--json=short", "get-property",
                                         name, PATH, PLAYER, key))["data"]
             try:
-                if prop("Can" + action):
+                if prop("CanGo" + action if action in TRACKS else "Can" + action):
                     yield name.lower(), prop("PlaybackStatus"), base + ["call", name, PATH, PLAYER, action]
             except (sp.SubprocessError, ValueError, KeyError):
                 continue
 
 def command(text):
     verb, _, target = text.partition(" ")
-    action = {"pause": "Pause", "play": "Play", "resume": "Play"}[verb]
+    action = TRACK_ACTION.get(text) or {"pause": "Pause", "play": "Play", "resume": "Play"}[verb]
     players = list(sessions(action))
-    if target == "spotify":
+    if "spotify" in text.split():
         native = [p for p in players if "spotify" in p[0]]
         players = native or [p for p in players if "chromium" in p[0] or "chrome" in p[0]]
-    wanted = ("Playing",) if action == "Pause" else ("Paused", "Stopped")
+    wanted = ("Playing",) if action != "Play" else ("Paused", "Stopped")
     candidates = [p for p in players if p[1] in wanted]
+    if action in TRACKS and not candidates:
+        candidates = [p for p in players if p[1] == "Paused"]
     if len(candidates) != 1:
         raise ValueError("No unique media session for that action")
     return candidates[0][2]

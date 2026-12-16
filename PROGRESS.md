@@ -20,3 +20,6 @@ Verified that Open Browser activated an existing floating Chromium window withou
 Installed user-level systemd checks for Frametop autostart and the dashboard patch. Verified the service is enabled, both conditions loaded, launchers validate, and the unchanged-build maintenance run exits successfully. Saved private settings snapshots. Simulated update, failed start, recovery, removal and foreign-file protection passed. 65 automated tests passed.
 
 Frametop diagnostics still report an inactive input relay, unloaded pointer driver and unavailable dashboard debugger before the initial SteamVR restart. The build baseline records versions only. A physical restart, recovery launcher test and real OS upgrade remain unverified.
+
+## Music controls
+Added Next and Previous with MPRIS capability checks. Verified that both target a playing Chromium session without actually changing tracks. Confirmed the Frametop daemon loaded next, previous and skip. The per-user music listener is enabled and active. A live volume test reduced the Chromium stream to 45% of its original mixer setting and restored both channels exactly. Echo cancellation and noise suppression were already routed on the headset. Actual recognition accuracy over music remains unmeasured. 73 tests passed.

@@ -71,8 +71,8 @@ def route(text):
         matches = [n for n in layouts if n.lower() == name]
         if len(matches) == 1:
             return [LAYOUT, "use", matches[0]]
-    if key in MEDIA:
-        return playback.command(key)
+    if normalized in MEDIA or normalized in playback.TRACK_ACTION:
+        return playback.command(normalized)
     raise ValueError("Unknown or ambiguous command")
 
 def configure(enable):
@@ -82,7 +82,7 @@ def configure(enable):
     if enable:
         commands.append({"say": ["frame"], "run": prefix})
         for phrase in [*FIXED, "open", "close", "workspace", "project", "codex",
-                       "cancel codex", "interrupt codex", "show transcript", *MEDIA, *phrases.LEADS]:
+                       "cancel codex", "interrupt codex", "show transcript", *MEDIA, *phrases.LEADS, "next", "previous", "skip", "last", "spotify"]:
             commands.append({"say": [phrase], "run": prefix + [phrase]})
         data.setdefault("wake_word", True)
         data.setdefault("wake_phrases", ["HEY FRAME"])

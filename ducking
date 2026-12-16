@@ -1,0 +1,46 @@
+#!/bin/bash
+set -euo pipefail
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+service=framefix-duck.service
+unit=$HOME/.config/systemd/user/$service
+program=$HOME/.local/lib/framefix/duck.py
+case "${1:-status}" in
+  install)
+    command -v pactl >/dev/null
+    mkdir -p "$(dirname "$unit")" "$(dirname "$program")"
+    if [[ -e $unit ]] && ! grep -qx '# Framefix music ducking' "$unit"; then
+      echo "Preserving unmanaged $unit" >&2
+      exit 1
+    fi
+    install -m 600 "$(dirname "$(realpath "$0")")/duck.py" "$program"
+    cat > "$unit" <<'UNIT'
+# Framefix music ducking
+[Unit]
+Description=Lower music while Frametop Voice listens
+After=frametop-voice.service pipewire-pulse.service
+PartOf=frametop-voice.service
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 %h/.local/lib/framefix/duck.py
+ExecStopPost=/usr/bin/python3 %h/.local/lib/framefix/duck.py restore
+Restart=on-failure
+RestartSec=5
+UMask=0077
+[Install]
+WantedBy=frametop-voice.service
+UNIT
+    systemctl --user daemon-reload
+    systemctl --user enable "$service"
+    systemctl --user restart "$service"
+    ;;
+  remove)
+    if [[ -f $unit ]] && grep -qx '# Framefix music ducking' "$unit"; then
+      systemctl --user disable --now "$service"
+      unlink "$unit"
+      if [[ -f $program ]]; then unlink "$program"; fi
+      systemctl --user daemon-reload
+    fi ;;
+  status) systemctl --user is-active "$service" ;;
+  *) exit 2 ;;
+esac

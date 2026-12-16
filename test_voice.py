@@ -17,7 +17,7 @@ class TestVoice(unittest.TestCase):
             v.configure(True)
             commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
             self.assertFalse(errors)
-            self.assertEqual(len(commands), len(v.FIXED) + len(v.MEDIA) + len(v.phrases.LEADS) + 10)
+            self.assertEqual(len(commands), len(v.FIXED) + len(v.MEDIA) + len(v.phrases.LEADS) + 15)
             hit = voice_commands.match("Frame, open browser.", commands)
             self.assertEqual(v.route(hit.argv[-1]), [v.sys.executable, v.PANELS, "open", "org.chromium.Chromium"])
             v.configure(False)

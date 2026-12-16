@@ -1,8 +1,8 @@
 #!/bin/bash
 set -eu
-for file in install configure rollback smoke; do bash -n "$file"; done
+for file in install configure rollback smoke ducking; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
-PYTHONPATH="$root/voice" python3 -m unittest test_voice test_recovery
+PYTHONPATH="$root/voice" python3 -m unittest test_voice test_recovery test_music
 tmp=$(mktemp -d)
 HOME="$tmp" python3 seed.py "$root"
 cd "$root"

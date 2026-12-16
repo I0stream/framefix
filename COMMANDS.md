@@ -18,12 +18,16 @@ Videos go to `~/Videos/framecorder/` and may sync to devices paired with Frameco
 
 | Say | Result |
 | --- | --- |
+| **Next song** · Next track · Next · Skip · Skip this song · Spotify next | Skip forward |
+| **Previous song** · Previous track · Previous · Go back a song · Spotify previous | Ask the player to go back. Some players restart the current song first. |
 | **Pause Spotify** · Play Spotify · Resume Spotify | Control Spotify or an eligible Chromium media session |
 | **Pause music** · Play music · Resume music | Control the only eligible player across desktops |
 | **Pause media** · Play media · Resume media | Same as music |
 | **Pause** · Play · Resume | Short forms |
 | **Volume up** · Volume down | Change headset output by five percentage points |
 | **Mute** · Unmute | Silence or restore headset output, including the wake chime |
+
+**Music while listening.** Say **Hey Frame**, wait for the chime and music dip, then say **next song**. Active Chromium and Spotify audio dips while the command is heard and transcribed. It returns afterward, on a timeout or on disconnection. Master volume stays unchanged. Other audio playing through Chromium can dip too. The wake phrase itself must still be heard over the music. From the project folder run `./ducking remove` to disable this behavior or `./ducking install` to restore it.
 
 Chromium can expose the active media tab without naming its website. If Spotify is in a browser, another active tab may receive the command. With multiple matching players, Framefix skips the action.
 

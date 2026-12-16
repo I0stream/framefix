@@ -9,4 +9,5 @@ fi
 "$root/layout/ft-layout" screen-args
 "$root/layout/ft-layout" layouts
 ./framevoice.py enable
+./ducking install
 ./recovery.py install
