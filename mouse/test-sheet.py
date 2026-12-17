@@ -19,7 +19,8 @@ with tempfile.TemporaryDirectory() as d:
     (home / "panels.py").write_text('import sys, pathlib\nwith (pathlib.Path.home() / "calls").open("a") as f: print(sys.argv[1], file=f)\n')
     qml = qml.replace("required property string fileName",
                       'required property string fileName\n                    Timer { running: true; repeat: true; interval: 100; onTriggered: console.warn("test-state-" + parent.fileName) }')
-    for label in ("Start recording", "Stop recording"):
+    (home / "framevoice.py").write_text('import pathlib,sys\nassert sys.argv[1:] == ["command","occlusion off"]\nwith (pathlib.Path.home() / "calls").open("a") as f: print("off",file=f)\n')
+    for label in ("Start recording", "Stop recording", "Occlusion off"):
         qml = qml.replace(f'text: "{label}"', f'text: "{label}"\n                Component.onCompleted: clicked()')
     (home / "capture.py").write_text('import pathlib\nstates = iter(["idle", "running"])\ndef recording_state(): return next(states, "idle") if (pathlib.Path.home() / "calls").exists() else "idle"\nif __name__ == "__main__": import panels\n')
     (home / "Sheet.qml").write_text(qml)
@@ -31,4 +32,4 @@ with tempfile.TemporaryDirectory() as d:
     states = [v for i,v in enumerate(states) if not i or v != states[i-1]]
     assert states == ["test-state-idle", "test-state-running", "test-state-idle"], result.stderr
     assert sorted((home / "calls").read_text().splitlines()) == [
-        "both", "hide-steam", "level", "menu", "one", "reopen", "save", "show-steam", "start", "stop"]
+        "both", "hide-steam", "level", "menu", "off", "one", "reopen", "save", "show-steam", "start", "stop"]

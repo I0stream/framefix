@@ -24,7 +24,11 @@ CAPTURE = str(Path(SCRIPT).with_name("capture.py"))
 CONFIRM = str(Path(SCRIPT).with_name("confirm.py"))
 MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
+OCCLUSION_OFF = [str(Path(SCRIPT).parent / "occlusion/session"), "off"]
 FIXED = {
+    "occlusion off": OCCLUSION_OFF,
+    "turn off occlusion": OCCLUSION_OFF,
+    "stop hand tracking": OCCLUSION_OFF,
     "yes": [sys.executable, CONFIRM, "yes"],
     "no": [sys.executable, CONFIRM, "no"],
     "center commands": [sys.executable, PANELS, "center", "framefix-commands"],
@@ -99,6 +103,8 @@ def route(text):
 
 def completion(command):
     # Only fixed text goes to the overlay. Never display a transcript or an argument.
+    if command == OCCLUSION_OFF:
+        return "Framefix occlusion off"
     if command[:2] == [sys.executable, CONFIRM]:
         return "Yes sent" if command[-1] == "yes" else "No sent"
     if command[:2] == [FLOAT, "run"]:

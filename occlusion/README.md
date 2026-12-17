@@ -74,3 +74,10 @@ The isolated `./grab/build --floating` experiment also supports both physical Fr
 ### Proposed scene depth comparison
 
 Compare a small streaming metric video model and a calibrated stereo model against the existing matcher using the same synchronized inputs. Measure end-to-end depth age, frame time, edge displacement, stationary flicker and trails after fast motion. Validate metric distances first. Compute one shared depth estimate per camera sample, reproject it to each current eye and compare it with the actual flat or curved surface along each ray. Retain confident history only where motion and depth agree. Drop stale or newly uncovered regions. Keep direct controller poses as an independent reference. No model is bundled or enabled.
+
+### Opt-in performance probes
+
+Stop the hand session first with **Occlusion off** or `./occlusion/session off`. The command waits for camera cleanup and checks the compositor state. It does not stop unrelated services. The following probes can compete with VR rendering. Run separately when the headset is idle.
+
+- `./occlusion/session stereo` starts the temporary broker with stereo luminance feeds after local authorization. It measures six seconds of metadata and then, if synchronized pairs exist, five seconds of in-memory matching. It prints aggregates only and leaves hands off. Use Ctrl+C or the off command to interrupt. The probe assumes the stock camera order, half resolution and subtract-crop calibration. It rejects pairs over 3 ms apart or over 50 ms old from dequeue. The reverse comparison swaps already rectified images to check disparity direction. It cannot verify calibration. Zero coverage means there is no usable depth result.
+- `./occlusion/neural` downloads checksum-pinned ONNX headers and the quantized Depth Anything V2 Metric Indoor Small export to `~/.cache/framefix/depth` on first use. It uses the matching bundled runtime, two CPU threads, synthetic input, one warmup and 20 timed iterations per size. Check finite output and latency only. This tests neither camera accuracy nor streaming stability. Run in the foreground and interrupt with Ctrl+C. No inference service is installed.

@@ -9,6 +9,12 @@ import playback
 import voice_commands
 
 class TestVoice(unittest.TestCase):
+    def test_occlusion_off(self):
+        for phrase in ("occlusion off", "turn off occlusion", "stop hand tracking"):
+            self.assertEqual(v.route(phrase), v.OCCLUSION_OFF)
+        with self.assertRaises(ValueError):
+            v.route("turn on occlusion")
+
     def test_reopen_workspace(self):
         with patch.object(panels, "windows", side_effect=[[{}], [], []]), patch.object(panels.sp, "run") as run:
             panels.reopen_workspace({})

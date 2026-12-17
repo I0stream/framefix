@@ -20,9 +20,19 @@ a267f2ab7006066bbaf6ee217828034e74b5617ef512577b6fd7f1d25bdb9d15  ft-camd
 HASH
     )
 }
+here=$(dirname "$(realpath "$0")")
+extra=()
 case ${1:-status} in
+    stereo) extra=(--with-color --color-idle 30 --color-fps 30) ;;
     status) systemctl --user is-active "$unit" || true; ctl state; exit ;;
-    off) systemctl --user stop "$unit"; exit ;;
+    off)
+        mkdir -p "$dir"
+        touch "$dir/framefix.stop"
+        if active "$unit"; then systemctl --user stop "$unit"; fi
+        flock -w 10 "$dir/framefix.lock" true || die "Camera shutdown pending."
+        [[ $(ctl state) == "ok off "* ]] || die "Cutouts still active or unavailable."
+        exit 0 ;;
+
     check) h=${2:-$ft}/hands; verify; exit ;;
     start)
         # A private terminal keeps the broker alive after the visible window closes.
@@ -34,13 +44,14 @@ case ${1:-status} in
             "$(realpath "$0")" detached
         ;;
     on|detached) ;;
-    *) die "Use start, on, off, status or check" ;;
+    *) die "Use stereo, start, on, off, status or check" ;;
 esac
 verify
 active steamvr || die "SteamVR must already be running."
 mkdir -p "$dir"
 exec 9>"$dir/framefix.lock"
 flock -n 9 || die "Cutout session already running."
+rm -f -- "$dir/framefix.stop"
 [[ ! -e $dir/cam-ring && ! -L $dir/cam-ring ]] || die "Existing camera ring preserved."
 for item in "$unit" frametop-hands frametop-camd frametop-cutouts-hands frametop-cutouts-camd; do
     if active "$item"; then die "Existing tracker preserved."; fi
@@ -51,10 +62,18 @@ initial=$(ctl state)
 original=${BASH_REMATCH[1]}
 [[ $initial =~ margin\ ([0-9.]+)\ deg\ \+\ ([0-9.]+)\ ms\ \(max\ ([0-9.]+)\) ]] || die "Unknown margin."
 margin="${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
-echo "Session-only hand and forearm cutouts. No gestures, recording or startup changes."
+if [[ $1 == stereo ]]; then
+    echo "In-memory stereo depth probe. No recording. Hands stay off after the test."
+    tmp=$(mktemp -d)
+    trap 'rm -rf -- "$tmp"' EXIT
+    "$here/build-live" "$ft" "$tmp/probe"
+else
+    echo "Session-only hand and forearm cutouts. No gestures, recording or startup changes."
+fi
 echo "SteamOS authorization lets Frametop borrow tracking camera buffers until stopped."
 echo "Enter your password only at the local sudo prompt. Press Ctrl+C here to stop."
 sudo -v
+[[ ! -e $dir/framefix.stop ]] || exit 1
 verify
 broker=""
 tracker=0
@@ -75,13 +94,15 @@ cleanup() {
     if [[ -n ${ringid:-} && $(stat -c %i "$dir/cam-ring" 2>/dev/null) == "$ringid" ]]; then
         rm -f -- "$dir/cam-ring"
     fi
+    if [[ $session_mode == stereo ]]; then rm -rf -- "$tmp"; fi
     echo "Cutout session ended."
 }
+session_mode=$1
 trap cleanup EXIT
 trap 'exit 1' HUP INT TERM
 caps=+sys_ptrace,+perfmon,+dac_read_search
 sudo -n /usr/bin/setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
-    --inh-caps="$caps" --ambient-caps="$caps" -- "$h/build/ft-camd" --status 0 9>&- >/dev/null &
+    --inh-caps="$caps" --ambient-caps="$caps" -- "$h/build/ft-camd" "${extra[@]}" --status 0 9>&- >/dev/null &
 broker=$!
 for _ in {1..100}; do
     [[ -s $dir/cam-ring ]] && break
@@ -90,6 +111,26 @@ for _ in {1..100}; do
 done
 [[ -s $dir/cam-ring ]] || die "Camera startup timed out."
 ringid=$(stat -c %i "$dir/cam-ring")
+[[ ! -e $dir/framefix.stop ]] || exit 1
+if [[ $1 == stereo ]]; then
+    probe() {
+        timeout 10 "$@" 9>&- &
+        local child=$!
+        while kill -0 "$child" 2>/dev/null; do
+            if [[ -e $dir/framefix.stop ]]; then
+                kill -TERM "$child" 2>/dev/null || true
+                wait "$child" || true
+                exit 1
+            fi
+            sleep .2
+        done
+        wait "$child"
+    }
+    sleep 1
+    probe python3 "$here/timing.py"
+    probe "$tmp/probe" "$dir/cam-ring"
+    exit 0
+fi
 systemd-run --user --collect --unit="$unit" --property=Type=exec \
     --property=PartOf=steamvr.service --property=After=steamvr.service --property=LimitCORE=0 \
     --property="ExecStopPost=$h/ft-hands-stop $pidfile" \
@@ -102,6 +143,7 @@ for _ in {1..120}; do
     sleep .15
 done
 [[ -s $pidfile && -s $dir/hands ]] || die "Tracker startup timed out."
+[[ ! -e $dir/framefix.stop ]] || exit 1
 changed=1
 [[ $(ctl "matte mesh") == ok* && $(ctl 'margin 0.35 8 0.45') == ok* && $(ctl on) == "ok on "* ]] || die "Cutouts unavailable."
 echo "Hold your bare hand between your eyes and a Frametop screen."
@@ -113,7 +155,7 @@ else
     echo "Keep this window open. Ctrl+C or ./occlusion/session off stops tracking."
 fi
 misses=0
-while active "$unit" && active steamvr && kill -0 "$broker" 2>/dev/null; do
+while [[ ! -e $dir/framefix.stop ]] && active "$unit" && active steamvr && kill -0 "$broker" 2>/dev/null; do
     sleep 2
     # A busy panel can time out. Stop after three failures or an explicit off response.
     state=$(timeout 2 "$h/ft-handsctl" cutouts state) || {

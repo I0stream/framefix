@@ -28,6 +28,10 @@ ApplicationWindow {
             Layout.fillWidth: true
             Label { text: "Frame"; font.pixelSize: 32; font.bold: true; color: "#84e5cc"; Layout.fillWidth: true }
             Button {
+                text: "Occlusion off"
+                onClicked: console.warn("framefix-occlusion-off")
+            }
+            Button {
                 text: "Open Steam"
                 enabled: !cooldown.running
                 onClicked: { cooldown.start(); console.warn("framefix-open-steam") }

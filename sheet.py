@@ -88,7 +88,9 @@ if __name__ == "__main__":
                               env=dict(os.environ, QT_FORCE_STDERR_LOGGING="1", QT_LOGGING_RULES="qml.warning=true", QT_MESSAGE_PATTERN="%{message}")) as viewer:
             for line in viewer.stderr:
                 event = line.strip()
-                if event == "framefix-open-steam":
+                if event == "framefix-occlusion-off":
+                    command = [sys.executable, HERE / "framevoice.py", "command", "occlusion off"]
+                elif event == "framefix-open-steam":
                     command = [menu, "menu"]
                 elif event in {"framefix-record-start", "framefix-record-stop"}:
                     command = [sys.executable, HERE / "capture.py", event.removeprefix("framefix-record-")]

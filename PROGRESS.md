@@ -89,3 +89,8 @@ The active relay and pointer were running with the native Steam page. The startu
 ## Controller cutouts
 - Both live OpenVR roles produced valid controller masks in a read-only probe. Built the separate experimental compositor. No deployment or headset alignment test.
 - Two synthetic controllers projected into both eyes on flat and curved surfaces in 17.55 µs median and 29.22 µs p95. The offscreen GPU test verified transparent controller pixels and opaque restoration in both eyes after promoting completed frames. Native SteamVR panels remain unsupported.
+
+## Depth performance and quick shutdown
+- Measured 22.5 synchronized stereo pairs/s live. Median/p95 capture skew was 0.047/0.167 ms. First dequeue to both published took 3.57/5.41 ms. In a separate five-second sample, 80 fresh pairs reached matching. Remap took 0.33/0.91 ms and reciprocal matching 2.70/3.30 ms. Dequeue to disparity took 8.23/10.41 ms. Both normal and reversed coverage were zero at median and p95. Validate brightness, texture, crop and rectification before advancing. No live depth overlay.
+- Synthetic CPU inference with the quantized indoor model took 70/75 ms median/p95 at 168 square and 995/1089 ms at 518 square. No accuracy claim. The benchmark exited.
+- Stutter reported during testing. Cause undetermined. Verified live tracker and broker shutdown, original matte and margin restored and Room View still on. Added the off button and three voice phrases. Verified repeated off while idle, simulated sheet dispatch and local command matching. Full checks passed. The final standalone stereo launcher leaves hands off. Its cancellation path and spoken recognition still need live checks.
