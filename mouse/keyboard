@@ -1,0 +1,25 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+unit=frametop-input-relay.service
+drop=$HOME/.config/systemd/user/$unit.d/80-framefix-keys.conf
+helper=$HOME/.local/share/framefix/mouse/relay.py
+stock=$(realpath ~/.local/share/frametop/releases/current)/input/input-relay.py
+if [[ -L $drop ]] || { [[ -e $drop ]] && ! grep -qx '# Framefix keyboard' "$drop"; }; then
+    echo "Preserving unmanaged override" >&2; exit 1
+fi
+case ${1:-} in
+ install)
+    grep -Fxq "ExecStart=/usr/bin/python3 $stock" "$HOME/.config/systemd/user/$unit"
+    python3 -c 'from relay import adapt, Path; import sys; sys.exit(adapt(Path(sys.argv[1]).read_bytes()) is None)' "$stock"
+    install -Dm644 relay.py "$helper"
+    mkdir -p "$(dirname "$drop")"
+    printf '%s\n' '# Framefix keyboard' '[Service]' 'ExecStart=' \
+      'ExecStart=/usr/bin/python3 %h/.local/share/framefix/mouse/relay.py %h/.local/share/frametop/releases/current/input/input-relay.py' > "$drop" ;;
+ remove)
+    [[ -f $drop ]] || exit 0
+    rm -- "$drop" ;;
+ *) exit 2 ;;
+esac
+systemctl --user daemon-reload
+systemctl --user try-restart "$unit"

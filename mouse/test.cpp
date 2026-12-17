@@ -10,8 +10,9 @@ int main(){
         assert(!wheel.defer("scroll 0 1",steam,t));
         assert(wheel.defer("scroll 0 0",steam,t+50ms)==steam);
         assert(!wheel.release(steam,t+90ms));
-        assert(wheel.release(steam,t+115ms)==steam);
-        assert(!wheel.release(steam,t+120ms));
+        assert(!wheel.release(steam,t+115ms));
+        assert(wheel.release(steam,t+180ms)==steam);
+        assert(!wheel.release(steam,t+190ms));
     }
     assert(!wheel.defer("scroll 0 -1",true,t));
     assert(wheel.defer("scroll 0 0",true,t+50ms));
@@ -19,8 +20,8 @@ int main(){
     assert(!wheel.defer("scroll 0 1",true,t));
     assert(wheel.defer("scroll 0 0",true,t+50ms));
     assert(!wheel.defer("scroll 0 -1",true,t+60ms));
-    assert(!wheel.release(true,t+120ms));
-    assert(!wheel.defer("scroll 0 0",true,t+200ms));
+    assert(!wheel.release(true,t+190ms));
+    assert(!wheel.defer("scroll 0 0",true,t+250ms));
     assert(!wheel.defer("scroll 1 0",true,t));
     assert(!wheel.defer("scroll 0 0",true,t+50ms));
     assert(edge::panel("frametop.screen.1") && edge::panel("frametop.remote.2"));

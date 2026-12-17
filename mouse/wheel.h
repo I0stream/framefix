@@ -18,7 +18,7 @@ struct Wheel {
         if(msg.compare(0,7,"scroll ")==0){
             pending=false;
             until=steam && (msg=="scroll 0 1" || msg=="scroll 0 -1") ?
-                now+std::chrono::milliseconds(115) : Time{};
+                now+std::chrono::milliseconds(180) : Time{};
         }
         return false;
     }

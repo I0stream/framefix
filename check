@@ -1,12 +1,13 @@
 #!/bin/bash
 set -eu
-for file in occlusion/{prepare,session,bench,build-live,neural} grab/build build-tray install configure build-feedback rollback smoke ducking mouse/build mouse/switch mouse/launch; do bash -n "$file"; done
+for file in occlusion/{prepare,session,bench,build-live,neural} grab/build build-tray install configure build-feedback rollback smoke ducking mouse/build mouse/keyboard mouse/switch mouse/launch; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
 PYTHONPATH="$root/voice" python3 -m unittest test_voice test_feedback test_recovery test_music test_occlusion_video
 tmp=$(mktemp -d)
 ./build-feedback "$root" "$tmp/feedback"
 ./build-tray "$tmp/tray"
 bash mouse/test-launch
+timeout 25 python3 mouse/test-relay.py "$root"
 python3 "$root/input/test/scroll-test.py"
 ./grab/check "$root"
 ./occlusion/session check "$root"

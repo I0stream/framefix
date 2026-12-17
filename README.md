@@ -115,6 +115,10 @@ This headset has a local Git post-commit hook. Every commit to `main` pushes to 
 
 Run `./check` to test against the installed Frametop release or `./check /path/to/frametop` for another source tree.
 
+## Keyboard launcher
+
+Run `./mouse/keyboard install` on Frametop 0.4.2. This briefly restarts the input relay. With the default Steam menu binding, tap **Start/Option** alone for Plasma’s application launcher or tap **Shift+Start/Option** for SteamVR. Release either key to toggle. Longer shortcuts such as **Shift+Start/Option+H** still work. Remote desktop keyboard routing and custom tap bindings take precedence. A changed relay checksum selects upstream behavior. Use `./mouse/keyboard remove` to restore the original relay.
+
 ## Mouse navigation
 
 Run `./mouse/switch install` with Frametop 0.4.2, Bash and g++ on the Frame. The build uses Frametop’s installed pointer source and SteamVR library. The user service override takes effect at the next SteamVR launch. Save work first. Run `./mouse/switch status` to see the configured launch path. Use `./mouse/switch remove` to restore the original helper on the following launch.
@@ -125,4 +129,4 @@ The installed release stays intact. A changed upstream pointer binary or release
 
 ### Steam scrolling and grab latency
 
-The optional mouse helper also extends short vertical wheel pulses over Steam’s native main page from 50 ms to at least 115 ms while hovered. Test a long Library list with a single notch in each direction, then a burst. Check for overscroll and that scrolling stops on leaving the page. SteamVR Settings, the separate Steam tile, and desktop scrolling use their existing paths. Use the mouse installation and removal commands above. See [grab timing](grab/README.md) for the separate, offline grab-bar experiment.
+The optional mouse helper also extends short vertical wheel pulses over Steam’s native main page from 50 ms to at least 180 ms while hovered. Test a long Library list with a single notch in each direction, then a burst. Check for overscroll and that scrolling stops on leaving the page. SteamVR Settings, the separate Steam tile, and desktop scrolling use their existing paths. Use the mouse installation and removal commands above. See [grab timing](grab/README.md) for the separate, offline grab-bar experiment.

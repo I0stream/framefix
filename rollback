@@ -13,6 +13,7 @@ case "${1:-}" in
     ;;
   uninstall)
     "$(dirname "$(realpath "$0")")/mouse/switch" remove
+    "$(dirname "$(realpath "$0")")/mouse/keyboard" remove
     "$(dirname "$(realpath "$0")")/sheet.py" remove
     "$(dirname "$(realpath "$0")")/ducking" remove
     "$(dirname "$(realpath "$0")")/recovery.py" remove

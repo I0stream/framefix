@@ -107,3 +107,7 @@ The active relay and pointer were running with the native Steam page. The startu
 ## Frametop voice command tray
 - Installed a Frametop-only Plasma tray icon for the searchable command list. Verified live registration as active with six icon sizes. Two programmatic tray activations opened and reused one visible floating sheet. Exact taskbar placement, physical clicks and next-session startup remain unverified.
 - Isolated the offscreen icon test on a private test bus. Verified managed entry removal and preservation of unmanaged entries in temporary storage. Full checks passed.
+
+## Desktop launcher and Steam input
+- Installed the pinned keyboard override and increased the Steam main page minimum vertical wheel pulse from 115 to 180 ms. Both user services were active after reload. Verified the running pointer binary and unchanged SteamVR process.
+- Full checks passed with Frametop 0.4.2. Simulated left and right Meta taps reached the desktop, Shift+Meta toggled Steam once in either press order and Shift+Meta+H retained its action. Physical launcher behavior, scrolling speed and overshoot still need headset testing. Window dragging is unchanged.
