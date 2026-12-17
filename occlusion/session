@@ -24,8 +24,17 @@ case ${1:-status} in
     status) systemctl --user is-active "$unit" || true; ctl state; exit ;;
     off) systemctl --user stop "$unit"; exit ;;
     check) h=${2:-$ft}/hands; verify; exit ;;
-    on) ;;
-    *) die "Use on, off, status or check" ;;
+    start)
+        # A private terminal keeps the broker alive after the visible window closes.
+        verify
+        mkdir -p "$dir"
+        echo "Tracking continues after this window closes. Stop with ./occlusion/session off."
+        unset TMUX
+        exec tmux -f /dev/null -S "$dir/framefix.sock" new-session -s cutouts \
+            "$(realpath "$0")" detached
+        ;;
+    on|detached) ;;
+    *) die "Use start, on, off, status or check" ;;
 esac
 verify
 active steamvr || die "SteamVR must already be running."
@@ -96,8 +105,21 @@ done
 changed=1
 [[ $(ctl "matte mesh") == ok* && $(ctl 'margin 0.35 8 0.45') == ok* && $(ctl on) == "ok on "* ]] || die "Cutouts unavailable."
 echo "Hold your bare hand between your eyes and a Frametop screen."
-echo "Keep this window open. Ctrl+C or ./occlusion/session off stops tracking."
+if [[ $1 == detached ]]; then
+    echo "Tracking active. Stop with ./occlusion/session off."
+    sleep 2
+    tmux -S "$dir/framefix.sock" detach-client -s cutouts || true
+else
+    echo "Keep this window open. Ctrl+C or ./occlusion/session off stops tracking."
+fi
+misses=0
 while active "$unit" && active steamvr && kill -0 "$broker" 2>/dev/null; do
     sleep 2
-    [[ $(ctl state) == "ok on "* ]] || break
+    # A busy panel can time out. Stop after three failures or an explicit off response.
+    state=$(timeout 2 "$h/ft-handsctl" cutouts state) || {
+        (( ++misses < 3 )) || break
+        continue
+    }
+    misses=0
+    [[ $state != "ok off "* ]] || break
 done

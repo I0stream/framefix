@@ -47,7 +47,7 @@ With an authorized broker already publishing two color feeds, run `python3 occlu
 
 ### Temporary hand cutouts
 
-With SteamVR running, Room View on and cutouts off, run `./occlusion/session on` in a host terminal. Inspect the launcher first. It checks the stock broker and tracker hashes and requests local sudo authorization for temporary process inspection and camera buffer access. Mono tracking camera frames stay in memory. This uses a transient user tracker with gestures disabled. Leave the terminal open. Use Ctrl+C or `./occlusion/session off` to stop and restore the previous matte and margin. Check with `./occlusion/session status`.
+With SteamVR running, Room View on and cutouts off, run `./occlusion/session start` in a host terminal. Inspect the launcher first. It checks the stock broker and tracker hashes and requests local sudo authorization for temporary process inspection and camera buffer access. Mono tracking camera frames stay in memory. This uses a transient user tracker with gestures disabled. After authorization, the private tmux session detaches automatically. Closing the visible terminal after detachment leaves the cameras active until SteamVR ends or tracking stops. For a foreground session use `./occlusion/session on` and keep its terminal open. Use `./occlusion/session off` to stop and restore the previous matte and margin. Check with `./occlusion/session status`.
 
 The test uses a mesh with 0.35° base padding and 8 ms motion padding capped at 0.45°. Watch for clipped fingertips during fast movement. Test on a docked desktop panel. Stock tracking estimates only a short forearm segment. It does not cover knees, feet, native SteamVR overlays or floating windows.
 
@@ -57,7 +57,7 @@ The test uses a mesh with 0.35° base padding and 8 ms motion padding capped at 
 
 ### Guided 10-second video
 
-Sit down, hide private content and arrange a docked Frametop panel beside SteamVR. Position the lower edge of the desktop in front of your knee. With Room View and hand cutouts running, execute `./occlusion_video.py` from the repository root. If needed, start `./occlusion/session on` in a separate host terminal first and stop it afterward. The video script leaves tracking settings alone.
+Sit down, hide private content and arrange a docked Frametop panel beside SteamVR. Position the lower edge of the desktop in front of your knee. With Room View and hand cutouts running, execute `./occlusion_video.py` from the repository root. If needed, start `./occlusion/session start` in a separate host terminal first and stop it afterward. The video script leaves tracking settings alone.
 
 Two headset notices give you time to get ready. During the silent recording, follow the red-dot prompts every 2.5 seconds. Sweep spread fingers across the desktop, turn your wrist to show your forearm, sweep across SteamVR, then look down at your knee and foot. Keep your foot planted. The prompts may appear in the clip.
 

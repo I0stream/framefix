@@ -81,3 +81,7 @@ The active relay and pointer were running with the native Steam page. The startu
 
 ## Guided occlusion video
 - Added a ten-second silent Framecorder test with timed headset instructions and output verification in the usual Videos folder. Simulated timing, busy recorder, disabled cutouts, early exit and clip duration checks passed. No live capture initiated. Headset prompt visibility and actual recorded cutout appearance still need testing.
+
+## Hand tracking lifetime
+- Found the previous tracker inactive with a clean stop. The trigger was unclear. Added a session launcher that detaches after local authorization and tolerates isolated status timeouts. Foreground operation remains available.
+- Verified live mesh cutouts stayed on after the authorization window closed, with roughly 67 draws per second in one sample. This measures rendering activity only. Finger alignment and coverage need visual confirmation.
