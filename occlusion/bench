@@ -16,8 +16,8 @@ case "${1:-hands}" in
   match)
     g++ -O3 -std=c++17 match.cpp -o "$tmp/probe"
     "$tmp/probe" ;;
-  depth)
-    g++ -O2 -std=c++17 -I"$ft/hands/track" depth.cpp "$ft/hands/track/calib.cpp" -ljsoncpp -o "$tmp/probe"
+  depth|rectify|curved|pipeline)
+    g++ -O2 -std=c++17 -I"$ft/hands/track" "$1.cpp" "$ft/hands/track/calib.cpp" -ljsoncpp -o "$tmp/probe"
     "$tmp/probe" ;;
   *) exit 2 ;;
 esac

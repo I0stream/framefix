@@ -1,0 +1,18 @@
+#!/bin/bash
+# Build only in scratch space. Never modify or launch the installed compositor.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+s=${1:-$HOME/.local/share/frametop/releases/current}/screens
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp"/{test,vrbarhold.cpp,vrbarhold.o}; rmdir "$tmp"' EXIT
+cd "$s"
+sha256sum --check --quiet <<'HASH'
+be99686539a7a3acbef0ab246c27ab7c8d1e7cc54593c8349f0d023767f833de  panelmenu.h
+6cee7e07f8363ab10d278db2ff73feb303bd4586b17f1ad9ea8a93dc019aa1e7  vrbarhold.cpp
+HASH
+cp vrbarhold.cpp "$tmp/vrbarhold.cpp"
+chmod u+w "$tmp/vrbarhold.cpp"
+patch --silent --no-backup-if-mismatch "$tmp/vrbarhold.cpp" < "$here/hold.patch"
+g++ -std=c++17 -O2 -I. -Ibuild/include -I"$here" -c "$tmp/vrbarhold.cpp" -o "$tmp/vrbarhold.o"
+g++ -std=c++17 -O2 -I. "$here/test.cpp" -o "$tmp/test"
+"$tmp/test"

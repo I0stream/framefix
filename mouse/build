@@ -6,12 +6,16 @@ s=$ft/pointer/helper
 echo "1394a33e2b6eaaa99ebb882e3a7cc45100f0cf2d531bfeefbaf297e9433a0a8b  $s/ft-pointer.cpp" | sha256sum -c -
 tmp=$(mktemp -d)
 trap 'rm -f "$tmp/ft-pointer.cpp" "$tmp/ft-pointer"; rmdir "$tmp"' EXIT
-sed '/^struct Pointer {/a\    edge::Point edgeMotion{}, edgeStart{}; std::string edgeSource; Clock::time_point edgeSeen{};
+sed '/^struct Pointer {/r wheel.inc
+/^    RelayCommands();/a\    if (steamWheel.release(overSteamPage(), Clock::now())) SendTo(out, FT_SOCK_POINTER, "scroll 0 0");
+/^        SendTo(out, FT_SOCK_POINTER, buf);  \/\/ btn, scroll/i\        if (steamWheel.defer(buf, overSteamPage(), Clock::now())) return;
+/^struct Pointer {/a\    edge::Point edgeMotion{}, edgeStart{}; std::string edgeSource; Clock::time_point edgeSeen{};
 /^        yaw += a;/i\        edgeMotion.x+=a; edgeMotion.y+=b;
 /^void Pointer::AimAndPose()/,/^}/s/const Vec3 dir = Direction/Vec3 dir = Direction/
 /^    if (!reuse) FindTarget(dragging, dir, t);/r hop.inc
 ' "$s/ft-pointer.cpp" > "$tmp/ft-pointer.cpp"
 grep -q 'edge::Search search' "$tmp/ft-pointer.cpp"
+grep -q "steamWheel.defer" "$tmp/ft-pointer.cpp"
 lib=/opt/steamvr/bin/linuxarm64
-g++ -O2 -std=c++17 -include "$PWD/edge.h" -I"$s" -I"$s/build/include" -I"$s/../common" "$tmp/ft-pointer.cpp" -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -lpthread -o "$tmp/ft-pointer"
+g++ -O2 -std=c++17 -include "$PWD/edge.h" -include "$PWD/wheel.h" -I"$s" -I"$s/build/include" -I"$s/../common" "$tmp/ft-pointer.cpp" -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -lpthread -o "$tmp/ft-pointer"
 install -Dm755 "$tmp/ft-pointer" "$1"

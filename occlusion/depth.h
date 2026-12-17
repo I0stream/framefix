@@ -28,6 +28,24 @@ struct Stereo {
 struct Panel {
     V3 center, right, up, normal;
     double width,height;
+    // Concave cylindrical panel, width measured along its arc. Only accept
+    // the front-facing exit of the cylinder, beyond the foreground sample.
+    std::optional<V2> cylinder(V3 eye,V3 surface,double radius,double margin=.02) const {
+        if(!(radius>0 && width>0 && height>0 && width<=2*M_PI*radius && margin>=0)) return {};
+        V3 origin=eye-center-normal*radius, ray=surface-eye;
+        double x=dot(origin,right),z=dot(origin,normal);
+        double dx=dot(ray,right),dz=dot(ray,normal);
+        double a=dx*dx+dz*dz,b=x*dx+z*dz,c=x*x+z*z-radius*radius;
+        double disc=b*b-a*c;
+        if(!(a>1e-8 && disc>0)) return {};
+        double t=(std::sqrt(disc)-b)/a;
+        if(!(t>1 && (t-1)*norm(ray)>margin)) return {};
+        double angle=std::atan2(x+t*dx,-(z+t*dz));
+        V2 uv={.5+radius*angle/width,.5-dot(origin+ray*t,up)/height};
+        for(double v:uv) if(!(v>=0 && v<=1)) return {};
+        return uv;
+    }
+
     std::optional<V2> cut(V3 eye,V3 surface,double margin=.02) const {
         double z=dot(eye-surface,normal);
         double distance=dot(eye-center,normal);

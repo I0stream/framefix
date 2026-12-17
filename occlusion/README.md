@@ -25,3 +25,18 @@ The separate matching probe uses ideal rectified cameras, a textured ellipse at 
 2. Verify synchronized color access. OpenVR reported a camera but all three frame size queries failed in the baseline. Validate the actual stereo feed against known distances before combining matching with calibration.
 3. Benchmark rectification, confidence filtering, temporal stability and pose reprojection separately. Compare accelerated matching with the CPU reference. Test a moving knee and stationary furniture in each eye.
 4. Prefer per-panel alpha through Frametop. Clear masks on missing or stale data and verify ordinary passthrough survives service failure. Keep compositor experiments separate and opt-in.
+
+## Synthetic curved panel pipeline
+
+Run these stages in order with the same Frametop release as the baseline. They generate test patterns in memory. No broker, camera feed or compositor is started.
+
+| Command | Measurement | Median / p95 |
+|---|---|---|
+| `./occlusion/bench rectify` | Remap two simulated fisheye ramps to 160×96 parallel views using factory calibration | 0.064 / 0.137 ms |
+| `./occlusion/bench curved` | 2,048 surface samples projected onto a cylinder in both eyes | 0.198 / 0.203 ms |
+| `./occlusion/bench match` | Original CPU reference plus untimed disparity comparison against sliding sums | 4.95 / 5.63 ms |
+| `./occlusion/bench pipeline` | Remap, reciprocal matching, geometry and two sparse curved masks | 2.23 / 2.55 ms |
+
+Map construction took 2.30 ms once in the ramp probe. The pipeline renders an artificial one-foot textured patch against a six-foot wall with a four-foot panel. It chooses the focal length for integer disparities and assumes a stationary head, 64 mm eye separation, known crop and ordered sensors. Updating column sums and reusing each cost for both eyes reduced the initial full pipeline median from 11.68 ms. The resulting masks covered 1,526 and 1,512 pixels. A wall alone, missing input, excessive skew and stale input produced empty masks.
+
+These sparse sample counts do not measure silhouette accuracy. The same calibration generates and rectifies the images. No capture, queueing, tracking, GPU upload or display time is included. Before connecting real feeds, validate camera order, clock domains, crop and synchronization, measure false holes on moving subjects, and reject masks that expire before display. Keep flat and curved projection tests separate.

@@ -1,25 +1,4 @@
-// Offline rectified stereo reference. Integer disparity and reciprocal SAD checks.
-#include <algorithm>
-#include <array>
-#include <chrono>
-#include <cstdio>
-#include <random>
-constexpr int W=160,H=96;
-using Image=std::array<unsigned char,W*H>;
-int match(const Image &a,const Image &b,int x,int y,int direction){
-    int best=10000,second=10000,result=0;
-    for(int d=1;d<=32;d++){
-        int u=x+direction*d;
-        if(u<2 || u>=W-2) break;
-        int cost=0;
-        for(int j=y-2;j<=y+2;j++)
-            for(int i=-2;i<=2;i++)
-                cost+=std::abs(int(a[j*W+x+i])-b[j*W+u+i]);
-        if(cost<best){second=best;best=cost;result=d;}
-        else second=std::min(second,cost);
-    }
-    return best<375 && second<10000 && second-best>150 ? result : 0;
-}
+#include "match.h"
 constexpr double focalBaseline=24*.3048; // pixels * metres
 std::array<Image,2> masks(const Image &left,const Image &right,double panel){
     std::array<Image,2> out{};
@@ -43,7 +22,14 @@ int main(){
         truth[eye][i]=front;
         views[eye][i]=(front?near[i+eye*24]:far[y*W+(x+eye*4)%W])+rng()%6;
     }
+    auto fast=reciprocal(views[0],views[1]);
+    for(int y=2;y<H-2;y++) for(int x=2;x<W-2;x++){
+        int d=match(views[0],views[1],x,y,-1);
+        if(d && match(views[1],views[0],x-d,y,1)!=d) d=0;
+        if(fast[y*W+x]!=d) return 3;
+    }
     Image blank{};
+    if(reciprocal(blank,blank)!=blank) return 4;
     if(masks(blank,blank,1.2192)!=std::array<Image,2>{}) return 1;
     std::array<double,40> times;
     for(auto &ms:times){

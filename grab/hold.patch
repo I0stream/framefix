@@ -1,0 +1,17 @@
+--- vrbarhold.cpp
++++ vrbarhold.cpp
+@@ -10,0 +11 @@
++#include "grablimits.h"
+@@ -16,0 +18,3 @@
++static panelmenu::TapLimits GrabLimits(uint32_t dev) {
++    return framefix::limits(OurPointer(dev) > 0, HandRay(dev), IsHandController(dev));
++}
+@@ -47 +51 @@
+-    return s.drag == Drag::None && !s.layoutHeld && BarPressDrift(s, &moved, &turned) && panelmenu::IsTap(NowMs() - at, moved, turned);
++    return s.drag == Drag::None && !s.layoutHeld && BarPressDrift(s, &moved, &turned) && panelmenu::IsTap(NowMs() - at, moved, turned, GrabLimits(dev));
+@@ -120 +124 @@
+-    switch (panelmenu::HoldStep(held, moved, turned, s.drag != Drag::None, posed, s.visible && !g_paused, holds)) {
++    switch (panelmenu::HoldStep(held, moved, turned, s.drag != Drag::None, posed, s.visible && !g_paused, holds, GrabLimits(s.barPressDevice))) {
+@@ -126 +130 @@
+-        case panelmenu::Wait::Carry: return BarCarry(s, held >= panelmenu::TapLimits{}.ms ? "held" : "moved off a tap");
++        case panelmenu::Wait::Carry: return BarCarry(s, held >= GrabLimits(s.barPressDevice).ms ? "held" : "moved off a tap");

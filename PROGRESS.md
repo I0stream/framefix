@@ -52,3 +52,10 @@ Future status reports include prioritized tests, prerequisites and pass criteria
 ## Panel controls and workspace restore
 - Added temporary one/both desktop and Steam tile visibility buttons, level and curve controls, and workspace save and reopen actions. Existing profiles and startup choices are preserved. Fresh layouts prefer level curved screens.
 - Simulated panel and workspace dispatch and offscreen Qt button checks cover the new actions. No headset observation yet. Verify Steam’s bottom navigation with its dashboard tile enabled, panel angles after dragging, and app placement after a coordinated restart. Check browser profile selection and app-specific session recovery separately.
+
+## Curved depth masks and grab timing
+- Benchmarked calibrated synthetic stereo remapping and curved per-eye intersections separately. The combined 160×96 CPU probe fell from 11.68 ms median to 2.23 ms median and 2.55 ms p95 with shared rolling sums. Reference disparity comparison, wall-only, missing, stale and skewed input checks passed. No live camera access or displayed masks in this increment.
+- Located a 500 ms grab-bar hold with early movement thresholds. Compiled an isolated Frametop 0.4.2 patch and simulated tap, release and sweep decisions. No compositor installed or restarted. Physical latency, camera synchronization, edge quality and motion remain unverified.
+
+## Native Steam dashboard wheel
+The active relay and pointer were running with the native Steam page. The startup guard held the dashboard patch after a build change. No causal link established. Added a targeted 115 ms minimum virtual-stick pulse for short vertical wheel pushes over Steam’s main overlay. Offline routing checks cover reversal, leaving the page, ordinary panel input and horizontal scrolling. Verify single notches, rapid scrolling and focus changes physically. No guard reset or SteamVR restart.

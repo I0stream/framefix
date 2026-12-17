@@ -120,3 +120,7 @@ Run `./mouse/switch install` with Frametop 0.4.2, Bash and g++ on the Frame. The
 Move off a panel into a gap toward the next desktop, floating app or remote display. The helper looks up to 48° ahead, prefers a landing on the same row or column and checks the target from the eye before moving. If the closest landing is covered, the cursor stays free. Move past handles within 450 ms. Games, gaze mode, hand rays, drags and Steam's dashboard keep Frametop's normal navigation. Use **Open Steam** on the command sheet to toggle Steam.
 
 The installed release stays intact. A changed upstream pointer binary or release path selects the stock helper. If the modified helper exits with an error, the service retries with the stock helper for the rest of the login session. After upgrades, check compatibility before reinstalling. No SteamVR compositor changes are involved.
+
+### Steam scrolling and grab latency
+
+The optional mouse helper also extends short vertical wheel pulses over Steam’s native main page from 50 ms to at least 115 ms while hovered. Test a long Library list with a single notch in each direction, then a burst. Check for overscroll and that scrolling stops on leaving the page. SteamVR Settings, the separate Steam tile, and desktop scrolling use their existing paths. Use the mouse installation and removal commands above. See [grab timing](grab/README.md) for the separate, offline grab-bar experiment.
