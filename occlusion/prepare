@@ -12,6 +12,7 @@ a5d459237b293f23a22906bbb3b3ba8cf61bed93b9c46bdb96181958e6b718a0  handcut.h
 HASH
 )
 cp "$src"/{handcut.h,handrender.cpp,vr.cpp,handcut.cpp} "$dst/"
+cp "$here/controllers.h" "$dst/"
 cd "$dst"
 chmod u+w handcut.h handrender.cpp vr.cpp
 patch -s --batch --fuzz=0 -p0 < "$here/floating.patch"

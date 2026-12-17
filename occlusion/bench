@@ -8,12 +8,12 @@ lib=/opt/steamvr/bin/linuxarm64
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 case "${1:-hands}" in
-  floating)
+  floating|controllers)
     ./prepare "$tmp"
     sed 's@\.\./handcut.h@handcut.h@; /^int main(/,$d' "$s/tests/matte_bench.cpp" > "$tmp/matte_helpers.h"
-    g++ -I"$tmp" -I"$s/tests" -O2 -std=c++17 -I"$s" -I"$s/build/include" floating.cpp "$tmp"/{handcut,handrender}.cpp "$s/rendernode.cpp" \
+    g++ -I"$tmp" -I"$s/tests" -O2 -std=c++17 -I"$s" -I"$s/build/include" "$1.cpp" "$tmp"/{handcut,handrender}.cpp "$s/rendernode.cpp" \
       $(pkg-config --cflags --libs egl glesv2 gbm libdrm) -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/probe"
-    "$tmp/probe" ;;
+    "$tmp/probe" "${2:-}" ;;
   hands|gpu)
     sed '/^int main(/,$d' "$s/tests/matte_bench.cpp" > "$tmp/matte_helpers.h"
     g++ -I"$tmp" -I"$s/tests" -O2 -std=c++17 -I"$s" -I"$s/build/include" hands.cpp "$s"/{handcut,handrender,rendernode}.cpp \

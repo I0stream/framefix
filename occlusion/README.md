@@ -62,3 +62,15 @@ Sit down, hide private content and arrange a docked Frametop panel beside SteamV
 Two headset notices give you time to get ready. During the silent recording, follow the red-dot prompts every 2.5 seconds. Sweep spread fingers across the desktop, turn your wrist to show your forearm, sweep across SteamVR, then look down at your knee and foot. Keep your foot planted. The prompts may appear in the clip.
 
 Framecorder stops automatically. The script verifies video packets and duration, prints the path and displays a save notice. Look for `~/Videos/framecorder/Occlusion-*.mp4`. Existing pairing settings may sync the headset view, including visible surroundings. Review the clip before sharing. Interrupted tests may leave a partial file.
+
+### Tracked controllers
+
+The isolated `./grab/build --floating` experiment also supports both physical Frame controllers while Room View and cutouts are enabled. It reads the installed SteamVR models locally and approximates the trigger, body and grip with separate convex hulls. Valid controller poses work independently of hand detections. Unknown models, virtual pointers and invalid tracking contribute no mask. Native SteamVR panels remain outside this renderer.
+
+- `./occlusion/bench controllers` checks synthetic stereo projection, depth rejection and tracking validity with the locally installed models.
+- `./occlusion/bench controllers live` checks current controller roles and mask construction without drawing or requesting cameras.
+- `./occlusion/bench floating` checks controller transparency and restoration in both eyes on a synthetic GPU surface. Its printed timing covers the copy phase only.
+
+### Proposed scene depth comparison
+
+Compare a small streaming metric video model and a calibrated stereo model against the existing matcher using the same synchronized inputs. Measure end-to-end depth age, frame time, edge displacement, stationary flicker and trails after fast motion. Validate metric distances first. Compute one shared depth estimate per camera sample, reproject it to each current eye and compare it with the actual flat or curved surface along each ray. Retain confident history only where motion and depth agree. Drop stale or newly uncovered regions. Keep direct controller poses as an independent reference. No model is bundled or enabled.

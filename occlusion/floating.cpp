@@ -3,6 +3,7 @@
 #include <GLES2/gl2.h>
 #include <cassert>
 #include <chrono>
+#include "controllers.h"
 
 int main(){
     handcut::Renderer r;
@@ -33,5 +34,30 @@ int main(){
         usleep(15000);
     }
     printf("1280x720 cropped stereo copy and GPU wait: median %.3f ms p95 %.3f ms\n",Pct(elapsed,.5),Pct(elapsed,.95));
+    handcut::Panel panel{Identity(),1.6,.9,1.2,1280,720};
+    panel.pose.m[2][3]=-1.2f;
+    double positions[2][3]={{-.032,0,0},{.032,0,0}};
+    vr::TrackedDevicePose_t pose{};
+    pose.bDeviceIsConnected=pose.bPoseIsValid=true;
+    pose.eTrackingResult=vr::TrackingResult_Running_OK;
+    pose.mDeviceToAbsoluteTracking=Identity();
+    pose.mDeviceToAbsoluteTracking.m[2][3]=-.55;
+    handcut::Matte m;
+    assert(framefix::append(m,pose,"frame_controller_left"));
+    assert(handcut::Project(panel,m,positions,eyes));
+    for (int pass=0;pass<2;pass++){
+        if (pass) for (auto &eye:eyes) eye.clear();
+        auto out=r.Composite(1,&b,65,b,eyes,{60,40,1280,720});
+        r.Finish();
+        // Composite returns the last completed frame. Promote the just-finished draw.
+        out=r.Composite(1,&b,65,b,eyes,{60,40,1280,720});
+        assert(out);
+        glBindFramebuffer(GL_FRAMEBUFFER,out->fbo);
+        for(int eye:{0,1}){
+            unsigned char px[4]{};
+            glReadPixels(eye*1280+640+(eye?-40:40),360,1,1,GL_RGBA,GL_UNSIGNED_BYTE,px);
+            assert(glGetError()==GL_NO_ERROR && px[3]==(pass?255:0));
+        }
+    }
     r.DropPanel(1);
 }

@@ -20,7 +20,7 @@ case ${1:-} in
     --floating)
         mkdir "$tmp/float"
         "$here/../occlusion/prepare" "$tmp/float" "$ft"
-        mv -f "$tmp/float"/{handcut.h,handrender.cpp,vr.cpp} "$tmp/screens/"
+        mv -f "$tmp/float"/{controllers.h,handcut.h,handrender.cpp,vr.cpp} "$tmp/screens/"
         ;;
     "")
         chmod u+w "$tmp/screens/vrbarhold.cpp"

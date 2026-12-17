@@ -85,3 +85,7 @@ The active relay and pointer were running with the native Steam page. The startu
 ## Hand tracking lifetime
 - Found the previous tracker inactive with a clean stop. The trigger was unclear. Added a session launcher that detaches after local authorization and tolerates isolated status timeouts. Foreground operation remains available.
 - Verified live mesh cutouts stayed on after the authorization window closed, with roughly 67 draws per second in one sample. This measures rendering activity only. Finger alignment and coverage need visual confirmation.
+
+## Controller cutouts
+- Both live OpenVR roles produced valid controller masks in a read-only probe. Built the separate experimental compositor. No deployment or headset alignment test.
+- Two synthetic controllers projected into both eyes on flat and curved surfaces in 17.55 µs median and 29.22 µs p95. The offscreen GPU test verified transparent controller pixels and opaque restoration in both eyes after promoting completed frames. Native SteamVR panels remain unsupported.

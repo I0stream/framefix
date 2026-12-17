@@ -48,6 +48,8 @@
 +        Draw(o, tex, w, h, eyes, partial, uv);
 --- vr.cpp
 +++ vr.cpp
+@@ -131,0 +132 @@
++#include "controllers.h"
 @@ -2654 +2654,6 @@
 -    CropOverlay(s.overlay, s, s.cropX, s.cropY, s.cropW, s.cropH);
 +    if (s.cutting) {
@@ -69,14 +71,29 @@
 -// Floating windows don't get cutouts yet: their panel and popups show crops of the client
 -// buffer (texture bounds), which a side-by-side buffer doesn't match.
 +// Floating main surfaces are cropped per eye before submission. Popups retain their own bounds.
+@@ -3525,0 +3536,12 @@
++    if (!hands) g_matteNow.clear();
++    bool occluders = hands;
++    if (g_cutouts && haveHead && room) {
++        for (const char *side : {"left", "right"}) {
++            const auto dev = HandDevice(side);
++            if (dev >= vr::k_unMaxTrackedDeviceCount || !g_poses[dev].bPoseIsValid) continue;
++            char model[256]{};
++            vr::VRSystem()->GetStringTrackedDeviceProperty(dev, vr::Prop_RenderModelName_String, model, sizeof model);
++            if (framefix::append(g_matteNow, g_poses[dev], model)) occluders = true;
++        }
++    }
++
 @@ -3531 +3540,4 @@
 -        if ((g_wallpaper || (g_cutouts && haveHead)) && s.visible && !s.floating && s.key && s.width > 0 && ScreenPose(s, &p)) {
 +        handcut::Crop crop = s.floating ? handcut::Crop{s.cropX,s.cropY,s.cropW,s.cropH}
 +                                        : handcut::Crop{0,0,s.width,s.height};
 +        if ((g_wallpaper || (g_cutouts && haveHead)) && s.visible && s.key && crop.w>0 && crop.h>0 &&
-+            (!s.floating || (hands && !g_wallpaper && !s.heldFloat && s.drag==Drag::None)) && ScreenPose(s, &p)) {
-@@ -3534 +3546 @@
++            (!s.floating || (occluders && !g_wallpaper && !s.heldFloat && s.drag==Drag::None)) && ScreenPose(s, &p)) {
+@@ -3533,2 +3557,2 @@
+-            if (hands)
 -                cut = handcut::Project({p, s.metres, s.heightMetres(), s.curve, s.width, s.height}, g_matteNow, eyes, spots) || cut;
++            if (occluders)
 +                cut = handcut::Project({p, s.metres, s.heightMetres(), s.curve, crop.w, crop.h}, g_matteNow, eyes, spots) || cut;
 @@ -3536 +3548 @@
 -            if (g_cutouts && haveHead && g != glows.end() && !g->second.empty()) {
