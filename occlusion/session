@@ -22,6 +22,7 @@ HASH
 }
 here=$(dirname "$(realpath "$0")")
 extra=()
+tracking=()
 case ${1:-status} in
     stereo) extra=(--with-color --color-idle 30 --color-fps 30) ;;
     status) systemctl --user is-active "$unit" || true; ctl state; exit ;;
@@ -34,17 +35,20 @@ case ${1:-status} in
         exit 0 ;;
 
     check) h=${2:-$ft}/hands; verify; exit ;;
-    start)
+    start|light)
+        mode=detached
+        if [[ $1 == light ]]; then mode=detached-light; fi
         # A private terminal keeps the broker alive after the visible window closes.
         verify
         mkdir -p "$dir"
         echo "Tracking continues after this window closes. Stop with ./occlusion/session off."
         unset TMUX
         exec tmux -f /dev/null -S "$dir/framefix.sock" new-session -s cutouts \
-            "$(realpath "$0")" detached
+            "$(realpath "$0")" "$mode"
         ;;
+    detached-light) tracking=(--threads 2 --nice 12 --max-hz 18 --full-rate 0) ;;
     on|detached) ;;
-    *) die "Use stereo, start, on, off, status or check" ;;
+    *) die "Use stereo, light, start, on, off, status or check" ;;
 esac
 verify
 active steamvr || die "SteamVR must already be running."
@@ -135,7 +139,7 @@ systemd-run --user --collect --unit="$unit" --property=Type=exec \
     --property=PartOf=steamvr.service --property=After=steamvr.service --property=LimitCORE=0 \
     --property="ExecStopPost=$h/ft-hands-stop $pidfile" \
     "$ft/scripts/in-box" "$h/build/ft-hands" --cams mono --no-gestures --flag-buffer 0 \
-    --profile 0 --pidfile "$pidfile" --status 0
+    "${tracking[@]}" --profile 0 --pidfile "$pidfile" --status 0
 tracker=1
 for _ in {1..120}; do
     [[ -s $pidfile && -s $dir/hands ]] && break
@@ -147,7 +151,7 @@ done
 changed=1
 [[ $(ctl "matte mesh") == ok* && $(ctl 'margin 0.35 8 0.45') == ok* && $(ctl on) == "ok on "* ]] || die "Cutouts unavailable."
 echo "Hold your bare hand between your eyes and a Frametop screen."
-if [[ $1 == detached ]]; then
+if [[ $1 == detached || $1 == detached-light ]]; then
     echo "Tracking active. Stop with ./occlusion/session off."
     sleep 2
     tmux -S "$dir/framefix.sock" detach-client -s cutouts || true
