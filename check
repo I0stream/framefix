@@ -1,9 +1,10 @@
 #!/bin/bash
 set -eu
-for file in install configure rollback smoke ducking mouse/build mouse/switch mouse/launch; do bash -n "$file"; done
+for file in install configure build-feedback rollback smoke ducking mouse/build mouse/switch mouse/launch; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
-PYTHONPATH="$root/voice" python3 -m unittest test_voice test_recovery test_music
+PYTHONPATH="$root/voice" python3 -m unittest test_voice test_feedback test_recovery test_music
 tmp=$(mktemp -d)
+./build-feedback "$root" "$tmp/feedback"
 bash mouse/test-launch
 python3 "$root/input/test/scroll-test.py"
 ./grab/check "$root"

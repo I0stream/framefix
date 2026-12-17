@@ -1,16 +1,20 @@
 # Framefix voice commands
 
-Say **Frame**, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. It does not confirm that the action succeeded.
+Say **Frame**, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. A second sound and a brief headset message report the result. A rising three-note cue means recording started, descending notes mean the video was saved, and two quick high notes mean a screenshot was saved. Other commands use one completion tone. Two low notes indicate a problem. Frametop Voice’s Sounds setting controls these cues. Audio and notices may appear in recordings. Commands that launch another program confirm dispatch only.
 
 ## Capture
 
 | Say | Result |
 | --- | --- |
-| **Start recording** · Start a recording · Record my screen | Start Framecorder with headset audio and no microphone |
+| **Start recording** · Start a recording · Record my screen | Record headset audio and follow Framecorder’s microphone settings |
+| **Start recording with my microphone** · Record my screen with mic | Include microphone audio for this recording |
+| **Start recording without a mic** · Record my screen without microphone | Record system audio only this time |
 | **Stop recording** · Stop the recording · Finish recording | Finalize the video started by Framefix |
 | **Take a screenshot** · Make a screenshot · Grab a screen shot · Screenshot | Save a PNG of the headset view |
 
 Try **“Frame, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
+
+The start cue waits for video packets, which can take a few seconds. The headset notice indicates whether the mic was requested. It cannot detect whether your voice is audible. Framefix uses the mic selection and separate audio tracks from Framecorder’s settings. Without a saved mic preference, the default is system audio only. The save cue checks the finished video or screenshot file. If you hear the error cue, read the headset notice before trying again.
 
 Use **Start recording** and **Stop recording** on the Framefix command sheet for the same controls by mouse or controller. The status shows whether the Framefix recording service is running. It does not verify individual frames. Closing the sheet leaves recording active. **Framecorder in use** means a separate recorder is running and might be paused. Framecorder’s own tab pauses its recordings while visible and cannot stop a Framefix recording.
 

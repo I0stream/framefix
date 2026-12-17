@@ -68,3 +68,8 @@ The active relay and pointer were running with the native Steam page. The startu
 ## Recording from Frametop
 - Observed a dashboard recording remain paused and finish with zero frames. A separate Framefix recording finalized with 64 seconds of 1080p HEVC and AAC while Frametop was running. No general capture conflict established. The missing dashboard resume remains unexplained.
 - Added command sheet recording buttons using the voice capture service and a service status indicator. Verified live idle status and simulated button dispatch. No new headset capture initiated during diagnosis. Physical sheet controls still need testing.
+
+## Command feedback and microphone capture
+- Added local headset notices and distinct audio cues. Voice and sheet capture check for video packets before announcing start or save. Screenshots require an image packet before being moved to their final path. Other commands confirm execution or dispatch, with a separate error cue.
+- Framefix now follows Framecorder’s microphone, mic source and separate audio settings. Voice commands can explicitly include or exclude the mic. The standalone headset regression test still excludes the mic.
+- PipeWire and SteamVR accepted a test cue and overlay. A private live test produced HEVC and three AAC streams with packets and passed both recording checks. Removed the temporary capture. Actual voice levels, perceived notice visibility and recognition of the mic overrides remain unverified.

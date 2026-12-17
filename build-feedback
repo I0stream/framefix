@@ -1,0 +1,13 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+root=${1:-$HOME/.local/share/frametop/releases/current}
+dest=${2:-$HOME/.local/lib/framefix/feedback}
+mkdir -p "$(dirname "$dest")"
+tmp=$(mktemp "$dest.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+lib=/opt/steamvr/bin/linuxarm64
+g++ -O2 -std=c++17 -I"$root/screens/build/include" feedback.cpp $(pkg-config --cflags --libs cairo) -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp"
+chmod 755 "$tmp"
+"$tmp" test "Recording saved"
+mv "$tmp" "$dest"

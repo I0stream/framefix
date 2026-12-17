@@ -11,7 +11,7 @@ with tempfile.TemporaryDirectory(dir=c.RUNTIME) as tmp:
     if c.active() or c.sp.run(["pgrep", "-x", "framecorder"]).returncode == 0:
         raise SystemExit("Recorder busy")
     try:
-        print(c.perform("start", d, d))
+        print(c.perform("silent", d, d))
         c.time.sleep(2)
     finally:
         if c.active():

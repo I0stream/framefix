@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess as sp
 import sys
 import tempfile
+import feedback
 import playback
 import phrases
 
@@ -19,6 +20,7 @@ APPS = {"browser": "org.chromium.Chromium", "files": "org.kde.dolphin",
         "godot": "org.godotengine.Godot"}
 SCRIPT = str(Path(__file__).resolve())
 PANELS = str(Path(SCRIPT).with_name("panels.py"))
+CAPTURE = str(Path(SCRIPT).with_name("capture.py"))
 CONFIRM = str(Path(SCRIPT).with_name("confirm.py"))
 MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
@@ -68,7 +70,7 @@ def route(text):
         return [helper, "switch", key.split(" ", 1)[1]]
     action, normalized = phrases.parse(text)
     if action:
-        return [sys.executable, str(Path(SCRIPT).with_name("capture.py")), action]
+        return [sys.executable, CAPTURE, action]
     if key.split(" ", 1)[0] in phrases.LEADS:
         key = normalized
     if key in ("yes", "no"):
@@ -95,6 +97,41 @@ def route(text):
         return playback.command(normalized)
     raise ValueError("Unknown or ambiguous command")
 
+def completion(command):
+    # Only fixed text goes to the overlay. Never display a transcript or an argument.
+    if command[:2] == [sys.executable, CONFIRM]:
+        return "Yes sent" if command[-1] == "yes" else "No sent"
+    if command[:2] == [FLOAT, "run"]:
+        return "Codex request sent"
+    if command[:2] == [sys.executable, PANELS]:
+        return {"save": "Workspace saved", "reopen": "Workspace requested",
+                "open": "Window opened", "center": "Command sheet centered",
+                "one": "One screen", "both": "Both screens", "level": "Level command sent",
+                "hide-steam": "Steam window hidden", "show-steam": "Steam window restored",
+                "show": "Screens shown", "hide": "Screens hidden"}[command[2]]
+    if command[0] == "busctl":
+        return {"Pause": "Pause sent", "Play": "Play sent", "Next": "Next track requested",
+                "Previous": "Previous track requested"}.get(command[-1], "Media command sent")
+    if command[:2] == [LAYOUT, "use"]:
+        return "Workspace selected"
+    for name, args in FIXED.items():
+        if args == command:
+            return name.capitalize() + " · Done"
+    return "Command sent"
+
+def execute(text):
+    try:
+        command = route(text)
+        if command[:2] == [sys.executable, CAPTURE]:
+            import capture
+            return capture.execute(command[-1])
+        sp.run(command, check=True, timeout=70)
+    except (ValueError, OSError, KeyError, sp.SubprocessError):
+        feedback.tell("Command failed or unclear", "error")
+        return 1
+    feedback.tell(completion(command))
+    return 0
+
 def configure(enable):
     data = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
     prefix = [str(Path(__file__).resolve()), "command"]
@@ -119,12 +156,6 @@ if __name__ == "__main__":
         case ["enable"] | ["disable"]:
             configure(sys.argv[1] == "enable")
         case ["command", *words] if words:
-            text = " ".join(words)
-            try:
-                sp.run(route(text), check=True, timeout=30)
-            except (ValueError, OSError, KeyError, sp.SubprocessError) as e:
-                print(e, file=sys.stderr)
-                sp.run(["notify-send", "Framefix", "Command unavailable or ambiguous"])
-                sys.exit(1)
+            sys.exit(execute(" ".join(words)))
         case _:
             sys.exit("Use enable, disable or command TEXT")

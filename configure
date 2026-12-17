@@ -8,6 +8,7 @@ if ! test -e "$HOME/.config/frametop-layout.json"; then
 fi
 "$root/layout/ft-layout" screen-args
 "$root/layout/ft-layout" layouts
+./build-feedback "$root"
 ./framevoice.py enable
 ./sheet.py install
 ./ducking install

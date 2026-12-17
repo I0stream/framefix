@@ -2,6 +2,7 @@
 """Local Framecorder controls scoped to recordings started by Framefix."""
 from datetime import datetime
 import fcntl
+import feedback
 import os
 from pathlib import Path
 import subprocess as sp
@@ -10,6 +11,7 @@ import tempfile
 import time
 
 RECORDER = Path.home() / ".local/bin/framecorder"
+UI_CONFIG = Path.home() / ".config/framecorder/ui.conf"
 UNIT = "framefix-recording.service"
 RUNTIME = Path("/run/user") / str(os.getuid())
 VIDEO = Path.home() / "Videos/framecorder"
@@ -43,19 +45,51 @@ def filename(directory, suffix):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     return directory / (datetime.now().strftime("Framefix-%Y%m%d-%H%M%S-%f") + suffix)
 
-def start(directory):
+def has_video(path):
+    # Opening a container alone can succeed before a single video frame exists.
+    if not path.is_file() or path.stat().st_size < 1:
+        return False
+    probe = sp.run(["env", "-u", "LD_LIBRARY_PATH", "/usr/bin/ffprobe",
+                    "-v", "quiet", "-select_streams", "v:0", "-read_intervals", "%+#1",
+                    "-show_entries", "packet=size", "-of", "csv=p=0", path],
+                   text=True, capture_output=True, timeout=3)
+    size = probe.stdout.strip().split(",")[0]
+    return probe.returncode == 0 and size.isdecimal() and int(size) > 0
+
+def mic_options(action):
+    try:
+        settings = dict(line.split("=", 1) for line in UI_CONFIG.read_text().splitlines()
+                        if line.startswith(("mic=", "mic_source=", "split_audio=")))
+    except OSError:
+        settings = {}
+    if action == "silent" or (action != "mic" and settings.get("mic") != "true"):
+        return []
+    flags = ["--mic"]
+    if settings.get("split_audio") == "true":
+        flags.append("--mic-track")
+    if settings.get("mic_source"):
+        flags.append("--mic-source=" + settings["mic_source"])
+    return flags
+
+def start(directory, options=()):
     dest = filename(directory, ".mp4")
     run("systemd-run", "--user", "--collect", "--unit", UNIT, "--property=Type=exec",
         "--property=KillMode=mixed", "--property=KillSignal=SIGINT", "--property=TimeoutStopSec=15",
-        "--property=UMask=0077", RECORDER, "--no-perf-log", dest)
-    for _ in range(20):
-        time.sleep(.25)
-        if not active():
-            raise RuntimeError("Framecorder exited during startup")
-        if dest.exists() or any(directory.glob("*" + dest.stem + "*.part")):
-            return dest
-    run(*CTL, "stop", UNIT)
-    raise RuntimeError("No video file created")
+        "--property=UMask=0077", RECORDER, "--no-perf-log", *options, dest)
+    try:
+        deadline = time.monotonic() + 8
+        while time.monotonic() < deadline:
+            time.sleep(.25)
+            if not active():
+                raise RuntimeError("Framecorder exited during startup")
+            if any(has_video(p) for p in [dest, *directory.glob("*" + dest.stem + "*.part")]):
+                (RUNTIME / "framefix-recording-name").write_text(dest.name)
+                return dest
+        raise RuntimeError("No video packets detected")
+    except Exception:
+        if active():
+            run(*CTL, "stop", UNIT)
+        raise
 
 def screenshot(directory):
     dest = filename(directory, ".png")
@@ -65,6 +99,8 @@ def screenshot(directory):
         with tempfile.TemporaryDirectory(dir=directory) as images:
             image = Path(images) / "still.png"
             run("env", "-u", "LD_LIBRARY_PATH", "/usr/bin/ffmpeg", "-v", "error", "-nostdin", "-i", clip, "-frames:v", "1", image)
+            if not has_video(image):
+                raise RuntimeError("No screenshot frame")
             image.replace(dest)
     return dest
 
@@ -75,24 +111,41 @@ def perform(action, videos=VIDEO, pictures=PICTURES):
             if not active():
                 return "No Framefix recording is running"
             run(*CTL, "stop", UNIT)
-            return "Recording stopped"
+            marker = RUNTIME / "framefix-recording-name"
+            if marker.is_file():
+                name = marker.read_text()
+                marker.unlink()
+                if Path(name).name == name and name.startswith("Framefix-") and has_video(videos/name):
+                    return "Recording saved · " + name
+            return "Recording stopped · Save unverified"
         if active() or sp.run(["pgrep", "-u", str(os.getuid()), "-x", "framecorder"],
                               stdout=sp.DEVNULL, timeout=3).returncode == 0:
             return "Framecorder is busy"
-        if action == "start":
-            return "Recording started · " + start(videos).name
+        if action in ("start", "mic", "silent"):
+            flags = mic_options(action)
+            label = "Recording started + mic" if flags else "Recording started · No mic"
+            return label + " · " + start(videos, flags).name
         if action == "screenshot":
             return "Screenshot saved · " + screenshot(pictures).name
         raise ValueError("Unknown capture action")
 
-if __name__ == "__main__":
+def execute(action):
     os.umask(0o077)
     os.environ.update(XDG_RUNTIME_DIR=str(RUNTIME), DBUS_SESSION_BUS_ADDRESS=f"unix:path={RUNTIME}/bus")
     try:
-        message = perform(sys.argv[1])
-    except (RuntimeError, OSError, sp.SubprocessError) as exc:
-        print(exc, file=sys.stderr)
-        sp.run(["notify-send", "Framefix", "Capture failed. Check Framecorder."])
-        sys.exit(1)
+        message = perform(action)
+    except (RuntimeError, OSError, sp.SubprocessError):
+        label = {"stop": "Stop failed · Check recorder",
+                 "screenshot": "Screenshot failed"}.get(action, "Recording start failed")
+        feedback.tell(label, "error")
+        return 1
     print(message)
-    sp.run(["notify-send", "Framefix", message])
+    label = message.rsplit(" · ", 1)[0]
+    if label in ("Recording started + mic", "Recording started · No mic", "Recording saved", "Screenshot saved"):
+        feedback.tell(label, "start" if action in ("start", "mic", "silent") else action)
+        return 0
+    feedback.tell(message, "error")
+    return 1
+
+if __name__ == "__main__":
+    sys.exit(execute(sys.argv[1]))

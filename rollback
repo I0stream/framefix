@@ -16,6 +16,7 @@ case "${1:-}" in
     "$(dirname "$(realpath "$0")")/sheet.py" remove
     "$(dirname "$(realpath "$0")")/ducking" remove
     "$(dirname "$(realpath "$0")")/recovery.py" remove
+    rm -f -- "$HOME/.local/lib/framefix/feedback"
     exec "$root/uninstall.sh" --yes --keep settings --keep voice --keep avatars --keep recordings --keep distrobox
     ;;
   *) echo 'Choose preview, disable or uninstall'; exit 2 ;;

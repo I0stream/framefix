@@ -24,6 +24,9 @@ def parse(text):
     words = re.sub(r"(?: (?:please|for me|right now|now|thanks|thank you))+$", "", words)
     if PHOTO.fullmatch(words) or words in ("capture the screen", "capture my screen"):
         return "screenshot", words
+    mic = re.fullmatch(r"(?:start recording|record my screen) (with|without) (?:the |my |a )?(?:mic|microphone)", words)
+    if mic:
+        return ("mic" if mic[1] == "with" else "silent"), words
     if words in ("record", "record my screen", "record the screen", "start recording video"):
         return "start", words
     m = MOVIE.fullmatch(words)

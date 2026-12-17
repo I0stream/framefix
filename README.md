@@ -64,7 +64,9 @@ You can also press **Meta+Shift+H** with the input relay active or use **Hide/Sh
 
 ### Capture the moment
 
-Say **start recording**, **stop recording**, or **take a screenshot**. Even “Can you uhh do the thing, like uh make a screenshot?” works with the local phrase parser. The [command sheet](COMMANDS.md) covers supported variants and limitations. Voice-started recordings include headset audio, omit microphone input and go to Framecorder’s normal folder. Existing pairing settings may sync them. Screenshots go to `~/Pictures/Framefix`.
+Say **start recording**, **stop recording**, or **take a screenshot**. Even “Can you uhh do the thing, like uh make a screenshot?” works with the local phrase parser. The [command sheet](COMMANDS.md) covers supported variants and limitations. Voice and sheet recordings include headset audio and follow Framecorder’s saved microphone and separate track settings. Say **start recording without a mic** or **start recording with my microphone** for a one-time override. Videos go to Framecorder’s normal folder. Existing pairing settings may sync them. Screenshots go to `~/Pictures/Framefix`.
+
+Run `./build-feedback` to update the headset notification helper separately. It uses the installed OpenVR headers and library, g++, pkg-config and Cairo. The helper shows a noninteractive notice for 1.7 seconds and exits. Voice cues use PipeWire and follow Frametop Voice’s Sounds setting. A desktop notification is the fallback when the overlay is unavailable. Recording can include the notice and chime.
 
 ### More things to say
 
