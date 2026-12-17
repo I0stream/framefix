@@ -2,6 +2,8 @@
 
 Say **Frame**, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. A second sound and a brief headset message report the result. A rising three-note cue means recording started, descending notes mean the video was saved, and two quick high notes mean a screenshot was saved. Other commands use one completion tone. Two low notes indicate a problem. Frametop Voice’s Sounds setting controls these cues. Audio and notices may appear in recordings. Commands that launch another program confirm dispatch only.
 
+Click the mint speech bubble beside the Frametop clock to open or focus this list. Right-click and choose **Center commands** to bring it in front of you.
+
 ## Performance
 
 | Say | Result |

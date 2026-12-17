@@ -103,3 +103,7 @@ The active relay and pointer were running with the native Steam page. The startu
 - Confirmed Frametop limits published hand detections to two. The new offline scene path has no object slots. Four simultaneous synthetic foreground patches passed stereo projection against flat and curved windows at different distances. At 160×96, scene construction took 36 µs median and two-window projection 159 µs median in this sparse foreground test.
 - Synthetic contrast reduction from 128 to eight levels took correct stereo matches from 13,616 to zero. This reproduces a failure mode without establishing the cause of the live result.
 - Pinned indoor depth inference through scene construction on synthetic input took 29–31 ms at 112 square and 62–65 ms at 168 square in three warm iterations each. The larger outputs expired. No live metric accuracy, edge quality or temporal stability results. Light hand mode unchanged.
+
+## Frametop voice command tray
+- Installed a Frametop-only Plasma tray icon for the searchable command list. Verified live registration as active with six icon sizes. Two programmatic tray activations opened and reused one visible floating sheet. Exact taskbar placement, physical clicks and next-session startup remain unverified.
+- Isolated the offscreen icon test on a private test bus. Verified managed entry removal and preservation of unmanaged entries in temporary storage. Full checks passed.

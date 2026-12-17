@@ -249,6 +249,21 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
         self.assertTrue(argv[5].endswith("/config/framefix-frametop"))
         self.assertEqual(panels.launch_args("org.kde.dolphin"), [v.FLOAT, "launch", "org.kde.dolphin"])
 
+    def test_tray_entry(self):
+        import sheet
+        with tempfile.TemporaryDirectory() as d, patch.object(sheet.subprocess, "run"):
+            entry = Path(d) / "autostart" / "framefix-commands.desktop"
+            with patch.object(sheet, "AUTOSTART", entry):
+                sheet.tray_entry()
+                self.assertIn(f'Exec="{sheet.TRAY}" "{sheet.HERE}"', entry.read_text())
+                sheet.tray_entry(True)
+                self.assertFalse(entry.exists())
+                entry.write_text("unmanaged")
+                for remove in (True, False):
+                    with self.assertRaises(RuntimeError):
+                        sheet.tray_entry(remove)
+                self.assertEqual(entry.read_text(), "unmanaged")
+
     def test_offline_sheet(self):
         import sheet
         rows = list(sheet.rows((sheet.HERE / "COMMANDS.md").read_text()))

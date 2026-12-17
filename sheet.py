@@ -13,6 +13,8 @@ import capture
 HERE = Path(__file__).resolve().parent
 TITLE = "Framefix Commands"
 ENTRY = Path.home() / ".local/share/applications/framefix-commands.desktop"
+TRAY = Path.home() / ".local/lib/framefix/commands-tray"
+AUTOSTART = Path.home() / ".config/frametop/autostart/framefix-commands.desktop"
 MARK = "# Framefix command viewer\n"
 
 @contextmanager
@@ -51,7 +53,25 @@ def rows(text):
             say, result = line.strip("| ").replace("**", "").replace("`", "").split("|", 1)
             yield [section, say.strip(), result.strip()]
 
+def tray_entry(remove=False):
+    if AUTOSTART.is_symlink() or (AUTOSTART.exists() and not AUTOSTART.read_text().startswith(MARK)):
+        raise RuntimeError("Preserving unmanaged tray entry")
+    if remove:
+        AUTOSTART.unlink(missing_ok=True)
+        return
+    subprocess.run([HERE / "build-tray"], check=True)
+    AUTOSTART.parent.mkdir(parents=True, exist_ok=True)
+    AUTOSTART.write_text(MARK + f"""[Desktop Entry]
+Type=Application
+Name=Framefix Voice Commands
+Exec="{TRAY}" "{HERE}"
+X-KDE-autostart-phase=2
+NoDisplay=true
+Terminal=false
+""")
+
 def launcher(remove=False):
+    tray_entry(remove)
     write_entry(ENTRY, TITLE, "Search local voice commands", HERE / "sheet.py", "", remove)
     write_entry(ENTRY.with_name("framefix-reopen.desktop"), "Framefix Reopen Workspace",
                 "Restore saved apps and panels", HERE / "panels.py", " reopen", remove)

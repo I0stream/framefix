@@ -1,0 +1,11 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+dest=${1:-$HOME/.local/lib/framefix/commands-tray}
+mkdir -p "$(dirname "$dest")"
+tmp=$(mktemp "$dest.XXXXXX")
+trap 'rm -f "$tmp"' EXIT
+g++ -O2 -std=c++17 tray.cpp $(pkg-config --cflags --libs Qt6Widgets Qt6DBus) -o "$tmp"
+chmod 755 "$tmp"
+QT_QPA_PLATFORM=offscreen timeout 8 dbus-run-session -- "$tmp" --test
+mv "$tmp" "$dest"
