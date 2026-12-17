@@ -23,5 +23,5 @@ fetch onnxruntime_ep_c_api.h e94ac3490697bdb107844fa9d403952ee7136134132a057eae5
 fetch indoor.onnx 8f2f0517c453c2f92020ba69bd954557d58e318a2aec9bb76dd8bbfd507b386e https://huggingface.co/Rishabh12j/depth-anything-v2-metric-indoor-small-ONNX/resolve/9997d351b740748a0e9d6fa9ccd307a2d7553732/onnx/model_quantized.onnx
 lib=/opt/steamvr/drivers/cv/bin/linuxarm64/libonnxruntime_linux_arm64.so
 echo "c0af450bc92d3481dbb1990efaf9e347d50a3f376ba210b92d957f5610ec6a93  $lib" | sha256sum -c --quiet
-g++ -std=c++17 -O2 -I. "$here/neural.cpp" "$lib" -Wl,-rpath,"$(dirname "$lib")" -o "$tmp/probe"
-nice -n 15 timeout 90 "$tmp/probe"
+g++ -std=c++17 -O2 -I. -I"$HOME/.local/share/frametop/releases/current/hands/track" "$here/neural.cpp" "$lib" -Wl,-rpath,"$(dirname "$lib")" -o "$tmp/probe"
+nice -n 15 timeout 90 "$tmp/probe" "$@"

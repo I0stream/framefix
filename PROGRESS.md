@@ -98,3 +98,8 @@ The active relay and pointer were running with the native Steam page. The startu
 ## Light hand tracking
 - Owner reported smoother motion with tracking off. Added an opt-in lower-priority two-thread mode capped at 18 Hz. Verified active hand cutout draws on the headset.
 - Five-second SteamVR samples at 144 Hz reported zero drops with tracking off, four on the first light sample and zero on a repeat with varying hand activity. Compositor GPU p95 was 3.09, 3.20 and 3.19 ms respectively. No controlled comparison with standard tracking yet. Perceived smoothness and hand lag remain unverified. Full checks passed.
+
+## Shared depth scene
+- Confirmed Frametop limits published hand detections to two. The new offline scene path has no object slots. Four simultaneous synthetic foreground patches passed stereo projection against flat and curved windows at different distances. At 160×96, scene construction took 36 µs median and two-window projection 159 µs median in this sparse foreground test.
+- Synthetic contrast reduction from 128 to eight levels took correct stereo matches from 13,616 to zero. This reproduces a failure mode without establishing the cause of the live result.
+- Pinned indoor depth inference through scene construction on synthetic input took 29–31 ms at 112 square and 62–65 ms at 168 square in three warm iterations each. The larger outputs expired. No live metric accuracy, edge quality or temporal stability results. Light hand mode unchanged.

@@ -9,6 +9,8 @@ bash mouse/test-launch
 python3 "$root/input/test/scroll-test.py"
 ./grab/check "$root"
 ./occlusion/session check "$root"
+g++ -std=c++17 -O2 -I"$root/hands/track" occlusion/scene.cpp -o "$tmp/scene"
+"$tmp/scene"
 ./occlusion/build-live "$root" "$tmp/depth-test"
 if "$tmp/depth-test" /dev/null; then exit 1; fi
 mkdir "$tmp/floating"

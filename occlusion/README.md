@@ -85,3 +85,9 @@ Stop the hand session first with **Occlusion off** or `./occlusion/session off`.
 ### Lighter hand tracking
 
 Use `./occlusion/session light` instead of `start` for two inference threads, a nice increment of 12 and an 18 Hz tracking ceiling with adaptive slow-hand updates. The same mesh and margin are used. This can increase hand lag. The compositor can still redraw each visible panel every display frame. Stop with **Occlusion off** before switching modes. Neither mode starts automatically.
+
+### Shared metric scene
+
+`./occlusion/bench scene` converts an axial depth image into room-space points once using the rectified camera pose at capture. It projects those points into each current eye for two panels at different distances. Four synthetic patches are visible through the farther curved panel and only two through the closer flat panel. Invalid samples, distant walls and expired frames leave the panel opaque. The output is a sparse binary mask. Holes between samples and temporal stability still need work.
+
+`./occlusion/neural scene` feeds the pinned model's output into the same geometry with synthetic pixels and assumed camera intrinsics. It runs one warmup and three timed iterations per input size. The 50 ms age check starts at inference for this test. Live use must include camera age, preprocessing and display latency. No live camera input, compositor or persistent service is attached to this probe.
