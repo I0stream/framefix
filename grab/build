@@ -1,0 +1,35 @@
+#!/bin/bash
+# Compile a separate test binary in the running release container. Never launch it.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+ft=$(realpath "$HOME/.local/share/frametop/releases/current")
+"$here/check" "$ft"
+cd "$ft"
+echo "87969fcf9ce9934d0e0aadb2a4c5187b5291d869e6f6be96ad7212cf6af9107b  screens/build.sh" | sha256sum --check --quiet
+box=$(sed -n 's/^BOX=//p' .frametop-release)
+[[ $box =~ ^[A-Za-z0-9][A-Za-z0-9_.-]*$ ]]
+base=$HOME/.cache/framefix/grab
+mkdir -p "$base"
+tmp=$(mktemp -d "$base/build.XXXXXXXX")
+mkdir -p "$tmp/screens/build"
+for dir in hands pointer conf avatar scripts frunner; do ln -s "$ft/$dir" "$tmp/$dir"; done
+cp screens/*.{c,cpp,h} "$tmp/screens/"
+ln -s "$ft/screens/build/include" "$tmp/screens/build/include"
+cp "$here/grablimits.h" "$tmp/screens/"
+cd "$tmp/screens"
+chmod u+w vrbarhold.cpp
+patch -s vrbarhold.cpp < "$here/hold.patch"
+{
+    echo 'set -eo pipefail'
+    echo 'export FT_BUILD_JOBS=2'
+    echo 'OPENVR_LIBS="-L/opt/steamvr/bin/linuxarm64 -lopenvr_api -Wl,-rpath,/opt/steamvr/bin/linuxarm64"'
+    sed -n '/^\. .*objs.sh/,/build\/steamcdp.o steamcdp.cpp/p' "$ft/screens/build.sh"
+    echo objs_done
+    sed -n '/^vrlibs=/,/^  .*pkg-config.*wlroots.*-pthread$/p' "$ft/screens/build.sh"
+    echo 'ldd build/ft-screens > build/libs.txt'
+    echo '! grep "not found" build/libs.txt || exit 1'
+} > compile.sh
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+/usr/bin/podman exec --user "$(id -u):$(id -g)" -w "$PWD" "$box" nice -n 15 bash compile.sh
+test -x build/ft-screens
+printf 'Built only: %s/build/ft-screens\n' "$PWD"

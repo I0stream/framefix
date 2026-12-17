@@ -59,3 +59,8 @@ Future status reports include prioritized tests, prerequisites and pass criteria
 
 ## Native Steam dashboard wheel
 The active relay and pointer were running with the native Steam page. The startup guard held the dashboard patch after a build change. No causal link established. Added a targeted 115 ms minimum virtual-stick pulse for short vertical wheel pushes over Steam’s main overlay. Offline routing checks cover reversal, leaving the page, ordinary panel input and horizontal scrolling. Verify single notches, rapid scrolling and focus changes physically. No guard reset or SteamVR restart.
+
+## Controller grabs, stereo timing and Konsole replies
+- Verified the native dashboard drag patch was absent and the update guard was holding it. Hand cutouts were off and idle. No camera test, dashboard injection or restart performed.
+- Built and linked a separate controller-only Frametop test binary. Stock mouse behavior is preserved. The synthetic sweep crossed the controller threshold at 89 ms versus 356 ms stock. No installation or physical latency test. Added synthetic timing tests for stereo header reads and one-to-one matching.
+- Verified active Konsole tab discovery against a running Codex process without reading prompt text or sending keys. Simulated short replies, a changed prompt and unrelated text. Live wake recognition and Codex shortcut handling need a supervised test.

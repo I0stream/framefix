@@ -4,7 +4,7 @@
 +#include "grablimits.h"
 @@ -16,0 +18,3 @@
 +static panelmenu::TapLimits GrabLimits(uint32_t dev) {
-+    return framefix::limits(OurPointer(dev) > 0, HandRay(dev), IsHandController(dev));
++    return framefix::limits(IsHandController(dev));
 +}
 @@ -47 +51 @@
 -    return s.drag == Drag::None && !s.layoutHeld && BarPressDrift(s, &moved, &turned) && panelmenu::IsTap(NowMs() - at, moved, turned);

@@ -2,11 +2,10 @@
 #include "panelmenu.h"
 
 namespace framefix {
-// Short mouse clicks remain menu taps. Leave room for a soft trigger pull
-// on controllers, but start a deliberate sweep earlier.
-inline panelmenu::TapLimits limits(bool pointer, bool handRay, bool controller) {
-    if (pointer && !handRay) return {170, .008, .012};
-    if (controller) return {400, .012, .035};
+// Only physical controller lasers use shorter thresholds. The virtual
+// pointer (mouse, gaze and hand rays) keeps Frametop's tap behavior.
+inline panelmenu::TapLimits limits(bool controller) {
+    if (controller) return {220, .008, .0175};
     return {};
 }
 }

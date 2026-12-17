@@ -19,9 +19,12 @@ APPS = {"browser": "org.chromium.Chromium", "files": "org.kde.dolphin",
         "godot": "org.godotengine.Godot"}
 SCRIPT = str(Path(__file__).resolve())
 PANELS = str(Path(SCRIPT).with_name("panels.py"))
+CONFIRM = str(Path(SCRIPT).with_name("confirm.py"))
 MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
 FIXED = {
+    "yes": [sys.executable, CONFIRM, "yes"],
+    "no": [sys.executable, CONFIRM, "no"],
     "center commands": [sys.executable, PANELS, "center", "framefix-commands"],
     "centre commands": [sys.executable, PANELS, "center", "framefix-commands"],
     "show commands": [sys.executable, PANELS, "open", "framefix-commands"],
@@ -50,6 +53,10 @@ def output(*args):
 
 def route(text):
     key = " ".join(text.lower().strip(" .!?,").split())
+    if key in ("yes", "no"):
+        return FIXED[key]
+    if key.split(" ", 1)[0] in ("yes", "no"):
+        raise ValueError("Say only yes or no")
     helper = str(Path(__file__).with_name("assistant.py").resolve())
     if key in ("cancel codex", "interrupt codex"):
         return ["systemctl", "--user", "stop", "framefix-codex.service"]
@@ -64,6 +71,8 @@ def route(text):
         return [sys.executable, str(Path(SCRIPT).with_name("capture.py")), action]
     if key.split(" ", 1)[0] in phrases.LEADS:
         key = normalized
+    if key in ("yes", "no"):
+        raise ValueError("Say only yes or no")
     if key in FIXED:
         return FIXED[key]
     verb, _, name = key.partition(" ")

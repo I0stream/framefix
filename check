@@ -7,6 +7,7 @@ tmp=$(mktemp -d)
 bash mouse/test-launch
 python3 "$root/input/test/scroll-test.py"
 ./grab/check "$root"
+PYTHONPATH="$root/recorder" python3 occlusion/test_timing.py
 python3 mouse/test-sheet.py
 g++ -std=c++17 -O2 mouse/test.cpp -o "$tmp/edge-test"
 "$tmp/edge-test"

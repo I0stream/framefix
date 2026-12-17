@@ -150,6 +150,30 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
                 self.assertIsNotNone(hit)
                 self.assertEqual(v.route(" ".join(hit.argv[2:])), v.route(phrase.rstrip(".")))
 
+    def test_konsole_answers(self):
+        import confirm
+        menu = ("› 1. Yes, proceed (y)\n  2. Yes, and remember this choice\n"
+                "  3. No, and tell Codex what to do differently (esc)\n"
+                "Press enter to confirm or esc to cancel")
+        for word, key in (("yes", "y"), ("no", "\x1b")):
+            self.assertEqual(v.route(word+"!"),[v.sys.executable,v.CONFIRM,word])
+            session = unittest.mock.Mock()
+            session.getAllDisplayedText.return_value = menu
+            with patch.object(confirm,"target",return_value=((1,"2",3,4), session, ())), \
+                    patch.object(confirm,"active",return_value=[("2",3,4,session)]):
+                confirm.respond(word)
+                session.sendText.assert_called_once_with(key,timeout=1)
+                session.reset_mock()
+                session.getAllDisplayedText.side_effect = [menu, menu+" changed"]
+                with self.assertRaises(ValueError):
+                    confirm.respond(word)
+                session.sendText.assert_not_called()
+        for phrase in ("yes please", "please yes", "no yes", "yes no", "no thanks"):
+            with self.assertRaises(ValueError):
+                v.route(phrase)
+        for invalid in ("$ ", "Proceed? [y/N]", menu+"\n$ ", menu+"\n"+menu):
+            self.assertIsNone(confirm.shortcut(invalid,"yes"))
+
     def test_capture_speech(self):
         with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"voice"):
             v.configure(True)

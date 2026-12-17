@@ -70,10 +70,13 @@ Try **“Could you please open the browser?”** Opening a floating app can brin
 | --- | --- |
 | Hold **left D-pad down**, speak, release | Dictate into the focused field with the input relay active |
 | **Type** followed by text · **Dictate** followed by text | Frametop’s default voice hook types into the focused field |
+| **Frame yes** · **Frame no** | Answer the visible Codex approval in the active Frametop Konsole tab. Yes sends the one-time Y shortcut. No sends the listed Esc or N shortcut. |
 | **Codex** followed by a question | Review the prompt in the desktop approval dialog. Approved prompts use the signed-in Codex account and may send project context. |
 | **Project Framefix** | Select the default project. Other names come from `~/.config/framefix-projects.json`. |
 | **Show transcript** | Open completed Codex turns for this project |
 | **Cancel Codex** · Interrupt Codex | Stop the current background task |
+
+Read the request first. Say **Frame**, wait for the chime, then say only **yes** or **no**. Nearby voices can also trigger recognition. The helper checks the active Konsole window and foreground Codex process, and compares the visible text twice in memory. It requires the English “Yes, proceed (y)” and “No, and tell Codex what to do differently” choices. It sends no Enter, writes no transcript and does not answer shell prompts, password requests, desktop dialogs or persistent permission options. Use the keyboard if the prompt layout differs.
 
 Use **Frametop Settings → Voice** to change the wake phrase, sounds or controller binding. Avoid speaking secrets. Frametop may log recognized commands.
 
