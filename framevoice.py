@@ -125,7 +125,15 @@ def execute(text):
         if command[:2] == [sys.executable, CAPTURE]:
             import capture
             return capture.execute(command[-1])
-        sp.run(command, check=True, timeout=70)
+        if command[:2] == [sys.executable, CONFIRM]:
+            code = sp.run(command, timeout=8).returncode
+            if code:
+                feedback.tell({10: "Focus the Codex tab", 11: "No visible Codex approval",
+                               12: "Approval changed", 13: "Konsole window unclear",
+                               14: "Click Konsole and release keys"}.get(code, "Konsole unavailable"), "error")
+                return 1
+        else:
+            sp.run(command, check=True, timeout=70)
     except (ValueError, OSError, KeyError, sp.SubprocessError):
         feedback.tell("Command failed or unclear", "error")
         return 1

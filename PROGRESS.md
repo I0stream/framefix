@@ -73,3 +73,8 @@ The active relay and pointer were running with the native Steam page. The startu
 - Added local headset notices and distinct audio cues. Voice and sheet capture check for video packets before announcing start or save. Screenshots require an image packet before being moved to their final path. Other commands confirm execution or dispatch, with a separate error cue.
 - Framefix now follows Framecorder’s microphone, mic source and separate audio settings. Voice commands can explicitly include or exclude the mic. The standalone headset regression test still excludes the mic.
 - PipeWire and SteamVR accepted a test cue and overlay. A private live test produced HEVC and three AAC streams with packets and passed both recording checks. Removed the temporary capture. Actual voice levels, perceived notice visibility and recognition of the mic overrides remain unverified.
+
+## Konsole approvals and hand cutouts
+- Reproduced Konsole denying scripted text input in an isolated reader. Verified active panel and keyboard focus read-only. Switched to Frametop key dispatch with focus and modifier checks. Simulated shortcut and refusal tests passed. Actual spoken approval remains unverified.
+- Live stock mesh tracking produced visible oversized hand cutouts. Reduced padding for a session test. Visual improvement remains unverified. Tracking stopped and the prior matte and margin were restored. Native SteamVR, full arms and legs remain open.
+- Built the separate floating-window compositor experiment without installation. Offscreen synthetic stereo crop copy and GPU wait measured 1.81 ms median and 4.35 ms p95 at 1280×720 per eye. This excludes hand rendering and headset display. The full project check passed against Frametop 0.4.2.

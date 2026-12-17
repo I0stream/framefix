@@ -16,9 +16,19 @@ for dir in hands pointer conf avatar scripts frunner; do ln -s "$ft/$dir" "$tmp/
 cp screens/*.{c,cpp,h} "$tmp/screens/"
 ln -s "$ft/screens/build/include" "$tmp/screens/build/include"
 cp "$here/grablimits.h" "$tmp/screens/"
+case ${1:-} in
+    --floating)
+        mkdir "$tmp/float"
+        "$here/../occlusion/prepare" "$tmp/float" "$ft"
+        mv -f "$tmp/float"/{handcut.h,handrender.cpp,vr.cpp} "$tmp/screens/"
+        ;;
+    "")
+        chmod u+w "$tmp/screens/vrbarhold.cpp"
+        patch -s "$tmp/screens/vrbarhold.cpp" < "$here/hold.patch"
+        ;;
+    *) exit 2 ;;
+esac
 cd "$tmp/screens"
-chmod u+w vrbarhold.cpp
-patch -s vrbarhold.cpp < "$here/hold.patch"
 {
     echo 'set -eo pipefail'
     echo 'export FT_BUILD_JOBS=2'

@@ -1,0 +1,17 @@
+#!/bin/bash
+# Prepare only a scratch copy. The caller creates an empty directory.
+set -euo pipefail
+here=$(dirname "$(realpath "$0")")
+src=${2:-$HOME/.local/share/frametop/releases/current}/screens
+dst=$(realpath "$1")
+[[ $dst != "$(realpath "$src")" && -d $dst && -z $(ls -A "$dst") ]]
+(cd "$src"; sha256sum --check --quiet <<'HASH'
+641d7d922089d05a4e5a634953ed89d15dcd5641acfebdba601660c0e6b2f4ef  vr.cpp
+4a1c1ba6e966688f0f9e1e79ac28fe8d1adaa908e089a0304d67a7d97aeadb3b  handrender.cpp
+a5d459237b293f23a22906bbb3b3ba8cf61bed93b9c46bdb96181958e6b718a0  handcut.h
+HASH
+)
+cp "$src"/{handcut.h,handrender.cpp,vr.cpp,handcut.cpp} "$dst/"
+cd "$dst"
+chmod u+w handcut.h handrender.cpp vr.cpp
+patch -s --batch --fuzz=0 -p0 < "$here/floating.patch"

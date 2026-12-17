@@ -1,6 +1,6 @@
 # Occlusion experiments
 
-Nothing here runs at startup or changes the desktop. Run from the repository root on a Frame with Frametop 0.4.2 and its build headers, GCC, jsoncpp, SteamVR, EGL/GLES, DRM and GBM development files. The scripts build in a temporary directory. No camera images are collected.
+Nothing here runs at startup. The optional hand session changes live desktop cutouts until stopped. Run from the repository root on a Frame with Frametop 0.4.2 and its build headers, GCC, jsoncpp, SteamVR, EGL/GLES, DRM and GBM development files. The synthetic benchmarks build in a temporary directory and use no camera images.
 
 | Probe | What it measures | Observed median / p95 |
 |---|---|---|
@@ -44,3 +44,13 @@ These sparse sample counts do not measure silhouette accuracy. The same calibrat
 ### Stereo timing check
 
 With an authorized broker already publishing two color feeds, run `python3 occlusion/timing.py`. It reads metadata for six seconds, skips torn and preexisting samples, and reports counts, paired rate, matched capture skew and elapsed time from the earlier dequeue to publication of both frames. The reader requests no new feed and saves no samples. Only pairs within 3 ms contribute to the timing distribution. Compare pair counts with both input counts to detect excessive rejection. Publication timing excludes exposure and display latency. Run `./check` for synthetic ring tests.
+
+### Temporary hand cutouts
+
+With SteamVR running, Room View on and cutouts off, run `./occlusion/session on` in a host terminal. Inspect the launcher first. It checks the stock broker and tracker hashes and requests local sudo authorization for temporary process inspection and camera buffer access. Mono tracking camera frames stay in memory. This uses a transient user tracker with gestures disabled. Leave the terminal open. Use Ctrl+C or `./occlusion/session off` to stop and restore the previous matte and margin. Check with `./occlusion/session status`.
+
+The test uses a mesh with 0.35° base padding and 8 ms motion padding capped at 0.45°. Watch for clipped fingertips during fast movement. Test on a docked desktop panel. Stock tracking estimates only a short forearm segment. It does not cover knees, feet, native SteamVR overlays or floating windows.
+
+### Floating main surfaces
+
+`./occlusion/bench floating` checks two synthetic eye crops, moving the crop without changing the frame serial, and invalid bounds. `./grab/build --floating` compiles a separate compositor under `~/.cache/framefix/grab` without installing or starting it. The patch excludes popups, held or dragged floats and wallpaper mode. In-headset alignment, mouse targeting and restoration still need a coordinated test.

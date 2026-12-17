@@ -1,0 +1,96 @@
+--- handcut.h
++++ handcut.h
+@@ -284,0 +285 @@
++struct Crop { int x=0, y=0, w=0, h=0; };
+@@ -333 +334 @@
+-    const Output *Composite(int panel, const void *key, uint64_t serial, const ft_dmabuf &src, const Spots eyes[2]);
++    const Output *Composite(int panel, const void *key, uint64_t serial, const ft_dmabuf &src, const Spots eyes[2], Crop crop = {});
+@@ -358 +359 @@
+-    void Draw(Output &o, unsigned tex, int w, int h, const Spots eyes[2], bool partial);
++    void Draw(Output &o, unsigned tex, int w, int h, const Spots eyes[2], bool partial, const float uv[4]);
+@@ -373,0 +375 @@
++        int x=0, y=0, srcW=0, srcH=0;
+--- handrender.cpp
++++ handrender.cpp
+@@ -69,0 +70 @@
++uniform vec4 sourceRect;
+@@ -71 +72 @@
+-void main() { gl_FragColor = vec4(texture2D(tex, uv).rgb, 1.0); })";
++void main() { gl_FragColor = vec4(texture2D(tex, sourceRect.xy + uv * sourceRect.zw).rgb, 1.0); })";
+@@ -80,0 +82 @@
++uniform vec4 sourceRect;
+@@ -84 +86 @@
+-    vec3 c = texture2D(tex, uv).rgb;
++    vec3 c = texture2D(tex, sourceRect.xy + uv * sourceRect.zw).rgb;
+@@ -420 +422 @@
+-void Renderer::Draw(Output &o, unsigned tex, int w, int h, const Spots eyes[2], bool partial) {
++void Renderer::Draw(Output &o, unsigned tex, int w, int h, const Spots eyes[2], bool partial, const float uv[4]) {
+@@ -443,0 +446 @@
++        glUniform4fv(glGetUniformLocation(prog, "sourceRect"), 1, uv);
+@@ -518 +521 @@
+-                                  const Spots eyes[2]) {
++                                  const Spots eyes[2], Crop crop) {
+@@ -522 +525,5 @@
+-    const int w = src.width, h = src.height;
++    if (!crop.w && !crop.h) crop = {0,0,src.width,src.height};
++    const int w=crop.w, h=crop.h;
++    if (w<=0 || h<=0 || crop.x<0 || crop.y<0 || w>src.width || h>src.height ||
++        crop.x>src.width-w || crop.y>src.height-h) return nullptr;
++    const float uv[]={float(crop.x)/src.width,float(crop.y)/src.height,float(w)/src.width,float(h)/src.height};
+@@ -524 +531,2 @@
+-    if (ring.w != w || ring.h != h) {
++    if (ring.w!=w || ring.h!=h || ring.x!=crop.x || ring.y!=crop.y ||
++        ring.srcW!=src.width || ring.srcH!=src.height) {
+@@ -525,0 +534 @@
++        ring.x=crop.x; ring.y=crop.y; ring.srcW=src.width; ring.srcH=src.height;
+@@ -550 +559 @@
+-        Draw(o, tex, w, h, eyes, partial);
++        Draw(o, tex, w, h, eyes, partial, uv);
+--- vr.cpp
++++ vr.cpp
+@@ -2654 +2654,6 @@
+-    CropOverlay(s.overlay, s, s.cropX, s.cropY, s.cropW, s.cropH);
++    if (s.cutting) {
++        vr::VRTextureBounds_t full{0,0,1,1};
++        vr::HmdVector2_t scale{float(s.cropW),float(s.cropH)};
++        vr::VROverlay()->SetOverlayTextureBounds(s.overlay,&full);
++        vr::VROverlay()->SetOverlayMouseScale(s.overlay,&scale);
++    } else CropOverlay(s.overlay, s, s.cropX, s.cropY, s.cropW, s.cropH);
+@@ -2683,0 +2689 @@
++void StopCutting(Screen &s);
+@@ -2684,0 +2691,2 @@
++    StopCutting(s);
++    if (g_cutterState==1) g_cutter.DropPanel(ScreenIndexOf(s));
+@@ -2715,0 +2724 @@
++    if (s.cutting && (s.cropX!=x || s.cropY!=y || s.cropW!=w || s.cropH!=h)) StopCutting(s);
+@@ -3500,0 +3510 @@
++    if (s.floating) ApplyCrop(s);
+@@ -3506,2 +3516 @@
+-// Floating windows don't get cutouts yet: their panel and popups show crops of the client
+-// buffer (texture bounds), which a side-by-side buffer doesn't match.
++// Floating main surfaces are cropped per eye before submission. Popups retain their own bounds.
+@@ -3531 +3540,4 @@
+-        if ((g_wallpaper || (g_cutouts && haveHead)) && s.visible && !s.floating && s.key && s.width > 0 && ScreenPose(s, &p)) {
++        handcut::Crop crop = s.floating ? handcut::Crop{s.cropX,s.cropY,s.cropW,s.cropH}
++                                        : handcut::Crop{0,0,s.width,s.height};
++        if ((g_wallpaper || (g_cutouts && haveHead)) && s.visible && s.key && crop.w>0 && crop.h>0 &&
++            (!s.floating || (hands && !g_wallpaper && !s.heldFloat && s.drag==Drag::None)) && ScreenPose(s, &p)) {
+@@ -3534 +3546 @@
+-                cut = handcut::Project({p, s.metres, s.heightMetres(), s.curve, s.width, s.height}, g_matteNow, eyes, spots) || cut;
++                cut = handcut::Project({p, s.metres, s.heightMetres(), s.curve, crop.w, crop.h}, g_matteNow, eyes, spots) || cut;
+@@ -3536 +3548 @@
+-            if (g_cutouts && haveHead && g != glows.end() && !g->second.empty()) {
++            if (!s.floating && g_cutouts && haveHead && g != glows.end() && !g->second.empty()) {
+@@ -3541 +3553 @@
+-        const handcut::Output *out = cut && CutterReady() ? g_cutter.Composite(i, s.key, s.frames, s.buf, spots) : nullptr;
++        const handcut::Output *out = cut && CutterReady() ? g_cutter.Composite(i, s.key, s.frames, s.buf, spots, crop) : nullptr;
+@@ -3550,0 +3563 @@
++            if (s.floating) ApplyCrop(s);
+@@ -6942 +6955,6 @@
+-            auto at = [&] { s.ToBuffer(ev.data.mouse.x, ev.data.mouse.y, &e.x, &e.y); };
++            auto at = [&] {
++                if (!sub && s.floating && s.cutting) {
++                    e.x = s.cropX + ev.data.mouse.x;
++                    e.y = s.cropY + s.cropH - ev.data.mouse.y;
++                } else s.ToBuffer(ev.data.mouse.x, ev.data.mouse.y, &e.x, &e.y);
++            };

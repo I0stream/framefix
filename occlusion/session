@@ -1,0 +1,103 @@
+#!/bin/bash
+# Session-only stock Frametop hand cutouts. No changes to the release or its capabilities.
+set -euo pipefail
+umask 077
+ulimit -c 0
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+ft=$(realpath "$HOME/.local/share/frametop/releases/current")
+h=$ft/hands
+dir=$XDG_RUNTIME_DIR/frametop-hands
+unit=framefix-cutouts.service
+pidfile=$dir/framefix.pid
+ctl() { "$h/ft-handsctl" cutouts "$1"; }
+active() { systemctl --user is-active --quiet "$1"; }
+die() { echo "$*" >&2; exit 1; }
+verify() {
+    (cd "$h/build"; sha256sum --check --quiet <<'HASH'
+a267f2ab7006066bbaf6ee217828034e74b5617ef512577b6fd7f1d25bdb9d15  ft-camd
+83102b8f6ee4fc8e3e211c33587946eff7860e4bae62f938b5ee5836bd215123  ft-hands
+HASH
+    )
+}
+case ${1:-status} in
+    status) systemctl --user is-active "$unit" || true; ctl state; exit ;;
+    off) systemctl --user stop "$unit"; exit ;;
+    check) h=${2:-$ft}/hands; verify; exit ;;
+    on) ;;
+    *) die "Use on, off, status or check" ;;
+esac
+verify
+active steamvr || die "SteamVR must already be running."
+mkdir -p "$dir"
+exec 9>"$dir/framefix.lock"
+flock -n 9 || die "Cutout session already running."
+[[ ! -e $dir/cam-ring && ! -L $dir/cam-ring ]] || die "Existing camera ring preserved."
+for item in "$unit" frametop-hands frametop-camd frametop-cutouts-hands frametop-cutouts-camd; do
+    if active "$item"; then die "Existing tracker preserved."; fi
+done
+initial=$(ctl state)
+[[ $initial == "ok off "* && $initial == *"room view on"* ]] || die "Need Room View on and cutouts off."
+[[ $initial =~ matte\ (circle|mesh|capsules)\  ]] || die "Could not identify original matte."
+original=${BASH_REMATCH[1]}
+[[ $initial =~ margin\ ([0-9.]+)\ deg\ \+\ ([0-9.]+)\ ms\ \(max\ ([0-9.]+)\) ]] || die "Unknown margin."
+margin="${BASH_REMATCH[1]} ${BASH_REMATCH[2]} ${BASH_REMATCH[3]}"
+echo "Session-only hand and forearm cutouts. No gestures, recording or startup changes."
+echo "SteamOS authorization lets Frametop borrow tracking camera buffers until stopped."
+echo "Enter your password only at the local sudo prompt. Press Ctrl+C here to stop."
+sudo -v
+verify
+broker=""
+tracker=0
+changed=0
+cleanup() {
+    trap - EXIT HUP INT TERM
+    set +e
+    if ((changed)); then
+        ctl off >/dev/null
+        ctl "margin $margin" >/dev/null
+        ctl "matte $original" >/dev/null
+    fi
+    if ((tracker)); then systemctl --user stop "$unit" 2>/dev/null; fi
+    if [[ -n $broker ]]; then
+        kill -TERM "$broker" 2>/dev/null
+        wait "$broker" 2>/dev/null
+    fi
+    if [[ -n ${ringid:-} && $(stat -c %i "$dir/cam-ring" 2>/dev/null) == "$ringid" ]]; then
+        rm -f -- "$dir/cam-ring"
+    fi
+    echo "Cutout session ended."
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+caps=+sys_ptrace,+perfmon,+dac_read_search
+sudo -n /usr/bin/setpriv --reuid="$(id -u)" --regid="$(id -g)" --init-groups \
+    --inh-caps="$caps" --ambient-caps="$caps" -- "$h/build/ft-camd" --status 0 9>&- >/dev/null &
+broker=$!
+for _ in {1..100}; do
+    [[ -s $dir/cam-ring ]] && break
+    kill -0 "$broker" 2>/dev/null || die "Camera broker failed."
+    sleep .1
+done
+[[ -s $dir/cam-ring ]] || die "Camera startup timed out."
+ringid=$(stat -c %i "$dir/cam-ring")
+systemd-run --user --collect --unit="$unit" --property=Type=exec \
+    --property=PartOf=steamvr.service --property=After=steamvr.service --property=LimitCORE=0 \
+    --property="ExecStopPost=$h/ft-hands-stop $pidfile" \
+    "$ft/scripts/in-box" "$h/build/ft-hands" --cams mono --no-gestures --flag-buffer 0 \
+    --profile 0 --pidfile "$pidfile" --status 0
+tracker=1
+for _ in {1..120}; do
+    [[ -s $pidfile && -s $dir/hands ]] && break
+    active "$unit" || die "Tracker failed to start."
+    sleep .15
+done
+[[ -s $pidfile && -s $dir/hands ]] || die "Tracker startup timed out."
+changed=1
+[[ $(ctl "matte mesh") == ok* && $(ctl 'margin 0.35 8 0.45') == ok* && $(ctl on) == "ok on "* ]] || die "Cutouts unavailable."
+echo "Hold your bare hand between your eyes and a Frametop screen."
+echo "Keep this window open. Ctrl+C or ./occlusion/session off stops tracking."
+while active "$unit" && active steamvr && kill -0 "$broker" 2>/dev/null; do
+    sleep 2
+    [[ $(ctl state) == "ok on "* ]] || break
+done

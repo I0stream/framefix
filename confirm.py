@@ -2,6 +2,7 @@
 import os
 from pathlib import Path
 import re
+import socket
 import sys
 import xml.etree.ElementTree as ET
 
@@ -74,20 +75,51 @@ def target():
         raise ValueError("No unique active Codex tab")
     return choices[0]
 
+def focused_panel(identity, conn):
+    pid, number, _, _ = identity
+    bus, name = conn
+    window = bus.get_object(name, "/konsole/MainWindow_" + number, introspect=False)
+    title = str(window.Get(WIDGET, "windowTitle", dbus_interface=dbus.PROPERTIES_IFACE, timeout=1))
+    matches = [w for w in panels.windows(KONSOLE) if w["pid"] == pid and w["panel"]
+               and not w["minimized"] and title and w["title"] in (title, title + " — Konsole")]
+    if len(matches) != 1:
+        raise ValueError("Ambiguous panel")
+    return matches[0]["panel"]
+
+def ready(state, panel):
+    return bool(re.fullmatch(rf"ok focus={int(panel)} typing=desktop keys=- mods=(?:-|NumLock) lost=- waiting=-",state))
+
+def keypress(sock, panel, key):
+    # The installed Frametop keyboard relay uses Linux evdev codes.
+    code = {"y":21, "n":49, "\x1b":1}[key]
+    sock.send(b"keys")
+    if not ready(sock.recv(512).decode(),panel):
+        raise ValueError("Keyboard focus changed")
+    sock.send(f"key {code} 1".encode())
+    sock.send(f"key {code} 0".encode())
+
 def respond(answer):
     identity, session, conn = target()
     text = str(session.getAllDisplayedText(False, timeout=1))
     key = shortcut(text, answer)
     if not key:
         raise ValueError("No matching confirmation")
+    panel = focused_panel(identity, conn)
     current = list(active(*conn))
     if (len(current) != 1 or current[0][:3] != identity[1:]
             or str(session.getAllDisplayedText(False, timeout=1)) != text):
         raise ValueError("Prompt changed")
-    session.sendText(key, timeout=1)
+    with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as sock:
+        sock.settimeout(.5)
+        sock.bind("")
+        sock.connect("\0ft_screens")
+        keypress(sock, panel, key)
 
 if __name__ == "__main__":
     try:
         respond(sys.argv[1])
+    except ValueError as exc:
+        sys.exit({"No unique active Codex tab": 10, "No matching confirmation": 11,
+                  "Prompt changed": 12, "Ambiguous panel": 13, "Keyboard focus changed": 14}.get(str(exc), 15))
     except Exception:
-        sys.exit("No stable focused Codex approval. No retry.")
+        sys.exit(15)

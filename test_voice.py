@@ -160,14 +160,29 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
             session = unittest.mock.Mock()
             session.getAllDisplayedText.return_value = menu
             with patch.object(confirm,"target",return_value=((1,"2",3,4), session, ())), \
-                    patch.object(confirm,"active",return_value=[("2",3,4,session)]):
+                    patch.object(confirm,"active",return_value=[("2",3,4,session)]), \
+                    patch.object(confirm,"focused_panel",return_value=1), \
+                    patch.object(confirm.socket,"socket") as create:
+                relay = create.return_value.__enter__.return_value
+                relay.recv.return_value = b"ok focus=1 typing=desktop keys=- mods=- lost=- waiting=-"
                 confirm.respond(word)
-                session.sendText.assert_called_once_with(key,timeout=1)
+                code = 21 if word=="yes" else 1
+                self.assertEqual([c.args[0] for c in relay.send.call_args_list],
+                                 [b"keys",f"key {code} 1".encode(),f"key {code} 0".encode()])
+                relay.reset_mock()
                 session.reset_mock()
                 session.getAllDisplayedText.side_effect = [menu, menu+" changed"]
                 with self.assertRaises(ValueError):
                     confirm.respond(word)
-                session.sendText.assert_not_called()
+                relay.send.assert_not_called()
+                for field, value in ((b"desktop", b"steam"), (b"desktop", b"remote"),
+                                     (b"focus=1", b"focus=2"), (b"mods=-", b"mods=Shift"),
+                                     (b"keys=-", b"keys=21")):
+                    relay.reset_mock()
+                    relay.recv.return_value = b"ok focus=1 typing=desktop keys=- mods=- lost=- waiting=-".replace(field, value)
+                    with self.assertRaises(ValueError):
+                        confirm.keypress(relay,1,key)
+                    relay.send.assert_called_once_with(b"keys")
         for phrase in ("yes please", "please yes", "no yes", "yes no", "no thanks"):
             with self.assertRaises(ValueError):
                 v.route(phrase)

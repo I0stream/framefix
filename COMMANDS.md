@@ -82,7 +82,7 @@ Try **“Could you please open the browser?”** Opening a floating app can brin
 | **Show transcript** | Open completed Codex turns for this project |
 | **Cancel Codex** · Interrupt Codex | Stop the current background task |
 
-Read the request first. Say **Frame**, wait for the chime, then say only **yes** or **no**. Nearby voices can also trigger recognition. The helper checks the active Konsole window and foreground Codex process, and compares the visible text twice in memory. It requires the English “Yes, proceed (y)” and “No, and tell Codex what to do differently” choices. It sends no Enter, writes no transcript and does not answer shell prompts, password requests, desktop dialogs or persistent permission options. Use the keyboard if the prompt layout differs.
+Read the request first. Say **Frame**, wait for the chime, then say only **yes** or **no**. Nearby voices can also trigger recognition. The helper checks the active Konsole window and foreground Codex process, and compares the visible text twice in memory. It requires the English “Yes, proceed (y)” and “No, and tell Codex what to do differently” choices. It sends no Enter, writes no transcript and does not answer shell prompts, password requests, desktop dialogs or persistent permission options. Click the visible Konsole panel and release held keys first. The Frametop keyboard relay requires matching panel focus and uses US physical key positions. It sends once without retrying. Check the terminal for the result. Use the keyboard if the prompt or key layout differs.
 
 Use **Frametop Settings → Voice** to change the wake phrase, sounds or controller binding. Avoid speaking secrets. Frametop may log recognized commands.
 
