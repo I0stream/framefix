@@ -48,3 +48,7 @@ Built a separate Frametop 0.4.2 pointer helper and staged a user service overrid
 
 ## Status testing checklist
 Future status reports include prioritized tests, prerequisites and pass criteria, split between physical headset checks and automated verification.
+
+## Panel controls and workspace restore
+- Added temporary one/both desktop and Steam tile visibility buttons, level and curve controls, and workspace save and reopen actions. Existing profiles and startup choices are preserved. Fresh layouts prefer level curved screens.
+- Simulated panel and workspace dispatch and offscreen Qt button checks cover the new actions. No headset observation yet. Verify Steam’s bottom navigation with its dashboard tile enabled, panel angles after dragging, and app placement after a coordinated restart. Check browser profile selection and app-specific session recovery separately.

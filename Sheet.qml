@@ -28,6 +28,20 @@ ApplicationWindow {
                 Timer { id: cooldown; interval: 1200 }
             }
         }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
+                model: ([["One screen", "one"], ["Both screens", "both"], ["Level windows", "level"],
+                        ["Save workspace", "save"], ["Reopen workspace", "reopen"],
+                        ["Hide Steam window", "hide-steam"], ["Show Steam window", "show-steam"]])
+                delegate: Button {
+                    required property var modelData
+                    text: modelData[0]
+                    onClicked: console.warn("framefix-panel-" + modelData[1])
+                }
+            }
+        }
         Label {
             text: "Wait for the chime, then say a command."
             font.pixelSize: 19; color: "#d3dfee"; wrapMode: Text.Wrap

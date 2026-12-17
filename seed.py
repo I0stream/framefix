@@ -27,6 +27,8 @@ with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
         assert len(poses) == 2
         for screen, pose in zip(screens, poses):
             screen.update(pose)
+            screen.update(curve=2.0, roll=0)
+            screen["face"][1] = 0
         if name == "Focus":
             screens[0]["pos"][0] = 0
             screens[1]["pos"][0] = 1.65

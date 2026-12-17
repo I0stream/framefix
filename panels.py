@@ -29,12 +29,58 @@ def windows(app):
     return [w for w in entries
             if w["app"].removesuffix(".desktop") == app]
 
+WORKSPACE = "Framefix Resume Apps"
+STARTERS = ("org.kde.konsole", BROWSER, "org.godotengine.Godot")
+
+def reopen_workspace(layout):
+    if WORKSPACE in layout.get("layouts", {}):
+        sp.run([ROOT / "layout/ft-layout", "open", WORKSPACE], check=True, timeout=60)
+        return
+    for app in STARTERS:
+        if not windows(app):
+            sp.run(launch_args(app), check=True, timeout=8)
+
 def visibility(sock, action, layout):
     if action == "show":
         for i, screen in enumerate(layout.get("screens", []), 1):
             if not screen.get("hidden"):
                 sock.ask(f"reveal {i}")
     return sock.ask(action)
+
+# Frametop 0.4.2 reserves screen 190 for Steam's dashboard tile.
+# The sidebar follows that tile. Leave the dashboard itself open.
+PANEL_ACTIONS = {
+    "one": ("reveal 1", "conceal 2", "show"),
+    "both": ("reveal 1", "reveal 2", "show"),
+    "hide-steam": ("conceal 190",),
+    "show-steam": ("reveal 190",),
+}
+
+def level_panel(sock, panel):
+    state = sock.ask(f"get {panel}").split()
+    if state[16] == "none":
+        # The last rotation column is the panel normal. Keep its horizontal
+        # heading even if the user tilted the panel while moving it.
+        nx, nz = float(state[10]), float(state[12])
+        if math.hypot(nx, nz) > .001:
+            yaw = math.degrees(math.atan2(nx, nz))
+            sock.ask(f"place {panel} {' '.join(state[1:4])} {yaw:.3f} 0 0")
+    if state[16] in ("none", "tiled") and float(state[15]) == 0:
+        sock.ask(f"curve {panel} on")
+
+def level_windows(sock, layout):
+    targets = set(range(1, len(layout.get("screens", [])) + 1))
+    entries = json.loads(sp.check_output([FLOAT, "spotlist"], text=True, timeout=6).removeprefix("ok "))
+    targets.update(w["panel"] for w in entries if w["floating"] and w["panel"])
+    for panel in sorted(targets):
+        try:
+            level_panel(sock, panel)
+        except RuntimeError as error:
+            print(error, file=sys.stderr)  # A window may have closed since spotlist.
+
+def panel_action(sock, action):
+    for command in PANEL_ACTIONS[action]:
+        sock.ask(command)
 
 def float_sheet(win):
     """If the user docked the sheet, wait for its own output before moving it."""
@@ -65,7 +111,7 @@ def position_sheet(sock, panel, center):
     yaw = math.radians(float(heading))
     x = float(x) - 0.95 * math.sin(yaw)
     z = float(z) - 0.95 * math.cos(yaw)
-    sock.ask(f"place {panel} {x:.4f} {float(y)-.08:.4f} {z:.4f} {float(heading):.2f} -5 0")
+    sock.ask(f"place {panel} {x:.4f} {float(y)-.08:.4f} {z:.4f} {float(heading):.2f} 0 0")
 
 def open_app(sock, app, layout, center=False):
     matches = windows(app)
@@ -98,15 +144,30 @@ def open_app(sock, app, layout, center=False):
             sock.ask(f"stay {panel} on")
     else:
         sock.ask(f"reveal {panel}")
+    if win["floating"]:
+        level_panel(sock, panel)
     return sock.ask("show")
 
 if __name__ == "__main__":
     sys.path.insert(0, str(ROOT / "layout"))
     import ft_layout
-    sock = ft_layout.screens_socket()
-    layout = ft_layout.load_layout()
     action = sys.argv[1]
-    if action in ("hide", "show"):
+    if action == "save":
+        sp.run([ROOT / "layout/ft-layout", "save", WORKSPACE], check=True, timeout=60)
+        sys.exit(0)
+    layout = ft_layout.load_layout()
+    if action == "reopen":
+        reopen_workspace(layout)
+        sys.exit(0)
+    sock = ft_layout.screens_socket()
+    if action == "level":
+        level_windows(sock, layout)
+    elif action in PANEL_ACTIONS:
+        panel_action(sock, action)
+        if action in ("one", "both"):
+            for panel in range(1, 2 if action == "one" else 3):
+                level_panel(sock, panel)
+    elif action in ("hide", "show"):
         print(visibility(sock, action, layout))
     elif action in ("open", "center"):
         print(open_app(sock, sys.argv[2], layout, center=action == "center"))

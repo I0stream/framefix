@@ -46,10 +46,21 @@ Chromium can expose the active media tab without naming its website. If Spotify 
 | **Float window** | Toggle floating for the active window |
 | **Dock window** | Return the active floating window to the desktop |
 | **Hide screens** · Show screens | Hide the spatial workspace or bring it back |
+| **Save workspace** | Replace the local Framefix Resume Apps profile with the current apps, panels and layout |
+| **Reopen workspace** | Restore the last save. Before the first save, launch missing Konsole, Chromium and Godot windows |
+| **Level windows** | Straighten free desktops and floating windows after dragging. Curve flat panels at the automatic or configured radius |
+| **One screen** · Both screens | Temporarily show desktop 1 alone or desktops 1 and 2 in place. Floating apps stay open |
+| **Hide Steam window** · Show Steam window | Hide or restore Steam’s tile and sidebar while leaving the dashboard open |
 | **Hide second screen** · Show second screen | Change only display two |
 | **Workspace Work** | Load the two-panel profile |
 | **Workspace Focus** | Load the centered single-panel profile |
 | **Workspace** followed by a saved profile name | Load a custom profile |
+
+After restarting, let Frametop start and choose **Launch a program → Framefix Reopen Workspace** or use the command sheet. Save again after changes. Frametop stores profiles in `~/.config/frametop-layout.json` and may include launch arguments. Keep this file private. The sheet itself may reopen if saved while visible. Apps handle their own tabs, projects and terminal contents. For automatic startup choose **Framefix Resume Apps** under **Layout & profiles → Start in profile** after saving.
+
+Framefix also levels and curves floating apps it opens and desktops selected with One screen or Both screens. Positions, widths, aspect ratios and horizontal facing stay intact. Pinned panels are skipped and tiles keep their placement. Rotation stays free between actions. Use the grab bar’s Curved switch for a flat panel. Save a profile to keep a preferred arrangement.
+
+The command sheet has buttons for these temporary screen and Steam controls. Press Escape to dismiss the sheet. For Steam, enable **Display Settings → Visibility & pins → Dashboard tiles → Steam’s window** and open the dashboard. The bottom navigation bar should remain available. Frametop hides the separate page controls such as View in Theater in tile mode. **Open Steam** toggles the whole dashboard. Use **Show Steam window** to restore a hidden tile.
 
 Try **“Could you please open the browser?”** Opening a floating app can bring it into view while the desktop panels stay hidden. Close commands require one matching window. If several are open, close the intended one manually. These commands manage Frametop windows. The original SteamOS desktop is separate.
 

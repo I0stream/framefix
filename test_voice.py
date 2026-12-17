@@ -9,6 +9,45 @@ import playback
 import voice_commands
 
 class TestVoice(unittest.TestCase):
+    def test_reopen_workspace(self):
+        with patch.object(panels, "windows", side_effect=[[{}], [], []]), patch.object(panels.sp, "run") as run:
+            panels.reopen_workspace({})
+            self.assertEqual([c.args[0] for c in run.call_args_list],
+                             [panels.launch_args(app) for app in panels.STARTERS[1:]])
+            run.reset_mock()
+            panels.reopen_workspace({"layouts": {panels.WORKSPACE: []}})
+            run.assert_called_once_with([panels.ROOT / "layout/ft-layout", "open", panels.WORKSPACE],
+                                        check=True, timeout=60)
+
+    def test_level_windows(self):
+        sock = unittest.mock.Mock()
+        def reply(command):
+            if command.startswith("get "):
+                pin = {"1": "none", "2": "head", "4": "none"}[command.split()[1]]
+                return "ok 1 2 -3 0 0 -1 0 1 0 1 0 0 1 2 0 " + pin
+            return "ok"
+        sock.ask.side_effect = reply
+        with patch.object(panels.sp, "check_output", return_value='ok [{"floating":true,"panel":4}]'):
+            panels.level_windows(sock, {"screens": [{}, {}]})
+        self.assertEqual([c.args[0] for c in sock.ask.call_args_list],
+                         ["get 1", "place 1 1 2 -3 90.000 0 0", "curve 1 on",
+                          "get 2", "get 4", "place 4 1 2 -3 90.000 0 0", "curve 4 on"])
+
+    def test_panel_controls(self):
+        for phrase, expected in [
+            ("one screen", ["reveal 1", "conceal 2", "show"]),
+            ("both screens", ["reveal 1", "reveal 2", "show"]),
+            ("hide steam window", ["conceal 190"]),
+            ("show steam window", ["reveal 190"]),
+        ]:
+            calls = []
+            sock = unittest.mock.Mock()
+            sock.ask.side_effect = calls.append
+            command = v.route(phrase)
+            self.assertEqual(command[:2], [v.sys.executable, v.PANELS])
+            panels.panel_action(sock, command[-1])
+            self.assertEqual(calls, expected)
+
     def test_upstream(self):
         with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"test"):
             old = {"language":"en", "wake_word":False, "wake_phrases":["OLD"], "sounds":False, "commands":[{"say":["other"],"run":["true"]}]}
@@ -50,14 +89,14 @@ class TestVoice(unittest.TestCase):
     def test_existing_browser(self):
         from unittest.mock import Mock
         sock = Mock()
-        sock.ask.side_effect = lambda cmd: "ok 3 tile 0" if cmd == "tiles" else "ok always 1 60"
+        sock.ask.side_effect = lambda cmd: "ok " + "0 " * 15 + "tiled" if cmd == "get 3" else "ok 3 tile 0" if cmd == "tiles" else "ok always 1 60"
         win = dict(id="one", panel=3, activeAt=1, floating=True)
         layout = {"screens":[{},{}]}
         with patch.object(panels,"windows",return_value=[win, dict(win,id="two",activeAt=2)]), patch.object(panels.sp,"run") as run:
             panels.open_app(sock, "org.chromium.Chromium", layout)
             run.assert_called_once_with([v.FLOAT, "activate", "two"], check=True, timeout=6)
             self.assertEqual([call.args[0] for call in sock.ask.call_args_list],
-                             ["state","conceal 1","conceal 2","tiles","stay 3 on","show"])
+                             ["state","conceal 1","conceal 2","tiles","stay 3 on","get 3","curve 3 on","show"])
 
     def test_player_discovery(self):
         with patch.object(playback,"buses",return_value=["unix:path=/bus"]), patch.object(playback,"query",side_effect=[
@@ -177,7 +216,7 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
         sock.ask.side_effect = ask
         panels.position_sheet(sock, 7, False)
         self.assertEqual([c.args[0] for c in sock.ask.call_args_list],
-                         ["get 7","anchor 7 off","head","place 7 0.0500 1.5200 2.0000 90.00 -5 0"])
+                         ["get 7","anchor 7 off","head","place 7 0.0500 1.5200 2.0000 90.00 0 0"])
         sock.reset_mock()
         sock.ask.side_effect = lambda cmd: "ok " + "0 " * 15 + "none"
         panels.position_sheet(sock, 7, False)

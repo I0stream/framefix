@@ -15,9 +15,12 @@ with tempfile.TemporaryDirectory() as d:
                 text: "Open Steam"
                 Component.onCompleted: clicked()
                 Timer { running: true; interval: 500; onTriggered: Qt.quit() }''')
+    qml = qml.replace("text: modelData[0]", "text: modelData[0]\n                    Component.onCompleted: clicked()", 1)
+    (home / "panels.py").write_text('import sys, pathlib\nwith (pathlib.Path.home() / "calls").open("a") as f: print(sys.argv[1], file=f)\n')
     (home / "Sheet.qml").write_text(qml)
     for name in ("sheet.py", "COMMANDS.md"):
         (home / name).write_bytes((root / name).read_bytes())
     subprocess.run(["python3", home / "sheet.py", "--viewer"], check=True, timeout=6,
                    env=dict(os.environ, HOME=d, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software"))
-    assert (home / "calls").read_text() == "menu\n"
+    assert sorted((home / "calls").read_text().splitlines()) == [
+        "both", "hide-steam", "level", "menu", "one", "reopen", "save", "show-steam"]

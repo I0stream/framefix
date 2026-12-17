@@ -21,17 +21,22 @@ def rows(text):
             yield [section, say.strip(), result.strip()]
 
 def launcher(remove=False):
-    if ENTRY.is_symlink() or (ENTRY.exists() and not ENTRY.read_text().startswith(MARK)):
+    write_entry(ENTRY, TITLE, "Search local voice commands", HERE / "sheet.py", "", remove)
+    write_entry(ENTRY.with_name("framefix-reopen.desktop"), "Framefix Reopen Workspace",
+                "Restore saved apps and panels", HERE / "panels.py", " reopen", remove)
+
+def write_entry(entry, title, comment, script, args, remove):
+    if entry.is_symlink() or (entry.exists() and not entry.read_text().startswith(MARK)):
         raise RuntimeError("Preserving unmanaged desktop entry")
     if remove:
-        ENTRY.unlink(missing_ok=True)
+        entry.unlink(missing_ok=True)
         return
-    ENTRY.parent.mkdir(parents=True, exist_ok=True)
-    ENTRY.write_text(MARK + f"""[Desktop Entry]
+    entry.parent.mkdir(parents=True, exist_ok=True)
+    entry.write_text(MARK + f"""[Desktop Entry]
 Type=Application
-Name={TITLE}
-Comment=Search local voice commands
-Exec=/usr/bin/python3 "{HERE / 'sheet.py'}"
+Name={title}
+Comment={comment}
+Exec=/usr/bin/python3 "{script}"{args}
 Icon=help-contents
 Categories=Utility;
 Terminal=false
@@ -50,11 +55,17 @@ if __name__ == "__main__":
                               stderr=subprocess.PIPE, text=True,
                               env=dict(os.environ, QT_FORCE_STDERR_LOGGING="1", QT_LOGGING_RULES="qml.warning=true", QT_MESSAGE_PATTERN="%{message}")) as viewer:
             for line in viewer.stderr:
-                if line.strip() == "framefix-open-steam":
-                    try:
-                        subprocess.run([menu, "menu"], check=True, timeout=6)
-                    except (OSError, subprocess.SubprocessError) as error:
-                        print(error, file=sys.stderr)
+                event = line.strip()
+                if event == "framefix-open-steam":
+                    command = [menu, "menu"]
+                elif event in {"framefix-panel-save", "framefix-panel-reopen", "framefix-panel-level", "framefix-panel-one", "framefix-panel-both",
+                               "framefix-panel-hide-steam", "framefix-panel-show-steam"}:
+                    command = [sys.executable, HERE / "panels.py", event.removeprefix("framefix-panel-")]
                 else:
                     sys.stderr.write(line)
+                    continue
+                try:
+                    subprocess.run(command, check=True, timeout=70)
+                except (OSError, subprocess.SubprocessError) as error:
+                    print(error, file=sys.stderr)
             sys.exit(viewer.wait())
