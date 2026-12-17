@@ -78,3 +78,6 @@ The active relay and pointer were running with the native Steam page. The startu
 - Reproduced Konsole denying scripted text input in an isolated reader. Verified active panel and keyboard focus read-only. Switched to Frametop key dispatch with focus and modifier checks. Simulated shortcut and refusal tests passed. Actual spoken approval remains unverified.
 - Live stock mesh tracking produced visible oversized hand cutouts. Reduced padding for a session test. Visual improvement remains unverified. Tracking stopped and the prior matte and margin were restored. Native SteamVR, full arms and legs remain open.
 - Built the separate floating-window compositor experiment without installation. Offscreen synthetic stereo crop copy and GPU wait measured 1.81 ms median and 4.35 ms p95 at 1280×720 per eye. This excludes hand rendering and headset display. The full project check passed against Frametop 0.4.2.
+
+## Guided occlusion video
+- Added a ten-second silent Framecorder test with timed headset instructions and output verification in the usual Videos folder. Simulated timing, busy recorder, disabled cutouts, early exit and clip duration checks passed. No live capture initiated. Headset prompt visibility and actual recorded cutout appearance still need testing.

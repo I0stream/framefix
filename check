@@ -2,7 +2,7 @@
 set -eu
 for file in occlusion/{prepare,session,bench} grab/build install configure build-feedback rollback smoke ducking mouse/build mouse/switch mouse/launch; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
-PYTHONPATH="$root/voice" python3 -m unittest test_voice test_feedback test_recovery test_music
+PYTHONPATH="$root/voice" python3 -m unittest test_voice test_feedback test_recovery test_music test_occlusion_video
 tmp=$(mktemp -d)
 ./build-feedback "$root" "$tmp/feedback"
 bash mouse/test-launch

@@ -54,3 +54,11 @@ The test uses a mesh with 0.35° base padding and 8 ms motion padding capped at 
 ### Floating main surfaces
 
 `./occlusion/bench floating` checks two synthetic eye crops, moving the crop without changing the frame serial, and invalid bounds. `./grab/build --floating` compiles a separate compositor under `~/.cache/framefix/grab` without installing or starting it. The patch excludes popups, held or dragged floats and wallpaper mode. In-headset alignment, mouse targeting and restoration still need a coordinated test.
+
+### Guided 10-second video
+
+Sit down, hide private content and arrange a docked Frametop panel beside SteamVR. Position the lower edge of the desktop in front of your knee. With Room View and hand cutouts running, execute `./occlusion_video.py` from the repository root. If needed, start `./occlusion/session on` in a separate host terminal first and stop it afterward. The video script leaves tracking settings alone.
+
+Two headset notices give you time to get ready. During the silent recording, follow the red-dot prompts every 2.5 seconds. Sweep spread fingers across the desktop, turn your wrist to show your forearm, sweep across SteamVR, then look down at your knee and foot. Keep your foot planted. The prompts may appear in the clip.
+
+Framecorder stops automatically. The script verifies video packets and duration, prints the path and displays a save notice. Look for `~/Videos/framecorder/Occlusion-*.mp4`. Existing pairing settings may sync the headset view, including visible surroundings. Review the clip before sharing. Interrupted tests may leave a partial file.
