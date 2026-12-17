@@ -199,10 +199,19 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
         self.assertEqual(v.route("Can you, um, open the browser please?"),v.route("open browser"))
         self.assertEqual(v.route("Codex explain how to start recording")[-2],"ask")
 
+    def test_recorder_status(self):
+        import capture
+        from unittest.mock import Mock
+        for state, busy, expected in [("active", 1, "running"), ("inactive", 0, "other"),
+                                      ("inactive", 1, "idle"), ("deactivating", 1, "changing"),
+                                      ("", 1, "unknown")]:
+            with patch.object(capture.sp, "run", side_effect=[Mock(stdout=state), Mock(returncode=busy)]):
+                self.assertEqual(capture.recording_state(), expected)
+
     def test_recording_scope(self):
         import capture
         with tempfile.TemporaryDirectory() as d, patch.object(capture, "RUNTIME", Path(d)), patch.object(capture,"active", return_value=False), patch.object(capture,"run") as run:
-            self.assertIn("No voice",capture.perform("stop"))
+            self.assertIn("No Framefix",capture.perform("stop"))
             run.assert_not_called()
 
     def test_command_sheet(self):

@@ -12,6 +12,8 @@ Say **Frame**, wait for the short high chime, then speak. The wake detector and 
 
 Try **“Frame, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
 
+Use **Start recording** and **Stop recording** on the Framefix command sheet for the same controls by mouse or controller. The status shows whether the Framefix recording service is running. It does not verify individual frames. Closing the sheet leaves recording active. **Framecorder in use** means a separate recorder is running and might be paused. Framecorder’s own tab pauses its recordings while visible and cannot stop a Framefix recording.
+
 Videos go to `~/Videos/framecorder/` and may sync to devices paired with Framecorder. Screenshots go to `~/Pictures/Framefix/`. A screenshot takes the first frame of a short silent temporary video. Finish recording before taking a screenshot. If you started recording from Framecorder's own dashboard, use that dashboard to stop it.
 
 ## Music and volume

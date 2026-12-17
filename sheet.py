@@ -5,11 +5,42 @@ import os
 from pathlib import Path
 import sys
 import subprocess
+import tempfile
+import threading
+from contextlib import contextmanager
+import capture
 
 HERE = Path(__file__).resolve().parent
 TITLE = "Framefix Commands"
 ENTRY = Path.home() / ".local/share/applications/framefix-commands.desktop"
 MARK = "# Framefix command viewer\n"
+
+@contextmanager
+def recording_monitor():
+    # A private directory gives QML a file watcher without a server or writable API.
+    with tempfile.TemporaryDirectory(prefix="framefix-sheet-") as folder:
+        stop = threading.Event()
+        def poll():
+            previous = None
+            while not stop.is_set():
+                try:
+                    state = capture.recording_state()
+                except (OSError, subprocess.SubprocessError):
+                    state = "unknown"
+                current = Path(folder) / state
+                if current != previous:
+                    current.touch()
+                    if previous:
+                        previous.unlink(missing_ok=True)
+                    previous = current
+                stop.wait(1)
+        worker = threading.Thread(target=poll)
+        worker.start()
+        try:
+            yield Path(folder).as_uri()
+        finally:
+            stop.set()
+            worker.join()
 
 def rows(text):
     section = ""
@@ -51,13 +82,16 @@ if __name__ == "__main__":
         data = list(rows((HERE / "COMMANDS.md").read_text()))
         # Only accept the exact button event. Never execute a command from sheet text.
         menu = Path.home() / ".local/share/frametop/releases/current/steam/ft-steam"
-        with subprocess.Popen(["/usr/bin/qml6", str(HERE / "Sheet.qml"), "--", json.dumps(data)],
+        with recording_monitor() as status, subprocess.Popen(
+                ["/usr/bin/qml6", str(HERE / "Sheet.qml"), "--", status, json.dumps(data)],
                               stderr=subprocess.PIPE, text=True,
                               env=dict(os.environ, QT_FORCE_STDERR_LOGGING="1", QT_LOGGING_RULES="qml.warning=true", QT_MESSAGE_PATTERN="%{message}")) as viewer:
             for line in viewer.stderr:
                 event = line.strip()
                 if event == "framefix-open-steam":
                     command = [menu, "menu"]
+                elif event in {"framefix-record-start", "framefix-record-stop"}:
+                    command = [sys.executable, HERE / "capture.py", event.removeprefix("framefix-record-")]
                 elif event in {"framefix-panel-save", "framefix-panel-reopen", "framefix-panel-level", "framefix-panel-one", "framefix-panel-both",
                                "framefix-panel-hide-steam", "framefix-panel-show-steam"}:
                     command = [sys.executable, HERE / "panels.py", event.removeprefix("framefix-panel-")]

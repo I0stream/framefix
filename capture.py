@@ -22,6 +22,23 @@ def run(*args, timeout=20):
 def active():
     return sp.run([*CTL, "is-active", "--quiet", UNIT], timeout=4).returncode == 0
 
+def recording_state():
+    """Use the host bus even when the command sheet runs inside Plasma."""
+    result = sp.run([*CTL, "show", UNIT, "-p", "ActiveState", "--value"],
+                    env=dict(os.environ, XDG_RUNTIME_DIR=str(RUNTIME),
+                             DBUS_SESSION_BUS_ADDRESS=f"unix:path={RUNTIME}/bus"),
+                    text=True, capture_output=True, timeout=2)
+    state = result.stdout.strip()
+    if state == "active":
+        return "running"
+    if state in ("activating", "deactivating"):
+        return "changing"
+    if state not in ("inactive", "failed"):
+        return "unknown"
+    busy = sp.run(["pgrep", "-u", str(os.getuid()), "-x", "framecorder"],
+                  stdout=sp.DEVNULL, timeout=2)
+    return {0: "other", 1: "idle"}.get(busy.returncode, "unknown")
+
 def filename(directory, suffix):
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     return directory / (datetime.now().strftime("Framefix-%Y%m%d-%H%M%S-%f") + suffix)
@@ -56,7 +73,7 @@ def perform(action, videos=VIDEO, pictures=PICTURES):
         fcntl.flock(lock, fcntl.LOCK_EX)
         if action == "stop":
             if not active():
-                return "No voice recording is running"
+                return "No Framefix recording is running"
             run(*CTL, "stop", UNIT)
             return "Recording stopped"
         if active() or sp.run(["pgrep", "-u", str(os.getuid()), "-x", "framecorder"],

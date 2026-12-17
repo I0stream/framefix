@@ -64,3 +64,7 @@ The active relay and pointer were running with the native Steam page. The startu
 - Verified the native dashboard drag patch was absent and the update guard was holding it. Hand cutouts were off and idle. No camera test, dashboard injection or restart performed.
 - Built and linked a separate controller-only Frametop test binary. Stock mouse behavior is preserved. The synthetic sweep crossed the controller threshold at 89 ms versus 356 ms stock. No installation or physical latency test. Added synthetic timing tests for stereo header reads and one-to-one matching.
 - Verified active Konsole tab discovery against a running Codex process without reading prompt text or sending keys. Simulated short replies, a changed prompt and unrelated text. Live wake recognition and Codex shortcut handling need a supervised test.
+
+## Recording from Frametop
+- Observed a dashboard recording remain paused and finish with zero frames. A separate Framefix recording finalized with 64 seconds of 1080p HEVC and AAC while Frametop was running. No general capture conflict established. The missing dashboard resume remains unexplained.
+- Added command sheet recording buttons using the voice capture service and a service status indicator. Verified live idle status and simulated button dispatch. No new headset capture initiated during diagnosis. Physical sheet controls still need testing.

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Controls
 import QtQuick.Layouts
+import Qt.labs.folderlistmodel
 
 ApplicationWindow {
     id: window
@@ -12,6 +13,11 @@ ApplicationWindow {
     color: "#111925"
     title: "Framefix Commands"
     readonly property var rows: JSON.parse(Qt.application.arguments[Qt.application.arguments.length - 1])
+    FolderListModel {
+        id: recorder
+        folder: Qt.application.arguments[Qt.application.arguments.length - 2]
+        showDirs: false
+    }
     Shortcut { sequence: "Escape"; onActivated: window.close() }
     Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
     ColumnLayout {
@@ -26,6 +32,29 @@ ApplicationWindow {
                 enabled: !cooldown.running
                 onClicked: { cooldown.start(); console.warn("framefix-open-steam") }
                 Timer { id: cooldown; interval: 1200 }
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Repeater {
+                model: recorder
+                delegate: Label {
+                    required property string fileName
+                    Layout.fillWidth: true
+                    color: fileName === "running" ? "#ff968d" : "#d3dfee"
+                    wrapMode: Text.Wrap
+                    text: ({running: "● Framefix recording", idle: "Recorder idle",
+                            other: "Framecorder in use · check its tab",
+                            changing: "Recorder changing state…", unknown: "Status unavailable"})[fileName]
+                }
+            }
+            Button {
+                text: "Start recording"
+                onClicked: console.warn("framefix-record-start")
+            }
+            Button {
+                text: "Stop recording"
+                onClicked: console.warn("framefix-record-stop")
             }
         }
         Flow {

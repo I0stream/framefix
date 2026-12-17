@@ -14,13 +14,21 @@ with tempfile.TemporaryDirectory() as d:
     qml = (root / "Sheet.qml").read_text().replace('text: "Open Steam"', '''
                 text: "Open Steam"
                 Component.onCompleted: clicked()
-                Timer { running: true; interval: 500; onTriggered: Qt.quit() }''')
+                Timer { running: true; interval: 3800; onTriggered: Qt.quit() }''')
     qml = qml.replace("text: modelData[0]", "text: modelData[0]\n                    Component.onCompleted: clicked()", 1)
     (home / "panels.py").write_text('import sys, pathlib\nwith (pathlib.Path.home() / "calls").open("a") as f: print(sys.argv[1], file=f)\n')
+    qml = qml.replace("required property string fileName",
+                      'required property string fileName\n                    Timer { running: true; repeat: true; interval: 100; onTriggered: console.warn("test-state-" + parent.fileName) }')
+    for label in ("Start recording", "Stop recording"):
+        qml = qml.replace(f'text: "{label}"', f'text: "{label}"\n                Component.onCompleted: clicked()')
+    (home / "capture.py").write_text('import pathlib\nstates = iter(["idle", "running"])\ndef recording_state(): return next(states, "idle") if (pathlib.Path.home() / "calls").exists() else "idle"\nif __name__ == "__main__": import panels\n')
     (home / "Sheet.qml").write_text(qml)
     for name in ("sheet.py", "COMMANDS.md"):
         (home / name).write_bytes((root / name).read_bytes())
-    subprocess.run(["python3", home / "sheet.py", "--viewer"], check=True, timeout=6,
+    result = subprocess.run(["python3", home / "sheet.py", "--viewer"], check=True, timeout=8, stderr=subprocess.PIPE, text=True,
                    env=dict(os.environ, HOME=d, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software"))
+    states = [line.strip() for line in result.stderr.splitlines() if line.startswith("test-state-")]
+    states = [v for i,v in enumerate(states) if not i or v != states[i-1]]
+    assert states == ["test-state-idle", "test-state-running", "test-state-idle"], result.stderr
     assert sorted((home / "calls").read_text().splitlines()) == [
-        "both", "hide-steam", "level", "menu", "one", "reopen", "save", "show-steam"]
+        "both", "hide-steam", "level", "menu", "one", "reopen", "save", "show-steam", "start", "stop"]
