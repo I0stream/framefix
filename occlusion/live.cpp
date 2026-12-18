@@ -1,4 +1,5 @@
 // Local ring probe. Report timing and coverage only. No image files or display.
+#include "preview.h"
 #include "fhring.h"
 #include "match.h"
 #include "rectify.h"
@@ -20,7 +21,17 @@ static void report(const char *label,std::vector<double> v){
 }
 
 int main(int argc,char **argv){
-    if(argc!=2) return 2;
+    if(argc!=2 && argc!=3) return 2;
+    std::unique_ptr<QApplication> app;
+    std::unique_ptr<alignment::Preview> preview;
+    if(argc==3){
+        char *end=nullptr;
+        double distance=strtod(argv[2],&end);
+        if(*end) return 2;
+        app=std::make_unique<QApplication>(argc,argv);
+        preview=std::make_unique<alignment::Preview>();
+        if(!preview->init(distance)) return 9;
+    }
     int fd=open(argv[1],O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);
     struct stat st{};
     fh_ring_hdr_t h{};
@@ -50,7 +61,17 @@ int main(int argc,char **argv){
     if(index[0]<0 || index[1]<0) return 6;
     std::vector<double> remap,match,age,coverage,reverse;
     uint64_t start=now(),last[2]={0,0};
+    uint64_t lastDraw=0;
     while(now()-start<5000000000ULL){
+        if(preview){
+            app->processEvents();
+            if(!preview->window.isVisible()) return 0;
+            if(lastDraw && now()-lastDraw>300000000){
+                preview->window.setText("Waiting for fresh stereo input");
+                lastDraw=0;
+            }
+            if(now()-lastDraw<100000000){usleep(5000);continue;}
+        }
         usleep(1500);
         uint64_t pos[2],n[2];
         fh_ring_slot_t slot[2];
@@ -73,6 +94,14 @@ int main(int argc,char **argv){
                !readAt(fd,seq,pos[e]) || seq!=slot[e].seq) {ok=false;break;}
         }
         if(!ok) continue;
+        if(preview){
+            if(now()-earliest>50000000) continue;
+            lastDraw=now();
+            preview->draw(raw);
+            for(int e=0;e<2;e++) last[e]=n[e];
+            age.push_back((now()-earliest)/1e6);
+            continue;
+        }
         Image image[2];
         auto t0=now();
         for(int e=0;e<2;e++){
@@ -93,6 +122,10 @@ int main(int argc,char **argv){
     }
     printf("Fresh live pairs %zu\n",age.size());
     if(age.size()<10) return 8;
+    if(preview){
+        report("Dequeue to preview preparation ms",age);
+        return 0;
+    }
     report("Remap ms",remap);
     report("Match ms",match);
     report("Dequeue to disparity ms",age);

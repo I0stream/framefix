@@ -1,4 +1,5 @@
 #!/bin/bash
 set -euo pipefail
 here=$(dirname "$(realpath "$0")")
-g++ -std=c++17 -O3 -I"$1/hands/camd" -I"$1/hands/track" "$here/live.cpp" "$1/hands/track/calib.cpp" -ljsoncpp -o "$2"
+lib=/opt/steamvr/bin/linuxarm64
+g++ -std=c++17 -O3 -I"$1/hands/camd" -I"$1/hands/track" "$here/live.cpp" "$1/hands/track/calib.cpp" -ljsoncpp -I"$1/screens/build/include" -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api $(pkg-config --cflags --libs Qt6Widgets) -o "$2"

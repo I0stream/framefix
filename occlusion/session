@@ -23,6 +23,16 @@ HASH
 here=$(dirname "$(realpath "$0")")
 extra=()
 tracking=()
+alignment=()
+if [[ ${1:-} == align ]]; then
+    case ${2:-} in
+        1) alignment=(0.3048) ;;
+        2) alignment=(0.6096) ;;
+        4) alignment=(1.2192) ;;
+        *) die "Use align followed by target distance in feet (1, 2 or 4)." ;;
+    esac
+    set -- stereo
+fi
 case ${1:-status} in
     stereo) extra=(--with-color --color-idle 30 --color-fps 30) ;;
     status) systemctl --user is-active "$unit" || true; ctl state; exit ;;
@@ -48,7 +58,7 @@ case ${1:-status} in
         ;;
     detached-light) tracking=(--threads 2 --nice 12 --max-hz 18 --full-rate 0) ;;
     on|detached) ;;
-    *) die "Use stereo, light, start, on, off, status or check" ;;
+    *) die "Use align, stereo, light, start, on, off, status or check" ;;
 esac
 verify
 active steamvr || die "SteamVR must already be running."
@@ -131,8 +141,8 @@ if [[ $1 == stereo ]]; then
         wait "$child"
     }
     sleep 1
-    probe python3 "$here/timing.py"
-    probe "$tmp/probe" "$dir/cam-ring"
+    if (( ! ${#alignment[@]} )); then probe python3 "$here/timing.py"; fi
+    probe "$tmp/probe" "$dir/cam-ring" "${alignment[@]}"
     exit 0
 fi
 systemd-run --user --collect --unit="$unit" --property=Type=exec \

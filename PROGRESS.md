@@ -111,3 +111,9 @@ The active relay and pointer were running with the native Steam page. The startu
 ## Desktop launcher and Steam input
 - Installed the pinned keyboard override and increased the Steam main page minimum vertical wheel pulse from 115 to 180 ms. Both user services were active after reload. Verified the running pointer binary and unchanged SteamVR process.
 - Full checks passed with Frametop 0.4.2. Simulated left and right Meta taps reached the desktop, Shift+Meta toggled Steam once in either press order and Shift+Meta+H retained its action. Physical launcher behavior, scrolling speed and overshoot still need headset testing. Window dragging is unchanged.
+
+## Stereo alignment audit and diagnostic
+- Reviewed the previous camera, stereo and shared-scene work. No saved live failure trace was available to independently remeasure the zero-coverage run. The published ring contains luma and timing, with no identified runtime depth export. The failure preceded compositing. See [camera conventions and test procedure](occlusion/README.md#stereo-alignment-gate).
+- Added an opt-in five-second local alignment window comparing both camera orders and crop assumptions at a known plane per eye. It uses the existing temporary broker and leaves Room View and compositor installation unchanged. No live camera or headset test ran in this increment.
+- Full checks passed against Frametop 0.4.2. Synthetic projection at one, two and four feet across 55, 64 and 75 mm IPDs and three view configurations took 6.24 ms median and 8.47 ms p95 for two eyes and two planes over 27 trials. This excludes display and does not prove physical registration.
+- Next verify texture, order, crop and absolute scale on the headset. Establish exposure-to-pose timing and check rotation, translation and IPD against Room View before advancing. StereoSGBM, confidence and hole handling, live panel masks, optimization and hardware acceptance remain open. No new model or compositor was deployed.
