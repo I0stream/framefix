@@ -3,6 +3,7 @@ Keep existing settings and the Native Desktop fallback. Use user services, check
 Run ./check with a matching Frametop source tree, update PROGRESS.md and commit verified increments. Distinguish simulated checks from headset observations.
 
 This project's main branch is public. On the maintainer headset, commits to main automatically push to I0stream/framefix. Inspect staged changes before committing. Keep local inventory, account information, personal paths and runtime logs out of public files.
+At the end of each action that creates commits on main, verify that GitHub’s main branch matches the final local commit. If the automatic push missed it, retry with a normal git push to origin main. Never force-push. End the response with the GitHub push result and a link to the verified commit, or clearly report any push or verification failure.
 
 Keep COMMANDS.md current when voice behavior changes. Include natural phrases, limitations and output locations. Run ./check for coverage. ./check_capture is a separate live headset recording test that temporarily captures the headset view and system audio.
 
