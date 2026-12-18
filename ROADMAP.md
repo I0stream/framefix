@@ -21,3 +21,6 @@
 ## Mouse navigation
 - [x] Stage directional edge switching and a Steam menu button with stock pointer fallback.
 - [ ] After SteamVR relaunch confirm the driver and input relay, switch between a desktop and command sheet in both directions, test a stacked layout, drag and resize, and click inside Steam.
+
+## Window placement
+- [ ] Add **Keep level** to each window’s menu, matching the Frametop keyboard. While grabbed, continuously aim the window’s front normal from its center toward the wearer. Allow yaw and pitch as the window moves around, above or below the wearer. Lock roll relative to gravity and allow movement closer or farther away. Verify that twisting the grab cannot tilt the horizontal edge, release holds the final pose, and turning the option off restores regular grabs.
