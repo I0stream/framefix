@@ -17,6 +17,11 @@ cp screens/*.{c,cpp,h} "$tmp/screens/"
 ln -s "$ft/screens/build/include" "$tmp/screens/build/include"
 cp "$here/grablimits.h" "$tmp/screens/"
 case ${1:-} in
+    --level)
+        cp "$here"/{controllerlevel.h,windowprefs.h,windowprefs.inc} "$tmp/screens/"
+        chmod u+w "$tmp/screens"/{vr.cpp,vrpanel.h,vrbarmenu.cpp,vrtiles.cpp,panelmenu.h}
+        patch -s -d "$tmp/screens" -p0 < "$here/level.patch"
+        ;;
     --floating)
         mkdir "$tmp/float"
         "$here/../occlusion/prepare" "$tmp/float" "$ft"

@@ -4,7 +4,7 @@ set -euo pipefail
 here=$(dirname "$(realpath "$0")")
 s=${1:-$HOME/.local/share/frametop/releases/current}/screens
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp"/{test,vrbarhold.cpp,vrbarhold.o}; rmdir "$tmp"' EXIT
+trap 'rm -rf -- "$tmp"' EXIT
 cd "$s"
 sha256sum --check --quiet <<'HASH'
 be99686539a7a3acbef0ab246c27ab7c8d1e7cc54593c8349f0d023767f833de  panelmenu.h
@@ -16,3 +16,21 @@ patch --silent --no-backup-if-mismatch "$tmp/vrbarhold.cpp" < "$here/hold.patch"
 g++ -std=c++17 -O2 -I. -Ibuild/include -I"$here" -c "$tmp/vrbarhold.cpp" -o "$tmp/vrbarhold.o"
 g++ -std=c++17 -O2 -I. "$here/test.cpp" -o "$tmp/test"
 "$tmp/test"
+
+sha256sum --check --quiet <<'HASH'
+ba6a6d603f67a2faa8cf94e2d12bf87516d25848eaf55f270a5965093edee6ec  vrtiles.cpp
+3b5159418d3319bdf4a7362705137f1b06ac0ee3981a3a5ea7747efc28a69e52  tilememory.h
+641d7d922089d05a4e5a634953ed89d15dcd5641acfebdba601660c0e6b2f4ef  vr.cpp
+89cd7d8b6170a2a0c9fa8ad5f40b4d9968599bdff2ae04eea8bc7057e9c14f78  vrpanel.h
+1f2ef8789797e99bbda927efedfb71035f74bf495563258c4a9fd4fff29d64ce  vrbarmenu.cpp
+1f3085b3ce85c2eceda2a8147c13902429a054881a36086f9c019138acc23832  posemath.h
+HASH
+cp vr.cpp vrpanel.h vrbarmenu.cpp vrtiles.cpp panelmenu.h "$tmp/"
+chmod u+w "$tmp"/{vr.cpp,vrpanel.h,vrbarmenu.cpp,vrtiles.cpp,panelmenu.h}
+patch -s -d "$tmp" -p0 < "$here/level.patch"
+grep -Fxq "void RememberWindow(int i, bool curve, bool on);" "$tmp/vrpanel.h"
+g++ -std=c++17 -O2 -I"$tmp" -I. "$here/test-controller.cpp" -o "$tmp/test"
+"$tmp/test" "$tmp/settings"
+mkdir "$tmp/.config"
+g++ -std=c++17 -O2 -I. "$here/test-prefs.cpp" -o "$tmp/test"
+HOME="$tmp" "$tmp/test"

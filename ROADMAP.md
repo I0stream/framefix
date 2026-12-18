@@ -24,3 +24,4 @@
 
 ## Window placement
 - [ ] Add **Keep level** to each window’s menu for **Frame controller grabs only**. Match Frametop’s existing mouse drag behavior and leave mouse input unchanged. During a controller grab, keep the window facing the wearer as it moves around, above, below, closer or farther away. Lock roll relative to gravity. Compare the same drag with the mouse and each controller. Verify that twisting the controller keeps the horizontal edge level, release holds the final pose and disabling the option restores regular controller grabs.
+- [ ] Verify saved curved and flat choices alongside Keep Level in the separate controller build. Reopen desktop, floating and remote panels, compare app keys, change the radius and check recovery after a coordinated restart.

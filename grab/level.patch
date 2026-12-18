@@ -1,0 +1,58 @@
+--- vrpanel.h
++++ vrpanel.h
+@@ -123,0 +124 @@
++    bool keepLevel = false, levelGrab = false;
+@@ -628,0 +630 @@
++void RememberWindow(int i, bool curve, bool on);
+--- panelmenu.h
++++ panelmenu.h
+@@ -44,0 +45 @@
++    KeepLevel,
+@@ -106 +107 @@
+-    r.reserve(7);
++    r.reserve(8);
+@@ -107,0 +109 @@
++    r.push_back({Item::KeepLevel});
+@@ -162,0 +165 @@
++        case Item::KeepLevel: return "Keep Level";
+@@ -178 +181 @@
+-    return i == Item::Curve || i == Item::StayShown || i == Item::CentreDisplay || i == Item::LockSize || i == Item::CurveAuto;
++    return i == Item::Curve || i == Item::StayShown || i == Item::CentreDisplay || i == Item::KeepLevel || i == Item::LockSize || i == Item::CurveAuto;
+--- vrbarmenu.cpp
++++ vrbarmenu.cpp
+@@ -171,0 +172 @@
++        case panelmenu::Item::KeepLevel: return s.keepLevel;
+@@ -218,0 +220 @@
++        case Item::KeepLevel: l.icon = Icon::Rotate; break;
+@@ -302,0 +305 @@
++            RememberWindow(i, true, s.curve > 0);
+@@ -319 +322 @@
+-        case Item::Curve: ToggleCurve(s); break;
++        case Item::Curve: ToggleCurve(s); RememberWindow(i, true, s.curve > 0); break;
+@@ -341,0 +345 @@
++        case Item::KeepLevel: s.keepLevel = !s.keepLevel; RememberWindow(i, false, s.keepLevel); break;
+--- vr.cpp
++++ vr.cpp
+@@ -126,0 +127 @@
++#include "controllerlevel.h"
+@@ -1908,0 +1910 @@
++    s.levelGrab = framefix::levelMove(s.keepLevel, mode == Drag::Move, IsHandController(dev));
+@@ -2035,0 +2038 @@
++    s.levelGrab = false;
+@@ -2555 +2558,3 @@
+-        if (s.dragFacing && DevicePose(vr::k_unTrackedDeviceIndex_Hmd, &head)) {
++        if (s.levelGrab) {
++            if (!DevicePose(vr::k_unTrackedDeviceIndex_Hmd, &head) || !framefix::faceWearer(p, head)) return;
++        } else if (s.dragFacing && DevicePose(vr::k_unTrackedDeviceIndex_Hmd, &head)) {
+--- vrtiles.cpp
++++ vrtiles.cpp
+@@ -27,0 +28 @@
++#include "windowprefs.h"
+@@ -513,0 +515 @@
++#include "windowprefs.inc"
+@@ -528,0 +531 @@
++    RestoreWindow(i, k);
+@@ -561,0 +565 @@
++    pendingCurves.erase(i);
+@@ -856,0 +861 @@
++    RestoreCurves();
