@@ -16,3 +16,6 @@ When the owner says "status" in chat, give a concise project-wide report. Check 
 - **What's missing from the vision** — give your own assessment of overlooked needs, why they matter and practical suggestions. Label proposals separately from agreed scope.
 
 Keep optional private providers outside this repository. Never inspect or upload private SDK materials, access links, integration code, build output or camera-derived data. Use synthetic peers for public development. Keep the public provider probe status-only and opt-in.
+
+## Owner feedback
+For every progress handoff, include a short named test the owner can try, exact steps, expected behavior, how to stop or undo it, and an easy way to report a pass or the first mismatch. Label simulations and physical headset checks separately. Explain prerequisites and interruptions. If the feature cannot be tested yet, say why and offer the closest safe observable check. Track owner feedback separately from automated results.

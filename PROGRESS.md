@@ -127,3 +127,6 @@ The active relay and pointer were running with the native Steam page. The startu
 - Run `python3 provider.py` manually to check availability. No startup, desktop, camera or compositor changes. A missing or incompatible provider reports offline.
 - The Linux probe sends one STATUS/1 packet over a same-user Unix SOCK_SEQPACKET socket at `$XDG_RUNTIME_DIR/framefix-provider.sock`. Both directory and socket must be owner-only. IDLE/1 and READY/1 are the only accepted replies. Neither grants consent. Keep all implementation details and sensor data outside this channel and checkout.
 - Full checks passed with Frametop 0.4.2. Synthetic peers covered idle, ready, timeout, invalid replies and permissions. A separate one-shot stub returned idle and then offline after exit. No SDK, live sensor or headset verification.
+
+## Owner feedback
+- Added a standing hands-on test requirement for progress handoffs. An interactive simulation verified manual dismissal, return, hide and reveal behavior with synthetic positions. Owner feedback and physical verification are pending.
