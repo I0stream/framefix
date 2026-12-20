@@ -301,3 +301,96 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
     def test_center_commands(self):
         self.assertEqual(v.route("Center commands"), v.route("Centre commands"))
         self.assertEqual(v.route("Center commands")[-2:], ["center",panels.SHEET])
+
+
+class WorkspaceRecovery(unittest.TestCase):
+    def setUp(self):
+        import workspace
+        self.ws = workspace
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        browser = patch.object(workspace.browser_tabs, "PROFILE", Path(temp.name))
+        browser.start()
+        self.addCleanup(browser.stop)
+        state = patch.object(workspace, "STATE", Path(temp.name) / "private/workspace.json")
+        state.start()
+        self.addCleanup(state.stop)
+        self.profile = {"windows": [{"app": app} for app in panels.STARTERS[:2]]}
+
+    def test_restore_missing_only(self):
+        ws = self.ws
+        tabs = [dict(cwd="/tmp", title="One", active=True, thread=None),
+                dict(cwd="/", title="Two", active=False, thread=None)]
+        with patch.object(ws.confirm, "connection", return_value=(1, 2)), \
+                patch.object(ws, "interfaces", return_value=[1]), \
+                patch.object(ws, "capture_window", return_value=tabs):
+            ws.save(self.profile, lambda app: [{"pid": 5, "panel": 1}])
+        self.assertEqual(ws.STATE.stat().st_mode & 0o777, 0o600)
+        with patch.object(ws, "launch", return_value={"pid": 6, "id": "new"}) as launch, \
+                patch.object(ws.confirm, "connection", return_value=(1, 2)), \
+                patch.object(ws, "interfaces", return_value=iter([1])), \
+                patch.object(ws, "populate") as populate:
+            ws.restore(self.profile, lambda app: [], panels.launch_args, panels.FLOAT)
+            self.assertEqual(launch.call_count, 2)
+            self.assertEqual(launch.call_args_list[0].args[0][-1], "--restore-last-session")
+            self.assertEqual(launch.call_args.args[0][-2:], ["--workdir", "/tmp"])
+            populate.assert_called_once_with((1, 2), 1, tabs)
+            launch.reset_mock()
+            ws.restore(self.profile, lambda app: [{"id": "live"}], panels.launch_args, panels.FLOAT)
+            self.profile["windows"].reverse()
+            ws.restore(self.profile, lambda app: [], panels.launch_args, panels.FLOAT)
+            ws.STATE.write_text("{")
+            ws.restore(self.profile, lambda app: [], panels.launch_args, panels.FLOAT)
+            launch.assert_not_called()
+
+    def test_session_identity(self):
+        ws = self.ws
+        proc = ws.STATE.parent
+        (proc / "fd").mkdir(parents=True)
+        (proc / "comm").write_text("codex")
+        thread = "12345678-aaaa-bbbb-cccc-123456789012"
+        (proc / "fd/1").symlink_to(f"rollout-day-{thread}.jsonl")
+        self.assertEqual(ws.thread_id(proc), thread)
+        (proc / "fd/2").symlink_to(f"rollout-day-{thread.upper()}.jsonl")
+        self.assertIsNone(ws.thread_id(proc))
+
+    def test_browser_journal(self):
+        import struct
+        import browser_tabs as browser
+        folder = browser.PROFILE / "Default/Sessions"
+        folder.mkdir(parents=True)
+        (browser.PROFILE / "SingletonLock").symlink_to("synthetic")
+        journal = folder / "Session_123"
+        def record(command, payload):
+            return struct.pack("<HB", len(payload) + 1, command) + payload
+
+        def pair(command, a, b):
+            return record(command, struct.pack("<ii", a, b))
+
+        data = b"SNSS\x03\0\0\0"
+        for tab, url in enumerate([b"https://one.test/", b"https://two.test/?a=1&b=2",
+                                   b"https://closed.test/", b"file:///private", b"https://u:p@host/"]):
+            data += pair(0, 9, tab) + pair(2, tab, tab)
+            data += record(6, struct.pack("<iiii", 12 + len(url), tab, 3, len(url)) + url)
+            data += pair(7, tab, 3)
+        data += pair(8, 9, 1) + pair(16, 2, 0)
+        journal.write_bytes(data)
+        groups = browser.snapshot(1)
+        self.assertEqual(groups, [["https://two.test/?a=1&b=2", "https://one.test/"]])
+        paths = browser.links(groups[0])
+        self.assertNotIn("two.test", str(paths))
+        link = Path.from_uri(paths[0])
+        self.assertEqual(link.stat().st_mode & 0o777, 0o600)
+        self.assertIn("a=1&amp;b=2", link.read_text())
+        browser.clear_links()
+        self.assertFalse(link.exists())
+        journal.write_bytes(data[:-1])
+        self.assertEqual(browser.snapshot(1), [])
+        journal.write_bytes(b"SNSS\x05" + data[5:])
+        self.assertEqual(browser.snapshot(1), [])
+
+    def test_partial_save_no_second_success(self):
+        with patch.object(v.sp, "run") as run, patch.object(v.feedback, "tell") as tell:
+            run.return_value.returncode = 12
+            self.assertEqual(v.execute("save workspace"), 0)
+            tell.assert_not_called()

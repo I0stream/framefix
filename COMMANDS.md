@@ -62,7 +62,7 @@ Chromium can expose the active media tab without naming its website. If Spotify 
 | **Float window** | Toggle floating for the active window |
 | **Dock window** | Return the active floating window to the desktop |
 | **Hide screens** · Show screens | Hide the spatial workspace or bring it back |
-| **Save workspace** | Replace the local Framefix Resume Apps profile with the current apps, panels and layout |
+| **Save workspace** | Replace the local Framefix Resume Apps profile with the current apps, panels, layout and supported tab context |
 | **Reopen workspace** | Restore the last save. Before the first save, launch missing Konsole, Chromium and Godot windows |
 | **Level windows** | Straighten free desktops and floating windows after dragging. Curve flat panels at the automatic or configured radius |
 | **One screen** · Both screens | Temporarily show desktop 1 alone or desktops 1 and 2 in place. Floating apps stay open |
@@ -72,7 +72,11 @@ Chromium can expose the active media tab without naming its website. If Spotify 
 | **Workspace Focus** | Load the centered single-panel profile |
 | **Workspace** followed by a saved profile name | Load a custom profile |
 
-After restarting, let Frametop start and choose **Launch a program → Framefix Reopen Workspace** or use the command sheet. Save again after changes. Frametop stores profiles in `~/.config/frametop-layout.json` and may include launch arguments. Keep this file private. The sheet itself may reopen if saved while visible. Apps handle their own tabs, projects and terminal contents. For automatic startup choose **Framefix Resume Apps** under **Layout & profiles → Start in profile** after saving.
+After restarting, let Frametop start and choose **Launch a program → Framefix Reopen Workspace** or use the command sheet. Save again after changes. Frametop stores profiles in `~/.config/frametop-layout.json` and may include launch arguments. Keep this file private. The sheet itself may reopen if saved while visible. Use **Reopen workspace** for tab recovery while Frametop is running. Starting directly in the Frametop profile restores the ordinary layout and apps only. Already open windows keep their live sessions. Close only disposable windows for testing.
+
+- **Konsole** restores missing windows by count, with fresh tabs, local working directories (home if missing), titles and selection where available. Split panes become tabs. One identifiable foreground Codex thread per window can move to the first tab and resume via the local Codex executable. This requires a unique open rollout ID. No typed commands, scrollback, shell variables, running jobs or remote sessions are replayed. Editors and other apps handle their own files and unsaved work.
+- **Chromium** uses the dedicated Framefix Default profile. Allow several seconds for the browser to write changes before saving. When all browser windows are closed, recovery requests saved HTTP(S) tabs, selected first. Order and focus can change. Private tabs, internal pages, embedded login credentials and local files are excluded from the snapshot. Encrypted, incomplete or unsupported journals and window-count mismatches can fall back to Chromium’s last session, which can differ from the save. A partial capture warning means some context may be unavailable.
+- **Privacy** — The latest save replaces `~/.local/state/framefix/workspace.json`. This owner-only file can include sensitive URLs, tab names, directories and thread IDs. Chromium opens local redirect files under `~/.var/app/org.chromium.Chromium/config/framefix-frametop/framefix-reopen/` so URLs stay out of launch arguments. The next save clears those files. Delete the JSON and generated tab files to forget the extra context and keep ordinary layout recovery. Browser history remains under browser control.
 
 Framefix also levels and curves floating apps it opens and desktops selected with One screen or Both screens. Positions, widths, aspect ratios and horizontal facing stay intact. Pinned panels are skipped and tiles keep their placement. Rotation stays free between actions. Use the grab bar’s Curved switch for a flat panel. Save a profile to keep a preferred arrangement.
 

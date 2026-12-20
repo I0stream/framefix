@@ -138,6 +138,11 @@ def execute(text):
                                12: "Approval changed", 13: "Konsole window unclear",
                                14: "Click Konsole and release keys"}.get(code, "Konsole unavailable"), "error")
                 return 1
+        elif command == FIXED["save workspace"]:
+            result = sp.run(command, timeout=70)
+            if result.returncode == 12:
+                return 0  # panels already reported partial capture
+            result.check_returncode()
         else:
             sp.run(command, check=True, timeout=70)
     except (ValueError, OSError, KeyError, sp.SubprocessError):

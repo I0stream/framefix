@@ -15,7 +15,7 @@ SHEET = "framefix-commands"
 
 def launch_args(app):
     if app == BROWSER:
-        profile = Path.home() / ".var/app" / BROWSER / "config/framefix-frametop"
+        from browser_tabs import PROFILE as profile
         return [FLOAT, "run", "/usr/bin/flatpak", "run", BROWSER, f"--user-data-dir={profile}"]
     if app == SHEET:
         return [FLOAT, "run", "/usr/bin/python3", str(sheet.HERE / "sheet.py"), "--viewer"]
@@ -34,6 +34,10 @@ STARTERS = ("org.kde.konsole", BROWSER, "org.godotengine.Godot")
 
 def reopen_workspace(layout):
     if WORKSPACE in layout.get("layouts", {}):
+        import workspace
+        profile = layout.get("profiles", {}).get(WORKSPACE, {})
+        if profile:
+            workspace.restore(profile, windows, launch_args, FLOAT)
         sp.run([ROOT / "layout/ft-layout", "open", WORKSPACE], check=True, timeout=60)
         return
     for app in STARTERS:
@@ -153,7 +157,12 @@ if __name__ == "__main__":
     import ft_layout
     action = sys.argv[1]
     if action == "save":
+        import workspace
         sp.run([ROOT / "layout/ft-layout", "save", WORKSPACE], check=True, timeout=60)
+        if not workspace.save(ft_layout.load_layout()["profiles"][WORKSPACE], windows):
+            import feedback
+            feedback.tell("Layout saved. Some tabs may need app recovery", "error")
+            sys.exit(12)
         sys.exit(0)
     layout = ft_layout.load_layout()
     if action == "reopen":

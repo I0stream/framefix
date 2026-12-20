@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Workspace tab recovery
+
+- Save workspace now pairs the Frametop profile with private Konsole context and supported Chromium web tabs. Reopen workspace preserves existing sessions and requests missing windows. Browser recovery can fall back to the latest session. Codex resume requires an identifiable thread and supports one per restored window.
+- Full ./check passed with Frametop 0.4.2. Synthetic fixtures covered browser selection, exclusions, corrupt or encrypted journals, missing windows, thread IDs and partial-save feedback. An isolated offscreen Konsole returned two named tabs with the requested directories and selection.
+- Owner feedback pending. Save two disposable terminal tabs in distinct directories and two ordinary browser pages, close those windows and reopen. Check directories, selected tabs, browser pages and panel placement. Live Codex, Chromium, voice and headset behavior remain unverified.
+
 ## SteamOS VR 0.5.11 · SteamVR 2.19.5 · Frametop 0.4.2
 
 - Verified the release archive, embedded image and speech models. User services installed and autostart dry run passed.
