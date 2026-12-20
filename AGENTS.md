@@ -14,3 +14,5 @@ When the owner says "status" in chat, give a concise project-wide report. Check 
 - **What we need to test** — give a prioritized checklist with steps and expected results. Separate physical headset checks for the owner from automated checks I can run. Flag prerequisites, interruptions and unverified results.
 - **What remains** — cover outstanding milestones and acceptance tests across the full project.
 - **What's missing from the vision** — give your own assessment of overlooked needs, why they matter and practical suggestions. Label proposals separately from agreed scope.
+
+Keep optional private providers outside this repository. Never inspect or upload private SDK materials, access links, integration code, build output or camera-derived data. Use synthetic peers for public development. Keep the public provider probe status-only and opt-in.

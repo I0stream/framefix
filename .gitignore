@@ -8,3 +8,17 @@ __pycache__/
 *.log
 .transcripts/
 *.local.json
+
+# Defense in depth only. Keep private providers and SDKs outside this checkout.
+private/
+*-private/
+[sS][dD][kK]/
+*SDK*/
+*-sdk*/
+*.a
+*.o
+*.so
+*.so.*
+*.zip
+*.tar*
+*.tgz

@@ -122,3 +122,8 @@ The active relay and pointer were running with the native Steam page. The startu
 - Built and linked the separate checksum-guarded Frametop 0.4.2 experiment with stock grab timing. Placement’s Keep Level defaults off and applies to ordinary physical controller moves. Mouse and hand input paths remain unchanged. The Curve tile and Keep Level save independent choices by app or display key. Shared keys share defaults. See [behavior and rollback](grab/README.md#controller-keep-level-and-saved-curvature).
 - Full project checks passed. Simulated 666 poses, menu classification, saved preference reload and deferred restoration for hidden, tiled and moving panels. The full build exposed a misplaced declaration, corrected and checked before rebuilding successfully.
 - No deployment or SteamVR restart. Verify both controllers, wrist twist, off-center grabs, push and pull, release, mouse parity, per-app reopening, dashboard transitions and layout precedence in a coordinated headset session.
+
+## Optional local provider
+- Run `python3 provider.py` manually to check availability. No startup, desktop, camera or compositor changes. A missing or incompatible provider reports offline.
+- The Linux probe sends one STATUS/1 packet over a same-user Unix SOCK_SEQPACKET socket at `$XDG_RUNTIME_DIR/framefix-provider.sock`. Both directory and socket must be owner-only. IDLE/1 and READY/1 are the only accepted replies. Neither grants consent. Keep all implementation details and sensor data outside this channel and checkout.
+- Full checks passed with Frametop 0.4.2. Synthetic peers covered idle, ready, timeout, invalid replies and permissions. A separate one-shot stub returned idle and then offline after exit. No SDK, live sensor or headset verification.
