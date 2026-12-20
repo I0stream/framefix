@@ -8,5 +8,5 @@ lib=/opt/steamvr/bin/linuxarm64
 g++ -std=c++17 -O2 -I"$root/screens/build/include" baseline.cpp -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$bin/probe"
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
-"$root/hands/ft-handsctl" cutouts state || true
-"$bin/probe"
+if [[ ${1:-} != --stutter ]]; then "$root/hands/ft-handsctl" cutouts state || true; fi
+"$bin/probe" "$@"

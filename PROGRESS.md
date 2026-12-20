@@ -130,3 +130,8 @@ The active relay and pointer were running with the native Steam page. The startu
 
 ## Owner feedback
 - Added a standing hands-on test requirement for progress handoffs. An interactive simulation verified manual dismissal, return, hide and reveal behavior with synthetic positions. Owner feedback and physical verification are pending.
+
+## Everyday stutter investigation
+- Owner reports intermittent stutter in regular use. Feature rollout paused. No cause established or settings changed.
+- Live timing-only check at 144 Hz reported 118 repeated scanouts across six five-second windows, ranging from zero to 62 per window. Worst single record had five repeats. No missing frame indices. Activity was uncontrolled and perceptual correlation is pending. The prior 90 Hz result is not a matched baseline.
+- Next repeat with the same workload and refresh rate, then isolate one optional component at a time in a coordinated session.

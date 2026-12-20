@@ -6,7 +6,11 @@
 5. Benchmark unmodified passthrough first. Frametop camrec borrows XRService buffers with extra privileges. Its hands and NPU services are optional. Measure hand and arm mask latency and edge errors before calibrated stereo, metric per-eye projection, temporal reprojection and furniture tests. Validate fallback on failure. [Arcturus](https://arcturus.vision/developers) documents blending for local apps. [OpenVR 1926](https://github.com/ValveSoftware/openvr/issues/1926) concerns overlay access. [AutoPass](https://github.com/bod09/frame-autopass) switches camera modes and [Steam Link native passthrough](https://github.com/McFredward/steam-link-native-passthrough) targets streaming. Neither establishes metric occlusion. Track [community projects](https://github.com/kosantosbik/awesome-steam-frame).
 6. Test persistent PipeWire per-source spatial speakers and stereo playback. Integrate settings and updates across components.
 
-## Active priority — near-object occlusion
+## Active priority — smooth everyday use
+
+Investigate reported stutter before advancing occlusion or spatial features. With SteamVR already running, use `./occlusion/baseline --stutter` for 30 seconds at the usual refresh rate. Compare idle, head motion and normal scrolling in repeatable runs. Avoid builds during measurement. Look for repeated frames and visible hitches. Index gaps indicate incomplete coverage. Stop with Ctrl+C. See AGENTS.md for rollout criteria.
+
+## Pending — near-object occlusion
 
 [Benchmarks and release checks](occlusion/README.md) cover hand masks and the one-foot knee versus four-foot screen case. Next verify live tracking, synchronized stereo and per-eye alignment.
 

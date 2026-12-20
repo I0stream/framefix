@@ -19,3 +19,6 @@ Keep optional private providers outside this repository. Never inspect or upload
 
 ## Owner feedback
 For every progress handoff, include a short named test the owner can try, exact steps, expected behavior, how to stop or undo it, and an easy way to report a pass or the first mismatch. Label simulations and physical headset checks separately. Explain prerequisites and interruptions. If the feature cannot be tested yet, say why and offer the closest safe observable check. Track owner feedback separately from automated results.
+
+## Everyday performance comes first
+Treat stutter or degraded ordinary use as the highest priority. Pause feature rollout during regressions. Compare the same workload and refresh rate with one change at a time, including owner feedback. Keep experiments off by default. Improve any feature that causes a regression or disable and remove it if it cannot meet the baseline. Coordinate interruptions and preserve Native Desktop.
