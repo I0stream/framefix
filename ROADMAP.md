@@ -1,4 +1,6 @@
 # Steam Frame roadmap
+[Daily priorities and acceptance checks](TODAY.md) · [Verification history](PROGRESS.md)
+
 1. Use [Frametop](https://github.com/Frametop/frametop/tree/v0.4.2) screens, floating windows, layouts, profiles and SteamVR startup. Verify two panels, rotated and resized floating app, profile switching, restoration after SteamVR restart and reboot, and concurrent color passthrough.
 2. Use local Parakeet and Frametop Voice command prefixes, dictation and controller bindings. Test wake accuracy and unintended activation.
 3. Use [Codex app-server](https://developers.openai.com/codex/app-server/) over stdio for thread resume, streamed turns, approvals and interruption. Keep project IDs private. Add local speech playback and notifications.

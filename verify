@@ -1,0 +1,36 @@
+#!/usr/bin/python3
+"""Run the project's full check on the proposed commit, excluding unstaged edits."""
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+REPO = Path(__file__).resolve().parent
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args], cwd=REPO, text=True).strip()
+
+
+def verify(root):
+    subprocess.run(["git", "diff", "--cached", "--check"], cwd=REPO, check=True)
+    tree = git("write-tree")
+    print(f"Testing staged tree {tree}", flush=True)
+    start = time.monotonic()
+    with tempfile.TemporaryDirectory(prefix="framefix-verify-") as folder:
+        git("checkout-index", "--all", f"--prefix={folder}/")
+        result = subprocess.run(["./check", str(root)], cwd=folder)
+    if result.returncode:
+        sys.exit("FAIL — staged ./check failed. Inspect the first failing step above.")
+    if tree != git("write-tree"):
+        sys.exit("INCONCLUSIVE — staging changed during the run. Repeat verification.")
+    print(f"PASS — staged ./check in {time.monotonic()-start:.1f}s, tree {tree}")
+    print("Headset behavior and owner acceptance remain separate.")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) > 2:
+        sys.exit("Usage: ./verify [Frametop source root]")
+    root = Path(sys.argv[1]) if len(sys.argv) == 2 else Path.home()/".local/share/frametop/releases/current"
+    verify(root.resolve(strict=True))

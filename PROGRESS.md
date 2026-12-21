@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## 2026-12-21 · Daily priorities and repeatable checks
+
+- [Today’s plan](TODAY.md) separates measurements from owner reports. The staged test runner excludes unrelated working edits and checks for changes during the run. It does not enable background jobs.
+- Synthetic height checks distinguish agreement, high and low screens, hidden or pinned screens, invalid values and head movement. A live read found a difference outside a controlled reopen. This does not establish a save or restore fault.
+- Owner reports high or low windows. Height A is pending. Compare the same saved workspace twice from the same posture without resaving. Stop on the first mismatch and recover with ./reset-link standard if needed.
+
 ## Eye-relative height on workspace reopen and reset
 
 - Owner reports desktop screens above or below the intended height on reopen and reposition. A read-only live comparison found a difference between saved and current offsets. The multi-metre jump was not reproduced.

@@ -22,3 +22,11 @@ For every progress handoff, include a short named test the owner can try, exact 
 
 ## Everyday performance comes first
 Treat stutter or degraded ordinary use as the highest priority. Pause feature rollout during regressions. Compare the same workload and refresh rate with one change at a time, including owner feedback. Keep experiments off by default. Improve any feature that causes a regression or disable and remove it if it cannot meet the baseline. Coordinate interruptions and preserve Native Desktop.
+
+## Daily work and corrections
+
+Read TODAY.md at the start of work and for status. Maintain a short dated plan using its daily routine. Prioritize uninterrupted game development and reliable basics. Keep owner feedback separate from automated evidence. Update the active item and PROGRESS.md when the evidence changes.
+
+For a correction, identify the exact trigger, expected result, observed result and suspected cause separately. Say promptly if a defect is reproduced, a check looks correct, evidence contradicts a proposed explanation, or the result is inconclusive. Explain the decisive observation and what could disprove the current explanation. A passing simulation cannot close a headset report. If a check looks correct, investigate the next plausible cause before changing behavior.
+
+Reproduce first where safe. Add a regression check that would catch the failure, run the focused test, then run ./verify on the staged changes before committing. It runs ./check on the staged snapshot with the matching Frametop source. Inspect the staged diff and confirm the tested tree matches the commit. If the staged tree changes, repeat verification. Report blocked checks explicitly. Keep tests on demand during development, outside live performance samples. Never automate disruptive owner checks, capture or updates as part of this suite.

@@ -1,0 +1,28 @@
+# Framefix daily work
+
+## 2026-12-21 · Basics first
+
+**Goal** Resume a game development session without hunting for windows, losing work or interrupting SteamVR.
+
+| Priority | Work | Automated or measured evidence | Owner feedback | Next decision |
+|---|---|---|---|---|
+| 1 | Smooth desktop during editing | Earlier 144 Hz sample lacked a controlled workload | Stutter reported, repeat pending | Compare the same scroll and head movement at the same refresh rate before and after one change. Stop rollout on regression. |
+| 2 | Screen height after reopen | Save and restore simulations pass. A live read found a difference outside a reopen test. Cause open. | Screens reported high or low on reopen | Run Height A below. Separate Framefix reopen, native startup and reset. |
+| 3 | Repeatable checks | Staged verification and read-only comparison added | No headset acceptance required for the runner | Run the staged suite before each commit. |
+
+**Later** Check editor, terminal and browser recovery with disposable work. Test polar dragging in a coordinated session. Leave occlusion off during ordinary work.
+
+## Height A · Framefix reopen
+
+Use an existing saved workspace and a running desktop with free screens. Finish or save current edits first. Reopen can start apps and move panels. Skip during active work. No restart or recording is needed.
+
+1. Sit normally. Run `python3 height_check.py` in the checkout and note the starting differences. This step alone is read-only.
+2. Choose **Framefix Reopen Workspace** once. Keep the same posture. Run the comparison again after placement settles. Repeat once without dragging, resetting or saving.
+3. Expect each listed height within 1 cm of its saved eye-relative offset. This is a diagnostic tolerance. Report comfort separately. Hidden, pinned and absent screens are excluded. Missing measurements are inconclusive.
+4. Stop at the first mismatch. Use `./reset-link standard` for a fresh eye-level row if needed. This moves screens and leaves the saved profile intact.
+
+Reply **Height A pass** or **Height A, first reopen, screen 2 too high**. Include the actual trigger if different. No screenshots, logs or project names needed.
+
+## Daily routine
+
+At the first work session each day add a dated section with up to three priorities, a usable outcome and the next test. Carry forward unresolved basics explicitly. Keep previous outcomes in [PROGRESS.md](PROGRESS.md). Use [ROADMAP.md](ROADMAP.md) for longer-term scope. A proposed daily list can change with the owner's plans.
