@@ -1,0 +1,24 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+root=$(realpath "${2:-$HOME/.local/share/frametop/releases/current}")
+mode=${1:-probe}
+case "$mode" in
+    test|probe|dashboard|standing|seated) ;;
+    *) exit 2 ;;
+esac
+lib=/opt/steamvr/bin/linuxarm64
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/listener"; rmdir "$tmp"' EXIT
+g++ -std=c++17 -O2 -I"$root/screens/build/include" reset.cpp -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/listener"
+"$tmp/listener" test unused
+if [[ $mode == test ]]; then exit 0; fi
+if [[ $mode != probe ]]; then
+    PYTHONPATH="$root/layout" python3 -c '
+import ft_layout as layout
+if layout.backend() != "screens" or layout.quick_only():
+    raise SystemExit("Start the Frametop screens desktop first")
+layout.screens_socket().close()'
+fi
+systemd-run --user --unit=framefix-reset --collect --wait --pipe --quiet \
+    "$tmp/listener" "$mode" "$root/layout/ft-layout"

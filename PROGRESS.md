@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## SteamVR Reset Position experiment
+
+- Owner report: Frametop screens appeared two floors below the headset. Cause unknown. Meta+Shift+R runs Frametop’s existing three-second group reset.
+- Added an opt-in, one-minute OpenVR listener. The default probe only prints reset types. An explicitly selected type invokes ft-layout reset once. Nothing starts automatically.
+- Full ./check passed. Simulation checked event selection and ignored unrelated events. Physical test pending. With SteamVR and the screens desktop running, run `./reset-link probe`, wait for Ready, press Reset Position once and report the signal names or no signal. SteamVR may move its own window. Stop with `systemctl --user stop framefix-reset.service` or wait one minute. Button delivery and recovery from a vertical offset remain unverified.
+
 ## Workspace tab recovery
 
 - Save workspace now pairs the Frametop profile with private Konsole context and supported Chromium web tabs. Reopen workspace preserves existing sessions and requests missing windows. Browser recovery can fall back to the latest session. Codex resume requires an identifiable thread and supports one per restored window.
