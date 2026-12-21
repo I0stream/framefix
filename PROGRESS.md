@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Five-foot screen row and optional buttons
+
+- The selected SteamVR event and manual reset now rebuild the desktop row at eye height instead of preserving displaced poses. Two screens by default, one to three using the session controls. See [screen controls](SCREEN-ROW.md).
+- Simulated checks cover distance, heading, invalid tracking, main protection and capacity. Physical delivery of SteamVR events, button clicks and ordinary-use performance remain unverified.
+- Owner test pending. With room screens running, face forward, run `./reset-link reset` then `./reset-link controls`. Expect two displays, hide the secondary with × and restore it with +. Stop with `systemctl --user stop framefix-controls.service`. Report pass or first mismatch. A third output requires prior configuration and a desktop restart.
+
 ## SteamVR Reset Position experiment
 
 - Owner report: Frametop screens appeared two floors below the headset. Cause unknown. Meta+Shift+R runs Frametop’s existing three-second group reset.

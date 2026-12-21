@@ -1,0 +1,77 @@
+import math
+import unittest
+from unittest.mock import Mock
+from layout_geometry import turn_yaw
+from screen_row import arrange
+
+
+class Row(unittest.TestCase):
+    def setUp(self):
+        self.ft = Mock(turn_yaw=turn_yaw)
+        self.count = 3
+        self.hidden = set()
+        self.head = "ok 10 8 -4 90"
+        self.poses = {}
+
+    def ask(self, cmd):
+        verb, *args = cmd.split()
+        if verb == "screens":
+            return f"ok {self.count} " + " ".join(
+                f"{i}:1920x1080:1.60" for i in range(1, self.count+1))
+        if verb == "concealed":
+            return "ok " + " ".join(map(str, self.hidden))
+        if verb == "head":
+            return self.head
+        if verb == "show":
+            return "ok"
+        n = int(args[0])
+        if verb == "get":
+            return "ok " + "0 " * 15 + "none"
+        if verb == "place":
+            self.poses[n] = list(map(float, args[1:]))
+        elif verb == "reveal":
+            self.hidden.discard(n)
+        elif verb == "conceal":
+            self.hidden.add(n)
+        else:
+            self.fail(cmd)
+        return "ok"
+
+    def test_recovery(self):
+        self.hidden = {1, 2}
+        self.assertTrue(arrange(self.ft, self, 1, "reset"))
+        self.assertEqual(self.hidden, {3})
+        self.assertEqual(set(self.poses), {1, 2})
+        for x, y, z, yaw, pitch, roll in self.poses.values():
+            self.assertAlmostEqual(math.hypot(x-10, z+4), 1.524, places=4)
+            self.assertEqual((y, pitch, roll), (8, 0, 0))
+            self.assertLess(x, 10)
+        self.assertGreater(self.poses[1][2], -4)
+        self.assertLess(self.poses[2][2], -4)
+
+    def test_buttons(self):
+        self.assertFalse(arrange(self.ft, self, 2, "2"))
+        self.assertFalse(arrange(self.ft, self, 2, "add"))
+        for n in ("1", "3"):
+            self.assertTrue(arrange(self.ft, self, 2, n))
+        self.assertEqual(self.hidden, {1, 3})
+        self.assertEqual(self.poses[2][:3], [8.476, 8, -4])
+        for _ in range(2):
+            self.assertTrue(arrange(self.ft, self, 2, "add"))
+        self.assertEqual(self.hidden, set())
+        self.assertEqual(self.poses[2][:3], [8.476, 8, -4])
+        self.assertFalse(arrange(self.ft, self, 2, "add"))
+
+    def test_no_pose(self):
+        self.head = "ok 1 nan 3 0"
+        with self.assertRaises(RuntimeError):
+            arrange(self.ft, self, 1, "reset")
+        self.assertFalse(self.poses)
+
+    def test_capacity(self):
+        for self.count in (1, 2):
+            self.assertTrue(arrange(self.ft, self, 1, "reset"))
+            self.assertFalse(arrange(self.ft, self, 1, "add"))
+        self.count = 4
+        with self.assertRaises(RuntimeError):
+            arrange(self.ft, self, 1, "reset")

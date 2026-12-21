@@ -5,6 +5,7 @@ root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
 PYTHONPATH="$root/voice" python3 -m unittest test_provider test_voice test_feedback test_recovery test_music test_occlusion_video
 tmp=$(mktemp -d)
 ./reset-link test "$root"
+PYTHONPATH="$root/layout" python3 -m unittest test_screen_row
 ./build-feedback "$root" "$tmp/feedback"
 ./build-tray "$tmp/tray"
 bash mouse/test-launch
