@@ -4,13 +4,19 @@ cd "$(dirname "$(realpath "$0")")"
 root=$(realpath "${2:-$HOME/.local/share/frametop/releases/current}")
 mode=${1:-probe}
 case "$mode" in
-    reset|add|1|2|3) exec ./screen_row.py "$root" "$mode" ;;
-    test|probe|controls|dashboard|standing|seated) ;;
+    standard|add|1|2|3) exec ./screen_row.py "$root" "$mode" ;;
+    save|reset|test|probe|controls|dashboard|standing|seated) ;;
     *) exit 2 ;;
 esac
 lib=/opt/steamvr/bin/linuxarm64
 tmp=$(mktemp -d)
-trap 'rm -f "$tmp/listener"; rmdir "$tmp"' EXIT
+trap 'rm -f "$tmp/listener" "$tmp/menu"; rmdir "$tmp"' EXIT
+g++ -std=c++17 -O2 -I"$root/screens" -I"$root/screens/build/include" menu-pose.cpp -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/menu"
+export FRAMEFIX_MENU_POSE="$tmp/menu"
+if [[ $mode == save || $mode == reset ]]; then
+    ./screen_row.py "$root" "$mode"
+    exit
+fi
 g++ -std=c++17 -O2 -I"$root/screens/build/include" reset.cpp -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/listener"
 "$tmp/listener" test unused unused 0
 if [[ $mode == test ]]; then exit 0; fi
@@ -20,5 +26,5 @@ if [[ $mode != probe ]]; then
 fi
 unit=framefix-reset
 if [[ $mode == controls ]]; then unit=framefix-controls; fi
-systemd-run --user --unit="$unit" --collect --wait --pipe --quiet \
+systemd-run --user --setenv=FRAMEFIX_MENU_POSE="$tmp/menu" --unit="$unit" --collect --wait --pipe --quiet \
     "$tmp/listener" "$mode" "$PWD/screen_row.py" "$root" "$primary"

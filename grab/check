@@ -25,6 +25,8 @@ ba6a6d603f67a2faa8cf94e2d12bf87516d25848eaf55f270a5965093edee6ec  vrtiles.cpp
 1f2ef8789797e99bbda927efedfb71035f74bf495563258c4a9fd4fff29d64ce  vrbarmenu.cpp
 1f3085b3ce85c2eceda2a8147c13902429a054881a36086f9c019138acc23832  posemath.h
 HASH
+patch -s -o "$tmp/polar.cpp" vr.cpp < "$here/polar.patch"
+grep -Fq "mode != 2 && !framefix::faceWearer" "$tmp/polar.cpp"
 cp vr.cpp vrpanel.h vrbarmenu.cpp vrtiles.cpp panelmenu.h "$tmp/"
 chmod u+w "$tmp"/{vr.cpp,vrpanel.h,vrbarmenu.cpp,vrtiles.cpp,panelmenu.h}
 patch -s -d "$tmp" -p0 < "$here/level.patch"

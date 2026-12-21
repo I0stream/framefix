@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Menu-relative reset and headset-facing movement
+
+- Added a private menu-relative desktop reset with a separate standard recovery command. The menu bar was readable live. The owner reported that leveling must face the headset throughout a move. Confirmation of intended screen positions remains pending.
+- A separate polar compositor built and linked against Frametop 0.4.2. It was neither installed nor launched. Synthetic checks cover headset-facing poses, a moved and rotated menu, zero roll and a missing menu. SteamVR button delivery remains unverified.
+- Owner check pending. Open SteamVR’s menu with room screens positioned, run `./reset-link save`, move a screen and run `./reset-link reset`. Expect its centre back relative to the menu, facing you. Use `./reset-link standard` for recovery. Report pass or first mismatch. Live drag testing needs a coordinated compositor switch.
+
 ## Occlusion across two curved screens
 
 - Timing-only SteamVR baseline over 30 seconds at 144 Hz reported one repeat in 4,308 records with no index gaps. Workload and perceived smoothness unconfirmed. No live depth or compositor changes.

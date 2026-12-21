@@ -1,0 +1,14 @@
+--- vr.cpp
++++ vr.cpp
+@@ -126,0 +127 @@
++#include "controllerlevel.h"
+@@ -2510 +2511,2 @@
++    if (mode != 2 && !framefix::faceWearer(p, head)) return;
+     SetAbsolute(s, p);
+@@ -2555,4 +2557,2 @@
+-        if (s.dragFacing && DevicePose(vr::k_unTrackedDeviceIndex_Hmd, &head)) {
+-            const double at[3] = {p.m[0][3], p.m[1][3], p.m[2][3]};
+-            p = Mul(FacingPose(at, head), s.dragTurn);
+-        }
++        // Every ordinary move, including virtual pointer and physical controllers.
++        if (!DevicePose(vr::k_unTrackedDeviceIndex_Hmd, &head) || !framefix::faceWearer(p, head)) return;

@@ -17,6 +17,11 @@ cp screens/*.{c,cpp,h} "$tmp/screens/"
 ln -s "$ft/screens/build/include" "$tmp/screens/build/include"
 cp "$here/grablimits.h" "$tmp/screens/"
 case ${1:-} in
+    --polar)
+        cp "$here/controllerlevel.h" "$tmp/screens/"
+        chmod u+w "$tmp/screens/vr.cpp"
+        patch -s -d "$tmp/screens" -p0 < "$here/polar.patch"
+        ;;
     --level)
         cp "$here"/{controllerlevel.h,windowprefs.h,windowprefs.inc} "$tmp/screens/"
         chmod u+w "$tmp/screens"/{vr.cpp,vrpanel.h,vrbarmenu.cpp,vrtiles.cpp,panelmenu.h}

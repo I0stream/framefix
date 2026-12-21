@@ -1,6 +1,9 @@
 #!/usr/bin/python3
 """Session-only screen controls for the Frametop screens backend."""
+import json
+import menu_layout
 import math
+import subprocess
 import sys
 from pathlib import Path
 
@@ -8,7 +11,7 @@ DISTANCE = 1.524
 GAP = .08
 
 
-def arrange(ft, sock, main, action):
+def arrange(ft, sock, main, action, profile=None):
     entries = sock.ask("screens").split()[2:]
     widths = {}
     for entry in entries:
@@ -21,7 +24,16 @@ def arrange(ft, sock, main, action):
     order = [main] + sorted(widths.keys() - {main})
     hidden = set(map(int, sock.ask("concealed").split()[1:]))
     visible = [n for n in order if n not in hidden]
-    if action == "reset":
+    saved = None
+    if action == "reset" and profile and profile.exists():
+        saved = json.loads(profile.read_text())
+        visible = [n for n in order if str(n) in saved]
+        if main not in visible or len(visible) != len(saved):
+            raise ValueError("Saved menu layout does not match desktop outputs")
+    elif action == "save":
+        if main not in visible:
+            raise ValueError("Show the primary screen before saving")
+    elif action in ("reset", "standard"):
         visible = order[:2]
     elif action == "add":
         spare = next((n for n in order if n in hidden), None)
@@ -34,12 +46,14 @@ def arrange(ft, sock, main, action):
             return False
         visible.remove(target)
 
-    if len(visible) == 3:
+    if len(visible) == 3 and not saved:
         visible[0], visible[1] = visible[1], main
     # Unanchoring would persistently change Frametop's tile settings.
+    centres = {}
     curved = set()
     for n in visible:
         state = sock.ask(f"get {n}").split()
+        centres[n] = list(map(float, state[1:4]))
         if float(state[15]) > 0:
             curved.add(n)
         if state[16] != "none":
@@ -48,6 +62,15 @@ def arrange(ft, sock, main, action):
     if len(head) != 4 or not all(map(math.isfinite, head)):
         raise RuntimeError("No valid headset pose")
     eye, heading = head[:3], head[3]
+    if action == "save":
+        menu_layout.save(menu_layout.offsets(ft, menu_layout.current(), centres), profile)
+        return True
+    poses = {}
+    if saved:
+        try:
+            poses = menu_layout.targets(ft, menu_layout.current(), saved, eye)
+        except (OSError, ValueError, subprocess.CalledProcessError):
+            print("Menu unavailable. Using the standard row.", file=sys.stderr)
     # Centre the row on the current heading. Every panel faces the eye at five feet.
     half = [widths[n] / (2 * DISTANCE) if n in curved else math.atan2(widths[n] / 2, DISTANCE)
             for n in visible]
@@ -57,8 +80,9 @@ def arrange(ft, sock, main, action):
         yaw = heading + math.degrees(edge - angle)
         edge -= 2 * angle + gap
         x, y, z = ft.turn_yaw((0, 0, -DISTANCE), yaw)
-        sock.ask(f"place {n} {eye[0]+x:.5f} {eye[1]+y:.5f} {eye[2]+z:.5f} {yaw:.4f} 0 0")
-        if n in curved:
+        px, py, pz, yaw, pitch = poses.get(n, (eye[0]+x, eye[1]+y, eye[2]+z, yaw, 0))
+        sock.ask(f"place {n} {px:.5f} {py:.5f} {pz:.5f} {yaw:.4f} {pitch:.4f} 0")
+        if n in curved and not poses:
             sock.ask(f"curve {n} {DISTANCE}")
         if not i:
             ft.arranged_round(sock, eye, heading)
@@ -81,7 +105,7 @@ if __name__ == "__main__":
     else:
         client = ft.screens_socket()
         try:
-            if not arrange(ft, client, primary, sys.argv[2]):
+            if not arrange(ft, client, primary, sys.argv[2], menu_layout.FILE):
                 sys.exit("No available screen. Configure up to three in Frametop Settings.")
         finally:
             client.close()

@@ -1,5 +1,9 @@
 import math
 import unittest
+import tempfile
+from pathlib import Path
+from unittest.mock import patch
+import menu_layout
 from unittest.mock import Mock
 from layout_geometry import turn_yaw
 from screen_row import arrange
@@ -86,3 +90,31 @@ class Row(unittest.TestCase):
         self.count = 4
         with self.assertRaises(RuntimeError):
             arrange(self.ft, self, 1, "reset")
+
+    def test_menu_reset(self):
+        self.count = 2
+        bar = menu_layout.frame([1, .37,0,0,2, 0,.37,0,3, 0,0,.37,4])
+        moved = menu_layout.frame([1, 0,0,.37,10, 0,.37,0,7, -.37,0,0,-4])
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "layout.json"
+            with patch("menu_layout.current", return_value=bar):
+                with patch.object(self, "ask", side_effect=self.capture):
+                    arrange(self.ft, self, 1, "save", path)
+            self.assertFalse(self.poses)
+            self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+            with patch("menu_layout.current", return_value=moved):
+                arrange(self.ft, self, 1, "reset", path)
+            for n, z in [(1,-3), (2,-5)]:
+                x,y,actual_z,yaw,pitch,roll = self.poses[n]
+                self.assertEqual((x,y,actual_z,roll), (8,9,z,0))
+                self.assertAlmostEqual(yaw, math.degrees(math.atan2(2,-4-z)), places=3)
+                self.assertAlmostEqual(pitch, math.degrees(math.atan2(1,math.sqrt(5))), places=3)
+            with patch("menu_layout.current", side_effect=ValueError):
+                arrange(self.ft, self, 1, "reset", path)
+            self.assertEqual(self.poses[1][1], 8)
+
+    def capture(self, cmd):
+        if cmd.startswith("get "):
+            x = 1 if cmd=="get 1" else 3
+            return f"ok {x} 5 2 " + "0 " * 12 + "none"
+        return Row.ask(self, cmd)
