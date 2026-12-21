@@ -37,15 +37,20 @@ def arrange(ft, sock, main, action):
     if len(visible) == 3:
         visible[0], visible[1] = visible[1], main
     # Unanchoring would persistently change Frametop's tile settings.
+    curved = set()
     for n in visible:
-        if sock.ask(f"get {n}").split()[16] != "none":
+        state = sock.ask(f"get {n}").split()
+        if float(state[15]) > 0:
+            curved.add(n)
+        if state[16] != "none":
             raise RuntimeError(f"Choose In the Room for screen {n} first")
     head = list(map(float, sock.ask("head").split()[1:5]))
     if len(head) != 4 or not all(map(math.isfinite, head)):
         raise RuntimeError("No valid headset pose")
     eye, heading = head[:3], head[3]
     # Centre the row on the current heading. Every panel faces the eye at five feet.
-    half = [math.atan2(widths[n] / 2, DISTANCE) for n in visible]
+    half = [widths[n] / (2 * DISTANCE) if n in curved else math.atan2(widths[n] / 2, DISTANCE)
+            for n in visible]
     gap = GAP / DISTANCE
     edge = sum(half) + gap * (len(half) - 1) / 2
     for i, (n, angle) in enumerate(zip(visible, half)):
@@ -53,6 +58,8 @@ def arrange(ft, sock, main, action):
         edge -= 2 * angle + gap
         x, y, z = ft.turn_yaw((0, 0, -DISTANCE), yaw)
         sock.ask(f"place {n} {eye[0]+x:.5f} {eye[1]+y:.5f} {eye[2]+z:.5f} {yaw:.4f} 0 0")
+        if n in curved:
+            sock.ask(f"curve {n} {DISTANCE}")
         if not i:
             ft.arranged_round(sock, eye, heading)
         sock.ask(f"reveal {n}")

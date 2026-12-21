@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Displaced screen recovery
+
+- Owner reported an unusably distant screen. Live Frametop queries confirmed a secondary screen several metres above eye level. After manual reset both reported visible near five feet and level with the headset. Cause of displacement unknown. Owner confirmation pending.
+- Reset uses arc length for curved displays and requests the current viewing radius. Flat screens keep their flat geometry. A synthetic test checks the gap with mismatched starting radii.
+- Headset check with the desktop active. Look forward and check both inner edges for overlap. Report pass or the first mismatch. Reapply a saved layout to undo placement.
+
 ## Five-foot screen row and optional buttons
 
 - The selected SteamVR event and manual reset now rebuild the desktop row at eye height instead of preserving displaced poses. Two screens by default, one to three using the session controls. See [screen controls](SCREEN-ROW.md).

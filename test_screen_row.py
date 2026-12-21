@@ -12,6 +12,7 @@ class Row(unittest.TestCase):
         self.hidden = set()
         self.head = "ok 10 8 -4 90"
         self.poses = {}
+        self.curves = {}
 
     def ask(self, cmd):
         verb, *args = cmd.split()
@@ -26,7 +27,10 @@ class Row(unittest.TestCase):
             return "ok"
         n = int(args[0])
         if verb == "get":
-            return "ok " + "0 " * 15 + "none"
+            return "ok " + "0 " * 14 + f"{self.curves.get(n, 0)} none"
+        if verb == "curve":
+            self.curves[n] = float(args[1])
+            return "ok"
         if verb == "place":
             self.poses[n] = list(map(float, args[1:]))
         elif verb == "reveal":
@@ -48,6 +52,13 @@ class Row(unittest.TestCase):
             self.assertLess(x, 10)
         self.assertGreater(self.poses[1][2], -4)
         self.assertLess(self.poses[2][2], -4)
+
+    def test_curved_edges(self):
+        self.curves = {1: 1.1, 2: 5.0}
+        arrange(self.ft, self, 1, "reset")
+        self.assertEqual(self.curves, {1: 1.524, 2: 1.524})
+        separation = math.radians(self.poses[1][3] - self.poses[2][3])
+        self.assertAlmostEqual(separation * 1.524 - 1.6, .08, places=4)
 
     def test_buttons(self):
         self.assertFalse(arrange(self.ft, self, 2, "2"))
