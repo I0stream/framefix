@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Occlusion across two curved screens
+
+- Timing-only SteamVR baseline over 30 seconds at 144 Hz reported one repeat in 4,308 records with no index gaps. Workload and perceived smoothness unconfirmed. No live depth or compositor changes.
+- Synthetic scene benchmark verified per-eye projection at one and two feet, rejection at five and ten feet, a moving patch crossing the gap and clearing on stale or missing data. Scene update plus four masks measured 0.356 ms median and 0.509 ms p95. This excludes capture and rendering.
+- Owner check pending. With the normal desktop active, slowly turn across the gap and scroll for 30 seconds. Report smooth or first hitch. Stop moving to end the check. Live occlusion remains off pending verified depth and alignment.
+
 ## Displaced screen recovery
 
 - Owner reported an unusably distant screen. Live Frametop queries confirmed a secondary screen several metres above eye level. After manual reset both reported visible near five feet and level with the headset. Cause of displacement unknown. Owner confirmation pending.

@@ -1,8 +1,79 @@
 #include "scene.h"
 #include "match.h"
 #include <cassert>
+// Synthetic five-foot Framefix row. Panel widths and gap are arc lengths.
+// A point on the centre line projects across the gap in opposite directions
+// for the two eyes. A shared mask would incorrectly reveal both panels.
+static void testRow() {
+    constexpr double foot=.3048, radius=5*foot, angle=.84/radius;
+    const double s=std::sin(angle), c=std::cos(angle);
+    auto panel=[&](int side){
+        return depth::Window{{{side*s*radius,0,-c*radius},{c,0,side*s},{0,1,0},
+                               {-side*s,0,c},1.6,.9},radius,W,H,{}};
+    };
+    auto left=panel(-1), right=panel(1);
+    std::array<V3,2> eyes{{{-.032,0,0},{.032,0,0}}};
+    depth::Scene scene;
+    depth::Capture camera{{},{1,0,0},{0,-1,0},{0,0,-1},100,100,0,0};
+    auto project=[&](double age){
+        scene.project(eyes,left,age);
+        scene.project(eyes,right,age);
+    };
+    auto hits=[](const auto &mask){return std::count(mask.begin(),mask.end(),1);};
+    auto empty=[&](){
+        for(int e=0;e<2;e++) assert(!hits(left.mask[e]) && !hits(right.mask[e]));
+    };
+    for(double feet:{1.,2.,5.,10.}){
+        float distance=feet*foot;
+        scene.update(camera,&distance,1,1);
+        project(10);
+        if(feet<5){
+            assert(hits(right.mask[0])==1 && !hits(left.mask[0]));
+            assert(hits(left.mask[1])==1 && !hits(right.mask[1]));
+        } else empty();
+        // Place the sample directly over the right panel, away from the gap.
+        camera.forward={s,0,-c};
+        camera.right={c,0,s};
+        scene.update(camera,&distance,1,1);
+        project(10);
+        for(int e=0;e<2;e++){
+            assert(!hits(left.mask[e]));
+            assert(hits(right.mask[e])==(feet<5));
+        }
+        camera.forward={0,0,-1};
+        camera.right={1,0,0};
+        project(51);
+        empty();
+    }
+
+    // Dense moving foreground crossing the gap, against a distant wall.
+    camera={ {},{1,0,0},{0,-1,0},{0,0,-1},60,60,79.5,47.5 };
+    std::array<float,W*H> z;
+    std::array<double,100> times;
+    using Clock=std::chrono::steady_clock;
+    for(int i=0;i<100;i++){
+        z.fill(10*foot);
+        for(int y=32;y<80;y++)
+            std::fill_n(z.begin()+y*W+16+i,30,2*foot);
+        auto start=Clock::now();
+        scene.update(camera,z.data(),W,H);
+        project(10);
+        times[i]=std::chrono::duration<double,std::micro>(Clock::now()-start).count();
+        for(int e=0;e<2;e++){
+            if(i==0) assert(hits(left.mask[e]) && !hits(right.mask[e]));
+            if(i==49) assert(hits(left.mask[e]) && hits(right.mask[e]));
+            if(i==99) assert(!hits(left.mask[e]) && hits(right.mask[e]));
+        }
+    }
+    scene.update(camera,nullptr,W,H);
+    project(0);
+    empty();
+    std::sort(times.begin(),times.end());
+    printf("Synthetic five-foot row update + stereo masks median/p95 %.1f/%.1f us\n",times[49],times[94]);
+}
 
 int main(){
+    testRow();
     depth::Capture c{{},{1,0,0},{0,-1,0},{0,0,-1},120,120,79.5,47.5};
     std::array<V3,2> eyes{{{-.032,0,0},{.032,0,0}}};
     depth::Window far{{{0,0,-1.2},{1,0,0},{0,1,0},{0,0,1},1.6,.96},1.2,W,H,{}};
