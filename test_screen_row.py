@@ -4,6 +4,7 @@ import tempfile
 from pathlib import Path
 from unittest.mock import patch
 import menu_layout
+import screen_height
 from unittest.mock import Mock
 from layout_geometry import turn_yaw
 from screen_row import arrange
@@ -94,7 +95,7 @@ class Row(unittest.TestCase):
     def test_menu_reset(self):
         self.count = 2
         bar = menu_layout.frame([1, .37,0,0,2, 0,.37,0,3, 0,0,.37,4])
-        moved = menu_layout.frame([1, 0,0,.37,10, 0,.37,0,7, -.37,0,0,-4])
+        moved = menu_layout.frame([1, 0,0,.37,10, 0,.37,0,-16, -.37,0,0,-4])
         with tempfile.TemporaryDirectory() as folder:
             path = Path(folder) / "layout.json"
             with patch("menu_layout.current", return_value=bar):
@@ -106,15 +107,42 @@ class Row(unittest.TestCase):
                 arrange(self.ft, self, 1, "reset", path)
             for n, z in [(1,-3), (2,-5)]:
                 x,y,actual_z,yaw,pitch,roll = self.poses[n]
-                self.assertEqual((x,y,actual_z,roll), (8,9,z,0))
+                self.assertEqual((x,y,actual_z,roll), (8,7.8,z,0))
                 self.assertAlmostEqual(yaw, math.degrees(math.atan2(2,-4-z)), places=3)
-                self.assertAlmostEqual(pitch, math.degrees(math.atan2(1,math.sqrt(5))), places=3)
+                self.assertAlmostEqual(pitch, math.degrees(math.atan2(-.2,math.sqrt(5))), places=3)
             with patch("menu_layout.current", side_effect=ValueError):
                 arrange(self.ft, self, 1, "reset", path)
-            self.assertEqual(self.poses[1][1], 8)
+            self.assertEqual(self.poses[1][1], 7.8)
 
     def capture(self, cmd):
         if cmd.startswith("get "):
             x = 1 if cmd=="get 1" else 3
-            return f"ok {x} 5 2 " + "0 " * 12 + "none"
+            return f"ok {x} 7.8 2 " + "0 " * 12 + "none"
         return Row.ask(self, cmd)
+
+    def test_workspace_heights(self):
+        layout = {"layouts": {screen_height.WORKSPACE: [
+            {"pos": [0, -.2, -1]}, {"pos": [1, .25, -1]}]}}
+        self.count = 2
+        arrange(self.ft, self, 1, "reset", layout=layout)
+        self.assertEqual([self.poses[i][1] for i in (1, 2)], [7.8, 8.25])
+        arrange(self.ft, self, 1, "standard", layout=layout)
+        self.assertEqual([self.poses[i][1] for i in (1, 2)], [8, 8])
+
+    def test_save_and_reopen_height(self):
+        sock = self.ft.screens_socket.return_value
+        self.ft.backend.return_value = "screens"
+        self.ft.streams_only.return_value = False
+        sock.ask.side_effect = [self.head, "ok 1 -5 3 45", "ok"]
+        screen_height.save_reference(self.ft)
+        sock.ask.assert_called_with("arrangedfrom 1.0000 8.0000 3.0000 45.00")
+        layout = {"layouts": {screen_height.WORKSPACE: [
+            {"pos": [0, -.2, -1]}, {"pos": [1, .25, -1]}]}}
+        state = "ok 2 -5 3 0 0 -1 0 1 0 1 0 0 1 2 0 none"
+        sock.ask.reset_mock()
+        sock.ask.side_effect = ["ok 2 1:1x1:1 2:1x1:1", "ok 0 2 0 0", state,
+                                "ok", state.replace("-5", "1.8"), state.replace("none", "head")]
+        screen_height.verify_reopen(self.ft, layout)
+        commands = [c.args[0] for c in sock.ask.call_args_list]
+        self.assertEqual([s for s in commands if s.startswith("pose ")],
+                         ["pose 1 0 0 1 2 0 1 0 1.80000 -1 0 0 3"])

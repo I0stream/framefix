@@ -1,5 +1,12 @@
 # Framefix verification log
 
+## Eye-relative height on workspace reopen and reset
+
+- Owner reports desktop screens above or below the intended height on reopen and reposition. A read-only live comparison found a difference between saved and current offsets. The multi-metre jump was not reproduced.
+- Framefix workspace save updates the vertical reference from tracking. Reopen checks free desktop screens after restoring an active session. Menu reset retains horizontal placement and uses eye-relative height. Standard recovery stays at eye level. Native Frametop startup and Reset Layout are unchanged.
+- Full ./check passed. Simulations covered stale reference height, a translated and rotated menu, missing menu, different heights per screen, pinned exclusion and preserving panel axes during vertical correction.
+- Owner check pending. On a running desktop with a saved workspace, face forward and use Reopen workspace, then ./reset-link reset. Expect the saved heights relative to the eyes. Reopening may launch apps. Use ./reset-link standard to recover at eye level. Report pass or first mismatch and which action triggered it.
+
 ## Menu-relative reset and headset-facing movement
 
 - Added a private menu-relative desktop reset with a separate standard recovery command. The menu bar was readable live. The owner reported that leveling must face the headset throughout a move. Confirmation of intended screen positions remains pending.

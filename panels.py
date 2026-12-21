@@ -6,6 +6,7 @@ import subprocess as sp
 import sys
 import time
 import sheet
+from screen_height import WORKSPACE, save_reference, verify_reopen
 
 ROOT = Path.home() / ".local/share/frametop/releases/current"
 FLOAT = str(ROOT / "float/ft-float")
@@ -29,7 +30,6 @@ def windows(app):
     return [w for w in entries
             if w["app"].removesuffix(".desktop") == app]
 
-WORKSPACE = "Framefix Resume Apps"
 STARTERS = ("org.kde.konsole", BROWSER, "org.godotengine.Godot")
 
 def reopen_workspace(layout):
@@ -158,6 +158,7 @@ if __name__ == "__main__":
     action = sys.argv[1]
     if action == "save":
         import workspace
+        save_reference(ft_layout)
         sp.run([ROOT / "layout/ft-layout", "save", WORKSPACE], check=True, timeout=60)
         if not workspace.save(ft_layout.load_layout()["profiles"][WORKSPACE], windows):
             import feedback
@@ -166,7 +167,10 @@ if __name__ == "__main__":
         sys.exit(0)
     layout = ft_layout.load_layout()
     if action == "reopen":
+        running = ft_layout.desktop_running()
         reopen_workspace(layout)
+        if running:
+            verify_reopen(ft_layout, layout)
         sys.exit(0)
     sock = ft_layout.screens_socket()
     if action == "level":

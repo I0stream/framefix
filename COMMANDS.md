@@ -62,8 +62,8 @@ Chromium can expose the active media tab without naming its website. If Spotify 
 | **Float window** | Toggle floating for the active window |
 | **Dock window** | Return the active floating window to the desktop |
 | **Hide screens** · Show screens | Hide the spatial workspace or bring it back |
-| **Save workspace** | Replace the local Framefix Resume Apps profile with the current apps, panels, layout and supported tab context |
-| **Reopen workspace** | Restore the last save. Before the first save, launch missing Konsole, Chromium and Godot windows |
+| **Save workspace** | Save screen heights relative to your current eye level, plus apps, panels and supported tab context in Framefix Resume Apps |
+| **Reopen workspace** | Restore the last save and check free desktop screen heights when the desktop is already running. Before the first save, launch missing Konsole, Chromium and Godot windows |
 | **Level windows** | Straighten free desktops and floating windows after dragging. Curve flat panels at the automatic or configured radius |
 | **One screen** · Both screens | Temporarily show desktop 1 alone or desktops 1 and 2 in place. Floating apps stay open |
 | **Hide Steam window** · Show Steam window | Hide or restore Steam’s tile and sidebar while leaving the dashboard open |

@@ -9,9 +9,9 @@ Run these commands from the Framefix checkout with SteamVR and Frametop’s scre
 
 ## Menu-relative reset
 
-Open the SteamVR menu, put the screens where you want them and run `./reset-link save`. This saves the centres of visible room screens relative to the menu bar position and horizontal heading, in metres. It replaces the private file `~/.config/framefix/menu-row.json`. No window contents or application names are stored.
+Open the SteamVR menu, put the screens where you want them and run `./reset-link save`. This saves the centres of visible room screens relative to the menu bar horizontally, with each height measured from your eyes in metres. It replaces the private file `~/.config/framefix/menu-row.json`. No window contents or application names are stored.
 
-With the menu visible run `./reset-link reset` to restore those offsets around the current bar. Each screen faces the current headset with a horizontal top edge. Only the centres and visible set are recalled. Screens remain in the room after placement. Keep the menu open through the reset. Without a saved layout or visible menu the helper uses a five-foot row. Use `./reset-link standard` to recover two screens even with a saved layout. Move the private file aside to forget the saved offsets. The stock SteamVR button still requires the signal experiment below.
+With the menu visible run `./reset-link reset` to restore those offsets around the current bar. Each screen faces the current headset with a horizontal top edge. Only the centres and visible set are recalled. Screens remain in the room after placement. Keep the menu open through the reset. Without a visible menu the helper uses a five-foot row at the saved eye-relative heights. Older menu files and setups without a menu save use heights from Framefix Resume Apps when available, otherwise eye level. The standard command always uses eye level. Use `./reset-link standard` to recover two screens even with a saved layout. Move the private file aside to forget the saved offsets. The stock SteamVR button still requires the signal experiment below.
 
 ## SteamVR button experiment
 

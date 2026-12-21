@@ -2,6 +2,7 @@
 """Session-only screen controls for the Frametop screens backend."""
 import json
 import menu_layout
+import screen_height
 import math
 import subprocess
 import sys
@@ -11,7 +12,7 @@ DISTANCE = 1.524
 GAP = .08
 
 
-def arrange(ft, sock, main, action, profile=None):
+def arrange(ft, sock, main, action, profile=None, layout=None):
     entries = sock.ask("screens").split()[2:]
     widths = {}
     for entry in entries:
@@ -25,8 +26,14 @@ def arrange(ft, sock, main, action, profile=None):
     hidden = set(map(int, sock.ask("concealed").split()[1:]))
     visible = [n for n in order if n not in hidden]
     saved = None
+    heights = screen_height.heights(layout or {}) if action == "reset" else {}
     if action == "reset" and profile and profile.exists():
         saved = json.loads(profile.read_text())
+        if saved.get("version") == 2:
+            heights = {int(k): v for k, v in saved["eye_height"].items()}
+            if not all(math.isfinite(v) for v in heights.values()):
+                raise ValueError("Invalid saved screen height")
+            saved = saved["menu"]
         visible = [n for n in order if str(n) in saved]
         if main not in visible or len(visible) != len(saved):
             raise ValueError("Saved menu layout does not match desktop outputs")
@@ -58,17 +65,20 @@ def arrange(ft, sock, main, action, profile=None):
             curved.add(n)
         if state[16] != "none":
             raise RuntimeError(f"Choose In the Room for screen {n} first")
-    head = list(map(float, sock.ask("head").split()[1:5]))
-    if len(head) != 4 or not all(map(math.isfinite, head)):
-        raise RuntimeError("No valid headset pose")
+    head = screen_height.head(sock)
     eye, heading = head[:3], head[3]
     if action == "save":
-        menu_layout.save(menu_layout.offsets(ft, menu_layout.current(), centres), profile)
+        menu_layout.save({"version": 2,
+                          "eye_height": {n: p[1]-eye[1] for n, p in centres.items()},
+                          "menu": menu_layout.offsets(ft, menu_layout.current(), centres)}, profile)
         return True
     poses = {}
     if saved:
         try:
-            poses = menu_layout.targets(ft, menu_layout.current(), saved, eye)
+            origin, yaw = menu_layout.current()
+            # Legacy menu files have no eye-relative heights. Never replay bar Y.
+            relative = {k: (v[0], heights.get(int(k), 0), v[2]) for k, v in saved.items()}
+            poses = menu_layout.targets(ft, ([origin[0], eye[1], origin[2]], yaw), relative, eye)
         except (OSError, ValueError, subprocess.CalledProcessError):
             print("Menu unavailable. Using the standard row.", file=sys.stderr)
     # Centre the row on the current heading. Every panel faces the eye at five feet.
@@ -80,7 +90,9 @@ def arrange(ft, sock, main, action, profile=None):
         yaw = heading + math.degrees(edge - angle)
         edge -= 2 * angle + gap
         x, y, z = ft.turn_yaw((0, 0, -DISTANCE), yaw)
-        px, py, pz, yaw, pitch = poses.get(n, (eye[0]+x, eye[1]+y, eye[2]+z, yaw, 0))
+        dy = heights.get(n, 0)
+        pitch = math.degrees(math.atan2(dy, DISTANCE))
+        px, py, pz, yaw, pitch = poses.get(n, (eye[0]+x, eye[1]+dy, eye[2]+z, yaw, pitch))
         sock.ask(f"place {n} {px:.5f} {py:.5f} {pz:.5f} {yaw:.4f} {pitch:.4f} 0")
         if n in curved and not poses:
             sock.ask(f"curve {n} {DISTANCE}")
@@ -99,13 +111,14 @@ if __name__ == "__main__":
     import ft_layout as ft
     if ft.backend() != "screens" or ft.quick_only() or ft.streams_only():
         sys.exit("Start the Frametop screens desktop first")
-    primary = ft.primary_screen(ft.load_layout()) + 1
+    layout = ft.load_layout()
+    primary = ft.primary_screen(layout) + 1
     if sys.argv[2] == "primary":
         print(primary)
     else:
         client = ft.screens_socket()
         try:
-            if not arrange(ft, client, primary, sys.argv[2], menu_layout.FILE):
+            if not arrange(ft, client, primary, sys.argv[2], menu_layout.FILE, layout):
                 sys.exit("No available screen. Configure up to three in Frametop Settings.")
         finally:
             client.close()
