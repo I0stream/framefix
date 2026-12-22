@@ -7,7 +7,7 @@
 | Priority | Work | Automated or measured evidence | Owner feedback | Next decision |
 |---|---|---|---|---|
 | 1 | Smooth desktop during editing | Earlier 144 Hz sample lacked a controlled workload | Stutter reported, repeat pending | Compare the same scroll and head movement at the same refresh rate before and after one change. Stop rollout on regression. |
-| 2 | Screen height after reopen | Save and restore simulations pass. A live read found a difference outside a reopen test. Cause open. | Screens reported high or low on reopen | Run Height A below. Separate Framefix reopen, native startup and reset. |
+| 2 | Screen height after reopen | Height A first live sample passed on both screens within 1 cm. | Earlier high or low reports. Comfort pending. | Repeat Height A without resaving. Separate Framefix reopen, native startup and reset. |
 | 3 | Repeatable checks | Staged verification and read-only comparison added | No headset acceptance required for the runner | Run the staged suite before each commit. |
 
 **Later** Check editor, terminal and browser recovery with disposable work. Test polar dragging in a coordinated session. Leave occlusion off during ordinary work.

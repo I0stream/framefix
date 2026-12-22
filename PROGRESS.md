@@ -1,5 +1,10 @@
 # Framefix verification log
 
+## Height A · First live comparison
+
+- Both free desktop screens matched their saved eye-relative heights within the 1 cm tolerance. Both saved centres were above eye level. This sample did not reproduce the reported large displacement.
+- Owner comfort remains unconfirmed. Repeat Close workspace and Reopen workspace from the same posture without saving again. Compare before moving either screen. Native startup and reset remain separate tests.
+
 ## Close workspace for Height A
 
 - Close workspace was rejected by the command router before this change. The voice command and sheet button now hide the workspace without quitting apps or overwriting the save. Reopen explicitly restores global visibility on a running screens desktop.
