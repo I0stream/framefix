@@ -1,5 +1,10 @@
 # Framefix verification log
 
+## Turn A · Placement still open
+
+- Owner saw clockwise movement on reopen despite a passing height comparison. The later live screen centres and yaw matched the saved layout relative to its arrangement reference. No earlier horizontal measurement exists for that reopen. A reference change remains plausible and unconfirmed.
+- Added a read-only paired measurement for the next reopen. Synthetic tests separate a moving reference from a screen changing within the layout. No placement behavior changed. Owner repeat pending.
+
 ## Height A · First live comparison
 
 - Both free desktop screens matched their saved eye-relative heights within the 1 cm tolerance. Both saved centres were above eye level. This sample did not reproduce the reported large displacement.

@@ -22,3 +22,20 @@ class ReadOnly(unittest.TestCase):
     def test_excluded_or_unstable(self):
         for options in [dict(final=3), dict(hidden=True), dict(pin="head"), dict(panel=float("nan"))]:
             self.assertEqual(self.sample(**options), ("INCONCLUSIVE", []))
+
+
+class Placement(unittest.TestCase):
+    def test_turn_and_translation(self):
+        from placement_check import changes, wrap
+        a = dict(space="same", anchor=[0,1,0,0], eye=[0,1,0,0],
+                 panels={"1": [0,1,-1,0]}, at=1)
+        b = dict(a, anchor=[1,1,0,-90], panels={"1": [2,1,0,90]}, at=5)
+        summary, row = changes(a,b)
+        self.assertIn("Reference turn +90.00", summary)
+        self.assertIn("bearing within layout +0.00", row)
+        self.assertIn("facing change +90.00", row)
+        self.assertEqual(wrap(-358), 2)
+        self.assertIn("bearing within layout +90.00", changes(a,dict(b, anchor=a["anchor"]))[1])
+        for override in (dict(space="changed"), dict(at=999), dict(panels={})):
+            with self.assertRaises(ValueError):
+                changes(a,dict(b, **override))

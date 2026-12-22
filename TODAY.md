@@ -7,10 +7,16 @@
 | Priority | Work | Automated or measured evidence | Owner feedback | Next decision |
 |---|---|---|---|---|
 | 1 | Smooth desktop during editing | Earlier 144 Hz sample lacked a controlled workload | Stutter reported, repeat pending | Compare the same scroll and head movement at the same refresh rate before and after one change. Stop rollout on regression. |
-| 2 | Screen height after reopen | Height A first live sample passed on both screens within 1 cm. | Earlier high or low reports. Comfort pending. | Repeat Height A without resaving. Separate Framefix reopen, native startup and reset. |
+| 2 | Screen height after reopen | Height A first live sample passed on both screens within 1 cm. | Owner observed clockwise movement. Placement remains open. | Run Turn A without resaving. Separate Framefix reopen, native startup and reset. |
 | 3 | Repeatable checks | Staged verification and read-only comparison added | No headset acceptance required for the runner | Run the staged suite before each commit. |
 
 **Later** Check editor, terminal and browser recovery with disposable work. Test polar dragging in a coordinated session. Leave occlusion off during ordinary work.
+
+## Turn A · Horizontal movement on reopen
+
+With work saved and the same visible free screens, run `python3 placement_check.py before`. Say **Close workspace** then **Reopen workspace** once without dragging or saving. Reopen may start apps. Run `python3 placement_check.py after` within 15 minutes. Expect near-zero angular change with the same position and heading. Positive angles mean right. Compare screen movement with the reference turn. A new tracking space or changed screen set makes the test inconclusive. A standing-space shift can still affect both readings.
+
+Report **Turn A steady** or the first visible shift. Stop with **Show screens** if hidden. The private runtime sample is removed after comparison or by `python3 placement_check.py clear`.
 
 ## Height A · Framefix reopen
 
