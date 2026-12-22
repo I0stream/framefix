@@ -7,7 +7,7 @@
 | Priority | Work | Automated or measured evidence | Owner feedback | Next decision |
 |---|---|---|---|---|
 | 1 | Smooth desktop during editing | Earlier 144 Hz sample lacked a controlled workload | Stutter reported, repeat pending | Compare the same scroll and head movement at the same refresh rate before and after one change. Stop rollout on regression. |
-| 2 | Screen height after reopen | Height A first live sample passed on both screens within 1 cm. | Owner observed clockwise movement. Placement remains open. | Run Turn A without resaving. Separate Framefix reopen, native startup and reset. |
+| 2 | Screen placement after reopen | Height A within 1 cm. Turn A showed a small left turn together and a larger headset turn. | Earlier clockwise shift reported. Turn A perception pending. | Repeat Turn A facing the same fixed landmark at both samples and during reopen. Separate Framefix reopen, native startup and reset. |
 | 3 | Repeatable checks | Staged verification and read-only comparison added | No headset acceptance required for the runner | Run the staged suite before each commit. |
 
 **Later** Check editor, terminal and browser recovery with disposable work. Test polar dragging in a coordinated session. Leave occlusion off during ordinary work.

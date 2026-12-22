@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Turn A · First paired reopen
+
+- Live comparison showed both screens turned with the arrangement reference by about two degrees left. Neither bearing changed within the layout to measurement precision. Both heights changed less than one centimetre. Headset heading changed about thirty degrees left between samples.
+- The earlier clockwise room movement was not reproduced. A rightward shift in the view is plausible. The two samples do not establish head direction at the instant of placement or a save defect. No placement changes made.
+- Owner perception pending. Repeat Turn A with a fixed room landmark before, during and after reopen. Stop on the first mismatch and use Show screens if hidden.
+
 ## Turn A · Placement still open
 
 - Owner saw clockwise movement on reopen despite a passing height comparison. The later live screen centres and yaw matched the saved layout relative to its arrangement reference. No earlier horizontal measurement exists for that reopen. A reference change remains plausible and unconfirmed.
