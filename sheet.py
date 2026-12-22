@@ -114,7 +114,7 @@ if __name__ == "__main__":
                     command = [menu, "menu"]
                 elif event in {"framefix-record-start", "framefix-record-stop"}:
                     command = [sys.executable, HERE / "capture.py", event.removeprefix("framefix-record-")]
-                elif event in {"framefix-panel-save", "framefix-panel-reopen", "framefix-panel-level", "framefix-panel-one", "framefix-panel-both",
+                elif event in {"framefix-panel-save", "framefix-panel-hide", "framefix-panel-reopen", "framefix-panel-level", "framefix-panel-one", "framefix-panel-both",
                                "framefix-panel-hide-steam", "framefix-panel-show-steam"}:
                     command = [sys.executable, HERE / "panels.py", event.removeprefix("framefix-panel-")]
                 else:

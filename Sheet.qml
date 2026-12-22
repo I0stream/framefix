@@ -66,7 +66,7 @@ ApplicationWindow {
             spacing: 8
             Repeater {
                 model: ([["One screen", "one"], ["Both screens", "both"], ["Level windows", "level"],
-                        ["Save workspace", "save"], ["Reopen workspace", "reopen"],
+                        ["Save workspace", "save"], ["Close workspace", "hide"], ["Reopen workspace", "reopen"],
                         ["Hide Steam window", "hide-steam"], ["Show Steam window", "show-steam"]])
                 delegate: Button {
                     required property var modelData

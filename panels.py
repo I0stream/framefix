@@ -1,4 +1,5 @@
 """Keep desktop panels tucked away when opening a floating application."""
+from contextlib import closing
 import json
 import math
 from pathlib import Path
@@ -43,6 +44,16 @@ def reopen_workspace(layout):
     for app in STARTERS:
         if not windows(app):
             sp.run(launch_args(app), check=True, timeout=8)
+
+def reopen_visible(ft, layout):
+    running = ft.backend() == "screens" and ft.desktop_running()
+    reopen_workspace(layout)
+    if running:
+        # Clear the global hide switch without revealing individually hidden screens.
+        with closing(ft.screens_socket()) as sock:
+            sock.ask("show")
+        verify_reopen(ft, layout)
+
 
 def visibility(sock, action, layout):
     if action == "show":
@@ -167,10 +178,7 @@ if __name__ == "__main__":
         sys.exit(0)
     layout = ft_layout.load_layout()
     if action == "reopen":
-        running = ft_layout.desktop_running()
-        reopen_workspace(layout)
-        if running:
-            verify_reopen(ft_layout, layout)
+        reopen_visible(ft_layout, layout)
         sys.exit(0)
     sock = ft_layout.screens_socket()
     if action == "level":

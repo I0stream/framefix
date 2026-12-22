@@ -15,6 +15,21 @@ class TestVoice(unittest.TestCase):
         with self.assertRaises(ValueError):
             v.route("turn on occlusion")
 
+    def test_close_workspace(self):
+        with patch.object(v, "output") as lookup:
+            self.assertEqual(v.route("Close workspace."), [v.sys.executable, v.PANELS, "hide"])
+            lookup.assert_not_called()
+        sock = unittest.mock.Mock()
+        panels.visibility(sock, "hide", {})
+        sock.ask.assert_called_once_with("hide")
+        ft = unittest.mock.Mock()
+        ft.backend.return_value = "screens"
+        with patch.object(panels, "reopen_workspace") as reopen, patch.object(panels, "verify_reopen") as verify:
+            panels.reopen_visible(ft, {})
+            reopen.assert_called_once_with({})
+            verify.assert_called_once_with(ft, {})
+            ft.screens_socket.return_value.ask.assert_called_once_with("show")
+
     def test_reopen_workspace(self):
         with patch.object(panels, "windows", side_effect=[[{}], [], []]), patch.object(panels.sp, "run") as run:
             panels.reopen_workspace({})

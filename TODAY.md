@@ -17,9 +17,9 @@
 Use an existing saved workspace and a running desktop with free screens. Finish or save current edits first. Reopen can start apps and move panels. Skip during active work. No restart or recording is needed.
 
 1. Sit normally. Run `python3 height_check.py` in the checkout and note the starting differences. This step alone is read-only.
-2. Choose **Framefix Reopen Workspace** once. Keep the same posture. Run the comparison again after placement settles. Repeat once without dragging, resetting or saving.
+2. Say **Close workspace**. Expect the screens to hide while apps stay running. Say **Reopen workspace** once. Keep the same posture. Run the comparison again after placement settles. Repeat once without dragging, resetting or saving.
 3. Expect each listed height within 1 cm of its saved eye-relative offset. This is a diagnostic tolerance. Report comfort separately. Hidden, pinned and absent screens are excluded. Missing measurements are inconclusive.
-4. Stop at the first mismatch. Use `./reset-link standard` for a fresh eye-level row if needed. This moves screens and leaves the saved profile intact.
+4. Stop at the first mismatch. Say **Show screens** if the workspace stays hidden. Use `./reset-link standard` for a fresh eye-level row if needed. This moves screens and leaves the saved profile intact.
 
 Reply **Height A pass** or **Height A, first reopen, screen 2 too high**. Include the actual trigger if different. No screenshots, logs or project names needed.
 

@@ -32,4 +32,4 @@ with tempfile.TemporaryDirectory() as d:
     states = [v for i,v in enumerate(states) if not i or v != states[i-1]]
     assert states == ["test-state-idle", "test-state-running", "test-state-idle"], result.stderr
     assert sorted((home / "calls").read_text().splitlines()) == [
-        "both", "hide-steam", "level", "menu", "off", "one", "reopen", "save", "show-steam", "start", "stop"]
+        "both", "hide", "hide-steam", "level", "menu", "off", "one", "reopen", "save", "show-steam", "start", "stop"]

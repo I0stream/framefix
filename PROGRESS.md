@@ -1,5 +1,10 @@
 # Framefix verification log
 
+## Close workspace for Height A
+
+- Close workspace was rejected by the command router before this change. The voice command and sheet button now hide the workspace without quitting apps or overwriting the save. Reopen explicitly restores global visibility on a running screens desktop.
+- Automated checks use mock dispatch and an offscreen command sheet. Owner test pending. With a saved workspace say Close workspace then Reopen workspace. Expect the saved desktop back with apps still running. Say Show screens to undo hiding. Report pass or the first mismatch. This does not test a cold start.
+
 ## 2026-12-21 · Daily priorities and repeatable checks
 
 - [Today’s plan](TODAY.md) separates measurements from owner reports. The staged test runner excludes unrelated working edits and checks for changes during the run. It does not enable background jobs.

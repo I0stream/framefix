@@ -36,6 +36,7 @@ FIXED = {
     "show commands": [sys.executable, PANELS, "open", "framefix-commands"],
     "open command sheet": [sys.executable, PANELS, "open", "framefix-commands"],
     "save workspace": [sys.executable, PANELS, "save"],
+    "close workspace": [sys.executable, PANELS, "hide"],
     "reopen workspace": [sys.executable, PANELS, "reopen"],
     "level windows": [sys.executable, PANELS, "level"],
     "one screen": [sys.executable, PANELS, "one"],
