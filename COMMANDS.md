@@ -81,7 +81,7 @@ After restarting, let Frametop start and choose **Launch a program → Framefix 
 
 Framefix also levels and curves floating apps it opens and desktops selected with One screen or Both screens. Positions, widths, aspect ratios and horizontal facing stay intact. Pinned panels are skipped and tiles keep their placement. Rotation stays free between actions. Use the grab bar’s Curved switch for a flat panel. Save a profile to keep a preferred arrangement.
 
-The command sheet has buttons for these temporary screen and Steam controls. Press Escape to dismiss the sheet. For Steam, enable **Display Settings → Visibility & pins → Dashboard tiles → Steam’s window** and open the dashboard. The bottom navigation bar should remain available. Frametop hides the separate page controls such as View in Theater in tile mode. **Open Steam** toggles the whole dashboard. Use **Show Steam window** to restore a hidden tile.
+The command sheet has buttons for these temporary controls. Press Escape to dismiss it. **Open Steam** toggles the whole dashboard. **Hide Steam window** and **Show Steam window** only work with a forwarded Steam tile. If showing it brings back a black panel, say **Hide Steam window** for immediate relief. For a lasting fix, leave **Steam windows** off in Frametop Display Settings → Visibility & pins → Dashboard tiles. This restores native Steam controls and removes the separate tile and sidebar.
 
 Try **“Could you please open the browser?”** Opening a floating app can bring it into view while the desktop panels stay hidden. Close commands require one matching window. If several are open, close the intended one manually. These commands manage Frametop windows. The original SteamOS desktop is separate.
 

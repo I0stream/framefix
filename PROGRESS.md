@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Black A · Forwarded Steam panel
+
+- Owner confirmed the persistent black rectangle disappeared with Hide Steam window and returned with Show Steam window. Expected a usable Steam page. This isolates the forwarded tile. The rendering cause remains unknown.
+- Live rollback disabled Steam forwarding. The saved setting matched and other settings were unchanged. Both forwarded panels were absent and both desktops remained enabled. Simulated command routing passed separately.
+- Black B pending in the headset. With SteamVR running, open and close the native dashboard once. Expect a usable Steam page and no leftover rectangle. Close the dashboard to stop. Report **Black B pass** or the first mismatch.
+
 ## Turn A · First paired reopen
 
 - Live comparison showed both screens turned with the arrangement reference by about two degrees left. Neither bearing changed within the layout to measurement precision. Both heights changed less than one centimetre. Headset heading changed about thirty degrees left between samples.

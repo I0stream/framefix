@@ -1,5 +1,10 @@
 # Framefix daily work
 
+## 2026-12-23 · Extra black panel
+
+1. Keep Steam forwarding off. Black A confirmed the extra tile. Check native dashboard access with Black B before resuming Steam panel work.
+2. Keep stutter checks and fixed-heading Turn A pending until the view is clear.
+
 ## 2026-12-21 · Basics first
 
 **Goal** Resume a game development session without hunting for windows, losing work or interrupting SteamVR.
