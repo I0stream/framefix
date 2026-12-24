@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Mouse A · Physical button routing
+
+- Owner reported pointer movement without selection everywhere. Onset trigger unknown.
+- Live inspection found no held mouse buttons at rest. Refreshed only the input relay. Relay, pointer and SteamVR remained active after recovery. Stale routing is possible but unconfirmed.
+- Owner confirmed neither button worked after relay refresh (Mouse A). Restarted only the pointer helper next. SteamVR kept its original start time. Mouse B pending. Right-click empty desktop space and expect a menu. Left-click outside to dismiss it. Escape closes the menu if needed. Report **Mouse B pass** or the first failed button.
+
 ## Black A · Forwarded Steam panel
 
 - Owner confirmed the persistent black rectangle disappeared with Hide Steam window and returned with Show Steam window. Expected a usable Steam page. This isolates the forwarded tile. The rendering cause remains unknown.

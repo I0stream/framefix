@@ -1,5 +1,10 @@
 # Framefix daily work
 
+## 2026-12-23 · Mouse selection
+
+1. Restore physical mouse selection first. Mouse A failed after refreshing the input relay. Check Mouse B after pointer recovery.
+2. Resume Black B, stutter and fixed-heading Turn A only after clicks work.
+
 ## 2026-12-23 · Extra black panel
 
 1. Keep Steam forwarding off. Black A confirmed the extra tile. Check native dashboard access with Black B before resuming Steam panel work.
