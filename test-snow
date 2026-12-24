@@ -1,0 +1,14 @@
+#!/bin/bash
+# Isolate launch checks from the compiler and all service tools.
+set -eu
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+for tool in dirname realpath id; do ln -s "$(command -v "$tool")" "$tmp/$tool"; done
+for mode in preview start; do
+    status=0
+    output=$(PATH="$tmp" ./snow "$mode" 2>&1) || status=$?
+    [[ $status == 1 && $output == "Live snow disabled"* ]] || {
+        echo "Unexpected snow $mode result ($status): $output" >&2
+        exit 1
+    }
+done

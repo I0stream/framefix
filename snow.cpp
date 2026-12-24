@@ -272,33 +272,6 @@ int main(int argc,char **argv){
     if(argc<2) return 2;
     std::string mode=argv[1];
     if(mode=="test"){test();return 0;}
-    bool preview=mode=="preview";
-    if(!preview && mode!="start") return 2;
-    auto now=std::time(nullptr);
-    if(!allowed(preview,0,*std::localtime(&now))){
-        std::puts("Snow is available December 25 local time. Use ./snow preview for 20 seconds.");
-        return 0;
-    }
-    std::vector<Box> boxes;
-    for(int i=2;i<argc;i+=7){
-        if(i+6>=argc || std::string(argv[i])!="--box") return 2;
-        Box b{};
-        for(int j=0;j<6;j++){
-            char *end=nullptr;
-            double v=std::strtod(argv[i+1+j],&end);
-            if(*end || end==argv[i+1+j] || !std::isfinite(v) || (j>=3 && v<=0)) return 2;
-            if(j<3) b.center[j]=v; else b.half[j-3]=v*.5;
-        }
-        boxes.push_back(b);
-    }
-    std::signal(SIGINT,[](int){done=1;});
-    std::signal(SIGTERM,[](int){done=1;});
-    EVRInitError error{};
-    auto sys=VR_Init(&error,VRApplication_Background);
-    if(!sys){std::fprintf(stderr,"Snow could not connect: %s\n",VR_GetVRInitErrorAsEnglishDescription(error));return 1;}
-    auto ov=VROverlay();
-    int rc=ov?run(sys,ov,preview,boxes):1;
-    if(rc==4 || rc==6) std::fprintf(stderr,"Snow overlay %s failed.\n",rc==4?"setup":"upload or display");
-    VR_Shutdown();
-    return rc;
+    std::fputs("Live snow disabled after a headset reset.\n",stderr);
+    return 1;
 }

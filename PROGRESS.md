@@ -1,5 +1,18 @@
 # Framefix verification log
 
+## Wake A · Facing away after sleep
+
+- Owner sees Frametop windows behind them on wake, about 180° from SteamVR. Desired placement is beyond the SteamVR window in the same direction.
+- Possible room anchoring while the dashboard follows a new heading. A flip relative to a fixed landmark with unchanged head direction would contradict that explanation. Separate from workspace reopen. No automatic movement or live verification.
+- At the next normal sleep with work saved, note both directions against a landmark. Wake facing the same point. Compare before resetting or reopening. Stop by closing the dashboard. Report Wake A aligned or which view moved.
+
+## Snow B · Live snow suspended
+
+- Owner ran snow preview expecting a 20-second effect and reported a whole-headset crash and full reset. No live reproduction attempted.
+- Cause unknown. Four raw overlay uploads per frame may stress the compositor. Failure before the first upload would rule out that path. No timing evidence yet.
+- Disabled preview and start in the launcher and binary. Retained stop and synthetic tests. The isolated launcher check reached build preparation before the fix and now rejects both modes.
+- **Snow B** Run `bash test-snow && echo PASS` from the repository. Expect PASS without SteamVR interaction. Ctrl+C cancels. Report Snow B pass or the first error. No live retry.
+
 ## Hands A · Slow and left-shifted cutouts
 
 - Owner estimated roughly ten updates per second against smoother passthrough. Cutouts appeared left of the hands and possibly oversized. Stationary alignment and actual rates remain unmeasured.
@@ -10,7 +23,8 @@
 
 - Owner reported no snow, partial hand cutouts and no knee occlusion. The bare launcher displayed help. A separate read-only check reproduced a preview blocker with visible screens. The renderer expected panel height but queried a single pixel, rejected the tiny result and exited before display.
 - Used each overlay’s mouse scale for the full extent. A live geometry check now accepts both panels. Synthetic normalized and pixel coordinate checks passed. No headset rendering or camera test performed.
-- Snow A repeat pending. With Room View on and the dashboard closed, run `./snow preview` seated. Expect a submission message and flakes outside panel silhouettes for 20 seconds. Open the dashboard to stop. Report the first mismatch. Hand quality remains unresolved. Knee depth is still offline.
+- Snow A superseded by the reset report above.
+
 
 ## Rank repeat and vertical alignment
 

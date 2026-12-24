@@ -15,11 +15,9 @@ We’ve run two independent outputs, switched Work → Focus → Work, and verif
 
 ## Christmas snow experiment
 
-From a host terminal with SteamVR and Room View already running, close the dashboard and face forward. Run `./snow preview` for 20 seconds on any date. Run `./snow start` on December 25 in the headset’s local time zone for snow until midnight. Neither runs at login. Stop by opening the dashboard or running `./snow stop` in another terminal. Tracking loss also ends the effect. Use `./snow test` for a synthetic check without SteamVR. Building needs g++, the Frametop source headers and the installed OpenVR library.
+Live snow is disabled after a reported headset reset during preview. Both preview and December 25 start exit before building or contacting SteamVR. There is no login job. Use `./snow stop` for an existing transient service. After a reset no stop is needed.
 
-Four fixed transparent surfaces surround the starting viewpoint at 2.4 metres. Small snowflakes drift and larger ones rotate. The effect requests no input and stops when you approach a surface. Stay seated for testing. It checks up to nine numbered overlays per Frametop screen, floating and remote family (0–8), plus approximate tracked controller bounds. A blocked ray from either eye hides the entire flake. Unknown physical surfaces, hands, popups and other overlays may still have snow drawn over them.
-
-To model a real object, try `./snow preview --box 0 -0.35 1 1.2 0.7 0.6`. The first three values place its centre in metres right, up and forward from your starting head pose, using level axes. The last three specify width, height and depth. Repeat `--box` for other objects. Boxes last one run. No camera, room scan, settings change or compositor installation is involved. The four 512×320 RGBA uploads at 20 Hz can cost about 52 MB/s before compositor overhead. Stop on any hitch.
+Run `bash test-snow` to check the launcher lockout in isolation. It exits silently on success. `./snow test` checks synthetic geometry and motion with g++, Frametop headers and the installed OpenVR library. Neither check verifies headset stability.
 
 ## Build it
 

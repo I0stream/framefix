@@ -1,9 +1,16 @@
 # Framefix daily work
 
+## 2026-12-23 · Headset reset
+
+1. Keep live snow disabled. Check the launcher offline only. No headset retry.
+2. Confirm ordinary Native Desktop recovery before further work. Keep rollout paused.
+
+3. Wake A pending. Compare the dashboard and free screens against one landmark after ordinary sleep. Leave saved placement unchanged.
+
 ## 2026-12-23 · Restore selection
 
 1. Keep active work uninterrupted. Both buttons failed on stock and modified pointers. Mouse E after a coordinated headset restart when work is saved. Check Native Desktop access first.
-2. Owner confirmed the Rank B alignment sweep. Test repeated textures before live depth. Snow A geometry corrected, visual repeat pending. Hands B separates left offset from adaptive tracking lag. Knee depth remains offline.
+2. Owner confirmed the Rank B alignment sweep. Test repeated textures before live depth. Snow A suspended after reset. Hands B separates left offset from adaptive tracking lag. Knee depth remains offline.
 3. Hold feature rollout. Audio A, Black B, stutter and fixed-heading Turn A remain pending.
 
 ## 2026-12-23 · Extra black panel
