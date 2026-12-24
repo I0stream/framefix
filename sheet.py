@@ -1,5 +1,6 @@
 #!/usr/bin/python3
 """Open the current COMMANDS.md tables directly in Qt, offline."""
+import fcntl
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,25 @@ ENTRY = Path.home() / ".local/share/applications/framefix-commands.desktop"
 TRAY = Path.home() / ".local/lib/framefix/commands-tray"
 AUTOSTART = Path.home() / ".config/frametop/autostart/framefix-commands.desktop"
 MARK = "# Framefix command viewer\n"
+
+def session_busy():
+    # The session holds this lock from authorization through cleanup.
+    lock = capture.RUNTIME / "frametop-hands/framefix.lock"
+    try:
+        with lock.open("rb") as handle:
+            fcntl.flock(handle, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        return False
+    except FileNotFoundError:
+        return False
+    except OSError:
+        return True
+
+def start_cutouts():
+    if not session_busy():
+        # Keep sudo and tmux on a real terminal, independent of the command sheet.
+        with subprocess.Popen(["konsole", "--separate", "-e", str(HERE / "occlusion/session"), "light"],
+                              stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL) as proc:
+            proc.wait()
 
 @contextmanager
 def recording_monitor():
@@ -35,6 +55,12 @@ def recording_monitor():
                     if previous:
                         previous.unlink(missing_ok=True)
                     previous = current
+                marker = Path(folder) / "cutouts-busy"
+                if session_busy():
+                    if not marker.exists():
+                        marker.touch()
+                else:
+                    marker.unlink(missing_ok=True)
                 stop.wait(1)
         worker = threading.Thread(target=poll)
         worker.start()
@@ -117,6 +143,9 @@ if __name__ == "__main__":
                             capture.SPLIT.unlink(missing_ok=True)
                     except OSError as error:
                         print(error, file=sys.stderr)
+                    continue
+                if event == "framefix-occlusion-on":
+                    threading.Thread(target=start_cutouts, daemon=True).start()
                     continue
                 if event == "framefix-occlusion-off":
                     command = [sys.executable, HERE / "framevoice.py", "command", "occlusion off"]

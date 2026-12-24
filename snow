@@ -1,0 +1,21 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+export XDG_RUNTIME_DIR=/run/user/$(id -u)
+export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
+case ${1:-} in
+  test|preview|start) ;;
+  stop) systemctl --user stop framefix-snow.service; exit ;;
+  *) echo 'Usage: ./snow test | preview | start | stop. Optional box: --box right up forward width height depth (metres)' >&2; exit 2 ;;
+esac
+root=${FRAMETOP_SOURCE:-$HOME/.local/share/frametop/releases/current}
+lib=/opt/steamvr/bin/linuxarm64
+tmp=$(mktemp -d)
+trap 'rm -rf -- "$tmp"' EXIT
+g++ -O2 -std=c++17 -Wall -Wextra -I"$root/screens/build/include" -I"$root/hands/track" snow.cpp \
+    -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/snow"
+if [[ $1 == test ]]; then "$tmp/snow" "$@"; exit; fi
+systemctl --user is-active --quiet steamvr.service || { echo 'SteamVR must already be running.' >&2; exit 1; }
+systemd-run --user --collect --unit=framefix-snow --property=Type=exec \
+    --property=Requisite=steamvr.service --property=After=steamvr.service \
+    --property=PartOf=steamvr.service --property=Nice=10 --wait --pipe "$tmp/snow" "$@"

@@ -10,7 +10,9 @@ Click the mint speech bubble beside the Frametop clock to open or focus this lis
 | --- | --- |
 | **Occlusion off** · Turn off occlusion · Stop hand tracking | Stop Framefix hand cutouts and the temporary camera session. Leave Room View and SteamVR running. |
 
-The **Occlusion off** button does the same thing. This writes no recording. Restart tracking manually with `./occlusion/session start` from the project folder in a host terminal. Camera access requires local authorization.
+With Room View on and other trackers stopped, choose **Occlusion on** in the command sheet for lightweight hand and forearm cutouts. This is a button only. It opens Konsole for local camera authorization. Cancel at the prompt with Ctrl+C. **Session busy** means the Framefix session lock is held, including during startup or diagnostics. It does not confirm hand detection.
+
+Closing the sheet leaves tracking running. Choose **Occlusion off** or say **Frame**, wait for the chime, then say **stop hand tracking**. No recording is written. This control does not start scene depth or mask snow. If tracking affects smoothness, stop it immediately.
 
 ## Capture
 

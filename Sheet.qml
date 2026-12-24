@@ -16,6 +16,13 @@ ApplicationWindow {
     FolderListModel {
         id: recorder
         folder: Qt.application.arguments[Qt.application.arguments.length - 2]
+        nameFilters: ["idle", "running", "changing", "other", "unknown"]
+        showDirs: false
+    }
+    FolderListModel {
+        id: cutouts
+        folder: recorder.folder
+        nameFilters: ["cutouts-busy"]
         showDirs: false
     }
     Shortcut { sequence: "Escape"; onActivated: window.close() }
@@ -27,6 +34,12 @@ ApplicationWindow {
         RowLayout {
             Layout.fillWidth: true
             Label { text: "Frame"; font.pixelSize: 32; font.bold: true; color: "#84e5cc"; Layout.fillWidth: true }
+            Button {
+                text: cutouts.count ? "Session busy" : "Occlusion on"
+                enabled: cutouts.status === FolderListModel.Ready && !cutouts.count && !launchDelay.running
+                onClicked: { launchDelay.start(); console.warn("framefix-occlusion-on") }
+                Timer { id: launchDelay; interval: 2000 }
+            }
             Button {
                 text: "Occlusion off"
                 onClicked: console.warn("framefix-occlusion-off")

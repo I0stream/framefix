@@ -9,6 +9,8 @@ trap 'rm -rf -- "$tmp"' EXIT
 PYTHONPATH="$root/layout" python3 -m unittest test_screen_row test_height_check
 ./build-feedback "$root" "$tmp/feedback"
 ./build-tray "$tmp/tray"
+FRAMETOP_SOURCE="$root" ./snow test
+./occlusion/bench rank
 bash mouse/test-launch
 timeout 25 python3 mouse/test-relay.py "$root"
 python3 "$root/input/test/scroll-test.py"

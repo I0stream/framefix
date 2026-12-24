@@ -92,6 +92,12 @@ Use `./occlusion/session light` instead of `start` for two inference threads, a 
 
 `./occlusion/neural scene` feeds the pinned model's output into the same geometry with synthetic pixels and assumed camera intrinsics. It runs one warmup and three timed iterations per input size. The 50 ms age check starts at inference for this test. Live use must include camera age, preprocessing and display latency. No live camera input, compositor or persistent service is attached to this probe.
 
+## Low-contrast stereo experiment
+
+Run `./occlusion/bench rank` without a camera. This adapts the [Zabih and Woodfill rank transform](https://courses.cs.duke.edu/spring06/cps296.1/handouts/Zabih%20Woodfill%201994.pdf). Each pixel counts darker neighbours in a 5×5 patch. Multiply the count by four before the existing reciprocal SAD matcher. Require five of nine local disparities to agree, including the centre. Rank depends on local ordering, so a constant brightness offset can cancel. It cannot recover information from a uniform surface.
+
+The benchmark compares rank and per-image min/max stretching to 0–96 against raw SAD on the same synthetic 160×96 pairs. It alternates execution order and excludes the first pair. Counts use the common valid interior. Both candidates apply the same local support check. The offset trial changes the matched area and leaves the unmatched border unchanged to test sensitivity to outliers. Measure more than one seed, repeated textures, vertical error, noise, motion and edge loss before considering live use. Neither the snow renderer nor hand tracking consumes this output.
+
 ## Arcturus capability review
 
 The [public developer guide](https://arcturus.vision/developers) describes local OpenXR alpha blending and says direct camera access is unavailable through the public API. A local scene can test transparent edges over passthrough. That test cannot establish access to depth or support for Framefix’s OpenVR overlays. [OpenVR issue 1926](https://github.com/ValveSoftware/openvr/issues/1926) describes a related overlay limitation in a streamed scene.

@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Snow, hand controls and low-contrast stereo
+
+- Synthetic only. Four snow surfaces with twelve occluders took 0.54/0.62 ms CPU median/p95. This excludes OpenVR queries, uploads and composition. Date, preview timeout, motion, stereo rejection and full cover passed. Offscreen menu simulation dispatched light tracking and stop to fakes and detected the session lock.
+- At 160×96 raw SAD took 1.17/1.47 ms median/p95 versus 1.39/1.80 ms for rank plus support filtering on synthetic low contrast. Correct matches improved from zero to 12,668 of 12,672. Local support removed isolated errors on the unrelated and vertically shifted controls. The noisy near ellipse retained 1,662 of 2,021 foreground pixels per eye with zero false holes in this sample. Simple contrast stretching recovered 1,750 pixels but cut one false hole per eye and failed the offset trial. No live metric depth claim.
+- Owner checks pending after ordinary use recovers. **Snow A** With Room View on, dashboard closed and work saved, run `./snow preview` seated. Expect drifting flakes behind visible screens for 20 seconds. Open the dashboard to stop early. **Hands A** Separately reopen the sheet, press **Occlusion on**, authorize locally and hold a hand across a screen. Expect a hand cutout. Press **Occlusion off** to restore the screen. Stop on stutter. Report the test name and pass or first mismatch.
+
 ## Arcturus public capability review
 
 - Public guidance covers local alpha blending. No public metric depth output was identified. See the [conditional input comparisons](occlusion/README.md#arcturus-capability-review). No private SDK review, sensor use or runtime changes.

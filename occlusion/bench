@@ -19,8 +19,8 @@ case "${1:-hands}" in
     g++ -I"$tmp" -I"$s/tests" -O2 -std=c++17 -I"$s" -I"$s/build/include" hands.cpp "$s"/{handcut,handrender,rendernode}.cpp \
       $(pkg-config --cflags --libs egl glesv2 gbm libdrm) -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/probe"
     if [[ ${1:-hands} == gpu ]]; then "$tmp/probe" gpu; else "$tmp/probe"; fi ;;
-  match)
-    g++ -O3 -std=c++17 match.cpp -o "$tmp/probe"
+  match|rank)
+    g++ -O3 -std=c++17 "$1.cpp" -o "$tmp/probe"
     "$tmp/probe" ;;
   depth|rectify|curved|pipeline|scene|alignment)
     g++ -O2 -std=c++17 -I"$ft/hands/track" "$1.cpp" "$ft/hands/track/calib.cpp" -ljsoncpp -o "$tmp/probe"
