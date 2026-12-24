@@ -4,6 +4,7 @@
 
 - Public guidance covers local alpha blending. No public metric depth output was identified. See the [conditional input comparisons](occlusion/README.md#arcturus-capability-review). No private SDK review, sensor use or runtime changes.
 - Synthetic scene rerun produced correct disparities for 13,616 high-contrast samples and none at low contrast. This reproduces a possible failure mode. The cause of zero live coverage remains unresolved. Physical checks deferred during ordinary-use regressions.
+- Owner synthetic repeat reproduced both counts. Five-foot row update and stereo masks took 405.2 µs median and 601.5 µs p95. This excludes live acquisition and display. Next sweep contrast and uniqueness separately with blank and textured controls, checking false foreground before considering threshold changes.
 
 ## Audio A · Separate recording tracks
 
