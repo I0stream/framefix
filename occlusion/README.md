@@ -92,6 +92,21 @@ Use `./occlusion/session light` instead of `start` for two inference threads, a 
 
 `./occlusion/neural scene` feeds the pinned model's output into the same geometry with synthetic pixels and assumed camera intrinsics. It runs one warmup and three timed iterations per input size. The 50 ms age check starts at inference for this test. Live use must include camera age, preprocessing and display latency. No live camera input, compositor or persistent service is attached to this probe.
 
+## Arcturus capability review
+
+The [public developer guide](https://arcturus.vision/developers) describes local OpenXR alpha blending and says direct camera access is unavailable through the public API. A local scene can test transparent edges over passthrough. That test cannot establish access to depth or support for Framefix’s OpenVR overlays. [OpenVR issue 1926](https://github.com/ValveSoftware/openvr/issues/1926) describes a related overlay limitation in a streamed scene.
+
+The following are proposals conditional on documented capabilities. No private interface was evaluated. Keep the public provider probe status-only.
+
+| Potential input | What Framefix could reuse or improve | First independent measurement |
+|---|---|---|
+| Metric depth with confidence, intrinsics and capture pose | Skip stereo matching and feed the shared scene. Convert range along a ray to axial metres if needed. | Check scale at centre and edges, valid foreground coverage and false holes behind each panel. |
+| Rectified stereo with timestamps and calibration | Replace guessed crop and warp with known camera rays. Keep matching. | Measure vertical correspondence error, contrast and usable disparity at known distances before changing thresholds. |
+| Capture clock mapping and pose history | Reproject into each eye at display time to reduce drift during head turns. Moving limbs still need fresh depth. | Compare stationary edge error at rest and during turns. Measure exposure-to-display age including queueing. |
+| Person or hand masks alone | Refine silhouettes near reliable depth samples. A silhouette alone cannot tell which panel is closer. | Compare edge jitter and incorrect cutouts with an arm in front of one panel and behind another. |
+
+Start with synthetic inputs. Before any live trial, resolve ordinary-use regressions and establish a matched baseline. Benchmark one stage at a time. Reject stale or uncertain samples and leave the panel opaque. Only advance after the one-foot object, four-foot panel and farther wall separate correctly in both eyes without added stutter.
+
 ## Stereo alignment gate
 
 ### What the current path supplies

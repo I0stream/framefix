@@ -3,7 +3,8 @@
 ## 2026-12-23 · Restore selection
 
 1. Keep active work uninterrupted. Both buttons failed on stock and modified pointers. Mouse E after a coordinated headset restart when work is saved. Check Native Desktop access first.
-2. Hold feature rollout. Audio A, Black B, stutter and fixed-heading Turn A remain pending.
+2. Public Arcturus review complete. Keep depth work synthetic pending recovery and matched performance checks.
+3. Hold feature rollout. Audio A, Black B, stutter and fixed-heading Turn A remain pending.
 
 ## 2026-12-23 · Extra black panel
 

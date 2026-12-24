@@ -1,5 +1,10 @@
 # Framefix verification log
 
+## Arcturus public capability review
+
+- Public guidance covers local alpha blending. No public metric depth output was identified. See the [conditional input comparisons](occlusion/README.md#arcturus-capability-review). No private SDK review, sensor use or runtime changes.
+- Synthetic scene rerun produced correct disparities for 13,616 high-contrast samples and none at low contrast. This reproduces a possible failure mode. The cause of zero live coverage remains unresolved. Physical checks deferred during ordinary-use regressions.
+
 ## Audio A · Separate recording tracks
 
 - Added an opt-in command sheet setting for voice and button starts. Offscreen toggle and simulated source and override checks passed. The built-in source resolved locally without opening it.
