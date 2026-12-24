@@ -30,5 +30,16 @@ scenario = """
           ["key combination 42+125+35: screens_toggle"])
     check("no extra Steam", len(lines(steam_log)), menus)
 """
+# Reuse the pinned harness's private helper socket and claim-pulse filter.
+setup = harness.index("    helper = socket.socket(")
+scenario += harness[setup:harness.index("    key(relay.BTN_LEFT", setup)]
+scenario += """
+    for button, name in [(relay.BTN_LEFT, "trigger"), (relay.BTN_RIGHT, "b")]:
+        key(button, 1, ms_w)
+        key(button, 0, ms_w)
+        check(f"{name} press and release reach the pointer", clicks(),
+              [f"btn {name} 1", f"btn {name} 0"])
+    helper.close()
+"""
 exec(compile(harness[:start] + scenario + harness[end:], str(test), "exec"),
      {"__file__": str(test), "__name__": "__main__", "adapt": adapt})

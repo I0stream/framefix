@@ -5,11 +5,12 @@
 - Added an opt-in command sheet setting for voice and button starts. Offscreen toggle and simulated source and override checks passed. The built-in source resolved locally without opening it.
 - Owner check pending. With a nonprivate game running, enable **Separate game and Frame mic tracks**, say **Start recording**, speak briefly and say **Stop recording**. Uncheck to restore previous preferences. In a multitrack editor mute the playback mix and solo each remaining track. Expect game/system sound and Frame mic independently. Report **Audio A pass** or the first mismatch. Paired devices may sync the MP4.
 
-## Mouse A · Physical button routing
+## Mouse A–D · Physical button routing
 
-- Owner reported pointer movement without selection everywhere. Onset trigger unknown.
-- Live inspection found no held mouse buttons at rest. Refreshed only the input relay. Relay, pointer and SteamVR remained active after recovery. Stale routing is possible but unconfirmed.
-- Owner confirmed neither button worked after relay refresh (Mouse A). Restarted only the pointer helper next. SteamVR kept its original start time. Mouse B pending. Right-click empty desktop space and expect a menu. Left-click outside to dismiss it. Escape closes the menu if needed. Report **Mouse B pass** or the first failed button.
+- Owner reported loss of selection after the mouse fell. Movement continued. The mouse worked on another machine. Expected left selection and right menus. Neither recovered after refreshing the relay (A) or pointer helper (B). The native SteamVR dashboard also failed.
+- Live check C detected both button presses at the kernel and no stuck buttons at rest. The relay was unpaused with the mouse assigned to the pointer. SteamVR reported laser mode. Owner confirmed the same failure with the checksum-verified stock pointer (D). Restored the original helper and verified SteamVR stayed running.
+- Simulation only. Both presses and releases reached a fake pointer through the adapted relay. Live delivery into SteamVR remains unverified. A shared routing or driver issue is plausible. Both system builds differed from the recovery baseline. The dashboard helper was gated. Neither observation establishes the cause.
+- Mouse E deferred until work is saved and the owner is ready. Preserve the recovery gate and Native Desktop. After a coordinated restart, try a native dashboard tab, then right-click blank desktop space and left-click outside the menu. Escape dismisses it. Report **Mouse E pass** or the first mismatch. A working dashboard with a failing desktop would narrow the fault to desktop routing.
 
 ## Black A · Forwarded Steam panel
 
