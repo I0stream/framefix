@@ -1,10 +1,22 @@
 # Framefix verification log
 
+## Hands A · Slow and left-shifted cutouts
+
+- Owner estimated roughly ten updates per second against smoother passthrough. Cutouts appeared left of the hands and possibly oversized. Stationary alignment and actual rates remain unmeasured.
+- Active light settings confirmed. The tracker targets 9 Hz for slow hands and 18 Hz for fast hands. The renderer can predict palm motion between updates. Separate display timing, fresh hand observations and passthrough timing before comparing rates.
+- **Hands B** With tracking already active, hold the head and hand still for two seconds, then sweep slowly both ways and pause. Repeat nearer and farther. Report persistent left offset or trailing that reverses direction. Stop with **Occlusion off**. Check alignment before padding. Compare fixed 18 Hz with adaptive timing only in a coordinated performance test.
+
+## Snow A · Panel scale correction
+
+- Owner reported no snow, partial hand cutouts and no knee occlusion. The bare launcher displayed help. A separate read-only check reproduced a preview blocker with visible screens. The renderer expected panel height but queried a single pixel, rejected the tiny result and exited before display.
+- Used each overlay’s mouse scale for the full extent. A live geometry check now accepts both panels. Synthetic normalized and pixel coordinate checks passed. No headset rendering or camera test performed.
+- Snow A repeat pending. With Room View on and the dashboard closed, run `./snow preview` seated. Expect a submission message and flakes outside panel silhouettes for 20 seconds. Open the dashboard to stop. Report the first mismatch. Hand quality remains unresolved. Knee depth is still offline.
+
 ## Rank repeat and vertical alignment
 
 - Owner synthetic repeat matched the earlier counts. Raw SAD, rank and stretch median/p95 were 1.15/1.41, 1.42/1.68 and 1.50/1.99 ms. Rank added 0.27 ms at both percentiles. These are matcher timings only.
 - Additional synthetic sweep with eight random textures and linear interpolation at 160×96 recovered 99.88% at 0.25 pixel vertical offset and 2.05% at 0.5 pixel. Rare incorrect matches appeared at larger offsets. The actual headset alignment remains unknown.
-- **Rank B** Run `./occlusion/bench rank` outside performance sampling. Expect the vertical sweep to show a sharp drop between quarter and half a pixel. It exits automatically or stops with Ctrl+C. Report Rank B pass or the first mismatch. No sensor access.
+- Owner confirmed **Rank B** in simulation. All nine vertical offsets matched the earlier sweep, including three wrong matches at 0.75 pixel and two at one pixel. Rank took 1.63/1.87 ms median/p95 versus 1.43/1.61 ms for raw SAD. Running `./snow` without a mode printed usage only. That invocation did not start a preview.
 
 ## Snow, hand controls and low-contrast stereo
 

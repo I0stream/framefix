@@ -102,17 +102,23 @@ struct Curtain {
 };
 
 // Sample vertical strips so curved panels can move without reading their textures.
-bool panels(IVROverlay *ov,std::vector<Box> &out){
+template<class Overlay>
+bool panels(Overlay *ov,std::vector<Box> &out){
     for(auto prefix:{"frametop.screen.","frametop.float.","frametop.remote."})
         for(int n=0;n<=8;n++){
             VROverlayHandle_t id{};
             if(ov->FindOverlay((prefix+std::to_string(n)).c_str(),&id) || !ov->IsOverlayVisible(id)) continue;
+            // OpenVR coordinates use the overlay mouse scale, often pixels.
+            HmdVector2_t extent{};
+            if(ov->GetOverlayMouseScale(id,&extent) ||
+               !(extent.v[0]>0 && extent.v[1]>0)) return false;
             V3 prev{},up{};
             double height=0;
             for(int i=0;i<=6;i++){
                 HmdMatrix34_t a{},b{};
-                if(ov->GetTransformForOverlayCoordinates(id,space,{{i/6.f,0}},&a) ||
-                   ov->GetTransformForOverlayCoordinates(id,space,{{i/6.f,1}},&b)) return false;
+                float u=extent.v[0]*(i/6.f);
+                if(ov->GetTransformForOverlayCoordinates(id,space,{{u,0}},&a) ||
+                   ov->GetTransformForOverlayCoordinates(id,space,{{u,extent.v[1]}},&b)) return false;
                 V3 low=column(a,3),high=column(b,3),mid=(low+high)*.5;
                 height=norm(high-low); up=unit(high-low);
                 if(!(height>.01)) return false;
@@ -128,11 +134,37 @@ bool panels(IVROverlay *ov,std::vector<Box> &out){
     return true;
 }
 constexpr V3 X{1,0,0},Y{0,1,0},Z{0,0,1};
+struct FakeScreen {
+    float w,h;
+    bool FindOverlay(const char *key,VROverlayHandle_t *id){
+        *id=1;
+        return std::string(key)!="frametop.screen.1";
+    }
+    bool IsOverlayVisible(VROverlayHandle_t){return true;}
+    bool GetOverlayMouseScale(VROverlayHandle_t,HmdVector2_t *size){
+        *size={{w,h}};
+        return false;
+    }
+    bool GetTransformForOverlayCoordinates(VROverlayHandle_t,ETrackingUniverseOrigin,
+                                           HmdVector2_t uv,HmdMatrix34_t *pose){
+        pose->m[0][3]=(uv.v[0]/w-.5f)*1.6f;
+        pose->m[1][3]=(uv.v[1]/h-.5f)*.9f;
+        pose->m[2][3]=-1.5f;
+        return false;
+    }
+};
 void test(){
     std::tm d{}; d.tm_mon=11; d.tm_mday=24;
     assert(!allowed(false,0,d) && allowed(true,19,d) && !allowed(true,20,d));
     d.tm_mday++; assert(allowed(false,60,d)); d.tm_mday++; assert(!allowed(false,61,d));
     Eyes eyes={X*(-.032),X*.032};
+    for(auto screen:{FakeScreen{1920,1080},FakeScreen{1,1}}){
+        std::vector<Box> strips;
+        assert(panels(&screen,strips) && strips.size()==6);
+        assert(std::abs(strips[0].half[1]-.45)<1e-5);
+        assert(hidden(eyes,V3{1.2,.6,-2.4},strips));
+        assert(!hidden(eyes,V3{1.6,0,-2.4},strips));
+    }
     Box b{Z*(-1),{.35,.25,.04},{X,Y,Z}};
     assert(hidden(eyes,Z*(-2),{b}) && !hidden(eyes,Z*(-.5),{b}));
     assert(!hidden(eyes,V3{2,0,-2},{b}));
@@ -169,6 +201,7 @@ int run(IVRSystem *sys,IVROverlay *ov,bool preview,std::vector<Box> furniture){
     } cleanup{ov,walls};
     auto start=Clock::now();
     std::vector<unsigned char> rgba(W*H*4);
+    bool announced=false;
     while(!done){
         auto tick=Clock::now();
         double t=std::chrono::duration<double>(tick-start).count();
@@ -189,7 +222,7 @@ int run(IVRSystem *sys,IVROverlay *ov,bool preview,std::vector<Box> furniture){
         V3 origin=column(head,3);
         if(!walls[0].id){
             auto back=column(head,2); back[1]=0;
-            if(norm(back)<.2) return 3;
+            if(norm(back)<.2){std::fprintf(stderr,"Face forward to start snow.\n");return 3;}
             back=unit(back);
             V3 right={back[2],0,-back[0]};
             for(auto &b:furniture){
@@ -224,11 +257,12 @@ int run(IVRSystem *sys,IVROverlay *ov,bool preview,std::vector<Box> furniture){
             boxes.push_back({column(m,3),{.07,.10,.09},{column(m,0),column(m,1),column(m,2)}});
         }
         for(auto &w:walls){
-            if(dot(origin-w.center,w.normal)<.55) return 0;
+            if(dot(origin-w.center,w.normal)<.55){std::puts("Snow stopped near a curtain.");return 0;}
             w.draw(t,eyes,boxes,rgba);
             if(ov->SetOverlayRaw(w.id,rgba.data(),W,H,4) ||
                (!ov->IsOverlayVisible(w.id) && ov->ShowOverlay(w.id))) return 6;
         }
+        if(!announced){std::puts("Snow submitted. Open the dashboard to stop.");std::fflush(stdout);announced=true;}
         std::this_thread::sleep_until(tick+std::chrono::milliseconds(50));
     }
     return 0;
@@ -261,9 +295,10 @@ int main(int argc,char **argv){
     std::signal(SIGTERM,[](int){done=1;});
     EVRInitError error{};
     auto sys=VR_Init(&error,VRApplication_Background);
-    if(!sys) return 1;
+    if(!sys){std::fprintf(stderr,"Snow could not connect: %s\n",VR_GetVRInitErrorAsEnglishDescription(error));return 1;}
     auto ov=VROverlay();
     int rc=ov?run(sys,ov,preview,boxes):1;
+    if(rc==4 || rc==6) std::fprintf(stderr,"Snow overlay %s failed.\n",rc==4?"setup":"upload or display");
     VR_Shutdown();
     return rc;
 }

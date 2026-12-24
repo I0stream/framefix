@@ -4,6 +4,7 @@ cd "$(dirname "$(realpath "$0")")"
 export XDG_RUNTIME_DIR=/run/user/$(id -u)
 export DBUS_SESSION_BUS_ADDRESS=unix:path=$XDG_RUNTIME_DIR/bus
 case ${1:-} in
+  "") echo "Snow has not started. Run ./snow preview for 20 seconds with Room View on and dashboard closed. Use ./snow start on December 25."; exit 2 ;;
   test|preview|start) ;;
   stop) systemctl --user stop framefix-snow.service; exit ;;
   *) echo 'Usage: ./snow test | preview | start | stop. Optional box: --box right up forward width height depth (metres)' >&2; exit 2 ;;
