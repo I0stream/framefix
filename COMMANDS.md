@@ -16,7 +16,7 @@ The **Occlusion off** button does the same thing. This writes no recording. Rest
 
 | Say | Result |
 | --- | --- |
-| **Start recording** · Start a recording · Record my screen | Record headset audio and follow Framecorder’s microphone settings |
+| **Start recording** · Start a recording · Record my screen | Use the Framefix separate tracks option or Framecorder’s audio settings |
 | **Start recording with my microphone** · Record my screen with mic | Include microphone audio for this recording |
 | **Start recording without a mic** · Record my screen without microphone | Record system audio only this time |
 | **Stop recording** · Stop the recording · Finish recording | Finalize the video started by Framefix |
@@ -24,7 +24,9 @@ The **Occlusion off** button does the same thing. This writes no recording. Rest
 
 Try **“Frame, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
 
-The start cue waits for video packets, which can take a few seconds. The headset notice indicates whether the mic was requested. It cannot detect whether your voice is audible. Framefix uses the mic selection and separate audio tracks from Framecorder’s settings. Without a saved mic preference, the default is system audio only. The save cue checks the finished video or screenshot file. If you hear the error cue, read the headset notice before trying again.
+The start cue waits for video packets, which can take a few seconds. The headset notice indicates whether the mic was requested. It cannot detect whether your voice is audible. On the Framefix command sheet, check **Separate game and Frame mic tracks** before saying **Start recording** or pressing the start button. This enables the built-in mic for future recordings and keeps game/system audio and mic audio on separate tracks alongside the playback mix in one MP4. Other system sounds may be on the game track. In a multitrack editor, mute the mix to edit the two sources independently.
+
+**Start recording without a mic** skips the mic once. If the Frame mic cannot be found at startup, split recording fails. Framecorder may fall back to another mic if the source disappears. Uncheck the option to follow Framecorder’s saved mic, source and track settings again (system audio only by default). Changes apply to the next recording. The save cue checks the finished video or screenshot file. If you hear the error cue, read the headset notice before trying again.
 
 Use **Start recording** and **Stop recording** on the Framefix command sheet for the same controls by mouse or controller. The status shows whether the Framefix recording service is running. It does not verify individual frames. Closing the sheet leaves recording active. **Framecorder in use** means a separate recorder is running and might be paused. Framecorder’s own tab pauses its recordings while visible and cannot stop a Framefix recording.
 

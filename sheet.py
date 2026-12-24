@@ -102,12 +102,22 @@ if __name__ == "__main__":
         data = list(rows((HERE / "COMMANDS.md").read_text()))
         # Only accept the exact button event. Never execute a command from sheet text.
         menu = Path.home() / ".local/share/frametop/releases/current/steam/ft-steam"
+        capture.SPLIT.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with recording_monitor() as status, subprocess.Popen(
-                ["/usr/bin/qml6", str(HERE / "Sheet.qml"), "--", status, json.dumps(data)],
+                ["/usr/bin/qml6", str(HERE / "Sheet.qml"), "--", capture.SPLIT.parent.as_uri(), status, json.dumps(data)],
                               stderr=subprocess.PIPE, text=True,
                               env=dict(os.environ, QT_FORCE_STDERR_LOGGING="1", QT_LOGGING_RULES="qml.warning=true", QT_MESSAGE_PATTERN="%{message}")) as viewer:
             for line in viewer.stderr:
                 event = line.strip()
+                if event in {"framefix-split-on", "framefix-split-off"}:
+                    try:
+                        if event == "framefix-split-on":
+                            capture.SPLIT.touch(mode=0o600)
+                        else:
+                            capture.SPLIT.unlink(missing_ok=True)
+                    except OSError as error:
+                        print(error, file=sys.stderr)
+                    continue
                 if event == "framefix-occlusion-off":
                     command = [sys.executable, HERE / "framevoice.py", "command", "occlusion off"]
                 elif event == "framefix-open-steam":

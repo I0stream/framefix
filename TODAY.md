@@ -1,5 +1,10 @@
 # Framefix daily work
 
+## 2026-12-23 · Recording audio
+
+1. Check the opt-in separate audio setting with Audio A when ready to record.
+2. Mouse B still pending. Keep Black B, stutter and fixed-heading Turn A pending.
+
 ## 2026-12-23 · Mouse selection
 
 1. Restore physical mouse selection first. Mouse A failed after refreshing the input relay. Check Mouse B after pointer recovery.

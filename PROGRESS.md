@@ -1,5 +1,10 @@
 # Framefix verification log
 
+## Audio A · Separate recording tracks
+
+- Added an opt-in command sheet setting for voice and button starts. Offscreen toggle and simulated source and override checks passed. The built-in source resolved locally without opening it.
+- Owner check pending. With a nonprivate game running, enable **Separate game and Frame mic tracks**, say **Start recording**, speak briefly and say **Stop recording**. Uncheck to restore previous preferences. In a multitrack editor mute the playback mix and solo each remaining track. Expect game/system sound and Frame mic independently. Report **Audio A pass** or the first mismatch. Paired devices may sync the MP4.
+
 ## Mouse A · Physical button routing
 
 - Owner reported pointer movement without selection everywhere. Onset trigger unknown.

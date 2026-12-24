@@ -8,7 +8,8 @@ import framevoice
 
 class Feedback(unittest.TestCase):
     def test_mic_selection(self):
-        with tempfile.TemporaryDirectory() as d, patch.object(capture,"UI_CONFIG",Path(d)/"ui"):
+        with tempfile.TemporaryDirectory() as d, patch.object(capture,"UI_CONFIG",Path(d)/"ui"), \
+                patch.object(capture, "SPLIT", Path(d)/"split"):
             self.assertEqual(capture.mic_options("start"), [])
             self.assertEqual(capture.mic_options("mic"), ["--mic"])
             capture.UI_CONFIG.write_text("mic=true\nsplit_audio=true\nmic_source=test source\n")
@@ -20,8 +21,25 @@ class Feedback(unittest.TestCase):
             with self.assertRaises(ValueError):
                 framevoice.route("don't start recording with mic")
 
+    def test_split_audio(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(capture, "SPLIT", Path(d)/"split"), \
+                patch.object(capture, "UI_CONFIG", Path(d)/"ui"), patch.object(capture.sp, "check_output") as sources:
+            capture.UI_CONFIG.write_text("mic=false\nmic_source=external\n")
+            capture.SPLIT.touch()
+            node = "alsa_input.platform-sound.HiFi__Mic__source"
+            sources.return_value = "1 external\n2 " + node
+            for action in ("start", "mic"):
+                self.assertEqual(capture.mic_options(action), ["--mic", "--mic-track", "--mic-source=" + node])
+            sources.return_value = "1 external"
+            self.assertEqual(capture.mic_options("silent"), [])
+            with self.assertRaises(RuntimeError):
+                capture.mic_options("start")
+            capture.SPLIT.unlink()
+            self.assertEqual(capture.mic_options("start"), [])
+
     def test_single_cue(self):
         for action, result, kind in [
+            ("start","Recording started · Separate mic · sample.mp4","start"),
             ("mic","Recording started + mic · sample.mp4","start"),
             ("silent","Recording started · No mic · sample.mp4","start"),
             ("stop","Recording saved · sample.mp4","stop"),

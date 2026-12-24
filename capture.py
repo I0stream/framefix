@@ -12,6 +12,7 @@ import time
 
 RECORDER = Path.home() / ".local/bin/framecorder"
 UI_CONFIG = Path.home() / ".config/framecorder/ui.conf"
+SPLIT = Path.home() / ".config/framefix/separate-frame-mic"
 UNIT = "framefix-recording.service"
 RUNTIME = Path("/run/user") / str(os.getuid())
 VIDEO = Path.home() / "Videos/framecorder"
@@ -56,13 +57,25 @@ def has_video(path):
     size = probe.stdout.strip().split(",")[0]
     return probe.returncode == 0 and size.isdecimal() and int(size) > 0
 
+def frame_mic():
+    sources = sp.check_output(["pactl", "list", "short", "sources"], text=True, timeout=3)
+    for line in sources.splitlines():
+        fields = line.split()
+        if len(fields) >= 2 and fields[1].endswith("alsa_input.platform-sound.HiFi__Mic__source"):
+            return fields[1]
+    raise RuntimeError("Frame microphone unavailable")
+
 def mic_options(action):
+    if action == "silent":
+        return []
+    if SPLIT.is_file():
+        return ["--mic", "--mic-track", "--mic-source=" + frame_mic()]
     try:
         settings = dict(line.split("=", 1) for line in UI_CONFIG.read_text().splitlines()
                         if line.startswith(("mic=", "mic_source=", "split_audio=")))
     except OSError:
         settings = {}
-    if action == "silent" or (action != "mic" and settings.get("mic") != "true"):
+    if action != "mic" and settings.get("mic") != "true":
         return []
     flags = ["--mic"]
     if settings.get("split_audio") == "true":
@@ -124,6 +137,8 @@ def perform(action, videos=VIDEO, pictures=PICTURES):
         if action in ("start", "mic", "silent"):
             flags = mic_options(action)
             label = "Recording started + mic" if flags else "Recording started · No mic"
+            if "--mic-track" in flags:
+                label = "Recording started · Separate mic"
             return label + " · " + start(videos, flags).name
         if action == "screenshot":
             return "Screenshot saved · " + screenshot(pictures).name
@@ -141,7 +156,7 @@ def execute(action):
         return 1
     print(message)
     label = message.rsplit(" · ", 1)[0]
-    if label in ("Recording started + mic", "Recording started · No mic", "Recording saved", "Screenshot saved"):
+    if label in ("Recording started · Separate mic", "Recording started + mic", "Recording started · No mic", "Recording saved", "Screenshot saved"):
         feedback.tell(label, "start" if action in ("start", "mic", "silent") else action)
         return 0
     feedback.tell(message, "error")

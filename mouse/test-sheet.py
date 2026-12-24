@@ -23,11 +23,25 @@ with tempfile.TemporaryDirectory() as d:
     for label in ("Start recording", "Stop recording", "Occlusion off"):
         qml = qml.replace(f'text: "{label}"', f'text: "{label}"\n                Component.onCompleted: clicked()')
     (home / "capture.py").write_text('import pathlib\nstates = iter(["idle", "running"])\ndef recording_state(): return next(states, "idle") if (pathlib.Path.home() / "calls").exists() else "idle"\nif __name__ == "__main__": import panels\n')
+    qml = qml.replace("id: splitMic", """id: splitMic
+            Timer {
+                running: true; interval: 150; repeat: true
+                property int step: 0
+                onTriggered: {
+                    if (!splitMic.enabled) return
+                    if (step === 0 && !splitMic.checked) { step++; splitMic.nextCheckState() }
+                    else if (step === 1 && splitMic.checked) { step++; splitMic.nextCheckState() }
+                    else if (step === 2 && !splitMic.checked) { stop(); console.warn("split-roundtrip") }
+                }
+            }""")
+    with (home / "capture.py").open("a") as f:
+        print('SPLIT = pathlib.Path.home() / "settings/separate-frame-mic"', file=f)
     (home / "Sheet.qml").write_text(qml)
     for name in ("sheet.py", "COMMANDS.md"):
         (home / name).write_bytes((root / name).read_bytes())
     result = subprocess.run(["python3", home / "sheet.py", "--viewer"], check=True, timeout=8, stderr=subprocess.PIPE, text=True,
                    env=dict(os.environ, HOME=d, QT_QPA_PLATFORM="offscreen", QT_QUICK_BACKEND="software"))
+    assert "split-roundtrip" in result.stderr, result.stderr
     states = [line.strip() for line in result.stderr.splitlines() if line.startswith("test-state-")]
     states = [v for i,v in enumerate(states) if not i or v != states[i-1]]
     assert states == ["test-state-idle", "test-state-running", "test-state-idle"], result.stderr

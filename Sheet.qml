@@ -61,6 +61,23 @@ ApplicationWindow {
                 onClicked: console.warn("framefix-record-stop")
             }
         }
+        FolderListModel {
+            id: splitAudio
+            folder: Qt.application.arguments[Qt.application.arguments.length - 3]
+            nameFilters: ["separate-frame-mic"]
+            showDirs: false
+        }
+        CheckBox {
+            id: splitMic
+            text: "Separate game and Frame mic tracks"
+            palette.windowText: "#d3dfee"
+            enabled: splitAudio.status === FolderListModel.Ready
+            checked: splitAudio.count > 0
+            nextCheckState: function() {
+                console.warn(checked ? "framefix-split-off" : "framefix-split-on")
+                return checkState
+            }
+        }
         Flow {
             Layout.fillWidth: true
             spacing: 8
