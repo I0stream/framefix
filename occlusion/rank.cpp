@@ -61,6 +61,32 @@ void edges(){
         }
     }
 }
+// Interpolate the right image vertically in eighth-pixel increments.
+// Leave one extra row outside the scoring region for the interpolation tap.
+void verticalSweep(){
+    constexpr int seeds=8, total=seeds*(H-9)*(W-16);
+    for(int k=0;k<=8;k++){
+        int good=0,bad=0;
+        for(int seed=0;seed<seeds;seed++){
+            std::mt19937 rng(seed);
+            Image l{},r{};
+            for(auto &p:l) p=64+rng()%8;
+            for(int y=0;y<H-1;y++) for(int x=0;x<W-8;x++){
+                int i=y*W+x;
+                r[i]=((8-k)*l[i+8]+k*l[i+8+W]+4)/8;
+            }
+            auto d=estimate(l,r,1);
+            for(int y=4;y<H-5;y++) for(int x=12;x<W-4;x++){
+                int v=d[y*W+x];
+                good+=v==8;
+                bad+=v && v!=8;
+            }
+        }
+        std::printf("Rank vertical %.3f px correct %.2f%% wrong %d of %d\n",
+                    k/8.,100.*good/total,bad,total);
+        if(k<=2) assert(good>total*.99 && bad==0);
+    }
+}
 struct Trial {const char *name; int levels,offset,noise,dy; bool independent=false;};
 int main(){
     using namespace std::chrono;
@@ -91,6 +117,7 @@ int main(){
         }
     }
     edges();
+    verticalSweep();
     // Alternate order across repeated pairs. Time the complete matcher including ranking.
     std::mt19937 rng(25);
     std::array<std::vector<double>,3> times;

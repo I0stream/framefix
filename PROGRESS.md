@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## Rank repeat and vertical alignment
+
+- Owner synthetic repeat matched the earlier counts. Raw SAD, rank and stretch median/p95 were 1.15/1.41, 1.42/1.68 and 1.50/1.99 ms. Rank added 0.27 ms at both percentiles. These are matcher timings only.
+- Additional synthetic sweep with eight random textures and linear interpolation at 160×96 recovered 99.88% at 0.25 pixel vertical offset and 2.05% at 0.5 pixel. Rare incorrect matches appeared at larger offsets. The actual headset alignment remains unknown.
+- **Rank B** Run `./occlusion/bench rank` outside performance sampling. Expect the vertical sweep to show a sharp drop between quarter and half a pixel. It exits automatically or stops with Ctrl+C. Report Rank B pass or the first mismatch. No sensor access.
+
 ## Snow, hand controls and low-contrast stereo
 
 - Synthetic only. Four snow surfaces with twelve occluders took 0.54/0.62 ms CPU median/p95. This excludes OpenVR queries, uploads and composition. Date, preview timeout, motion, stereo rejection and full cover passed. Offscreen menu simulation dispatched light tracking and stop to fakes and detected the session lock.
