@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-28 · Spatial roadmap
+
+Record room localization and shared spaces for later. Keep rollout paused and leave active sessions undisturbed.
+
 ## 2026-12-23 · Headset reset
 
 1. Keep live snow disabled. Check the launcher offline only. No headset retry.

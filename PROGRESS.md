@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-28 · Spatial roadmap
+
+Added two deferred roadmap items with power-cycle and two-headset acceptance checks. Planning only. Neither feature has been implemented or tested.
+
 ## Wake A · Facing away after sleep
 
 - Owner sees Frametop windows behind them on wake, about 180° from SteamVR. Desired placement is beyond the SteamVR window in the same direction.
