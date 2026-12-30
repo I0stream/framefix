@@ -1,0 +1,33 @@
+#!/bin/bash
+# Opt-in service override. The stock unit and model files stay untouched.
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+unit=frametop-voice.service
+dir=$HOME/.config/systemd/user
+drop=$dir/$unit.d/80-framefix-live.conf
+helper=$HOME/.local/share/framefix/live_voice.py
+ft=$(realpath "$HOME/.local/share/frametop/releases/current")
+voice=$ft/voice
+stock="$ft/scripts/in-box $voice/build/venv/bin/python $voice/ft-voiced"
+if [[ -L $drop ]] || { [[ -e $drop ]] && ! grep -Fxq '# Framefix live dictation' "$drop"; }; then
+    echo "Preserving unmanaged voice override" >&2
+    exit 1
+fi
+case ${1:-} in
+    install)
+        grep -Fxq "ExecStart=$stock" "$dir/$unit"
+        python3 test_live_voice.py "$ft"
+        mkdir -p "$(dirname "$drop")"
+        install -Dm644 live_voice.py "$helper.new"
+        mv -T "$helper.new" "$helper"
+        printf '%s\n' '# Framefix live dictation' '[Service]' 'ExecStart=' \
+          "ExecStart=$ft/scripts/in-box $voice/build/venv/bin/python $helper $voice/ft-voiced" > "$drop"
+        ;;
+    remove)
+        [[ -f $drop ]] || exit 0
+        rm -- "$drop"
+        ;;
+    *) echo "Use install or remove" >&2; exit 2 ;;
+esac
+systemctl --user daemon-reload
+echo "Takes effect on the next Frametop Voice start."

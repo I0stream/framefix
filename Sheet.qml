@@ -96,7 +96,8 @@ ApplicationWindow {
             spacing: 8
             Repeater {
                 model: [["double-click", "Right trigger double-click · bumper drag"],
-                        ["stick-dictation", "Right stick click to start or finish dictation"]]
+                        ["stick-dictation", "Right stick click to start or finish dictation"],
+                        ["live-dictation", "Live dictation (experimental)"]]
                 delegate: CheckBox {
                     id: controllerOption
                     required property var modelData

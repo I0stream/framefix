@@ -10,16 +10,25 @@ import voice_commands
 
 class TestVoice(unittest.TestCase):
     def test_begin_dictation(self):
-        self.assertEqual(v.route("Begin dictation."), [v.sys.executable, v.SCRIPT, "begin-dictation"])
+        self.assertEqual(v.route("Dictate."), [v.sys.executable, v.SCRIPT, "begin-dictation"])
         with tempfile.TemporaryDirectory() as folder, patch.object(v, "HOME", Path(folder)):
-            command = v.route("begin dictation")
+            command = v.route("dictate")
             self.assertIn("Right Ctrl", v.completion(command))
             option = Path(folder) / ".config/framefix/stick-dictation"
             option.parent.mkdir(parents=True)
             option.touch()
             self.assertIn("Click right stick", v.completion(command))
-        with self.assertRaises(ValueError):
-            v.route("begin dictation and press enter")
+        with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d) / "voice"):
+            v.configure(True)
+            commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
+            self.assertFalse(errors)
+            for phrase, expected in [("Xbox, dictate!", command),
+                                     ("Xbox dictate Hello World", [str(v.ROOT / "voice/ft-voice"), "type", "Hello World"])]:
+                text, _ = voice_commands.strip_wake(phrase, ["XBOX"])
+                hit = voice_commands.match(text, commands)
+                self.assertEqual(v.route(" ".join(hit.argv[2:])), expected)
+            with self.assertRaises(ValueError):
+                v.route("begin dictation")
 
     def test_occlusion_off(self):
         for phrase in ("occlusion off", "turn off occlusion", "stop hand tracking"):

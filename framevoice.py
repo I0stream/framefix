@@ -27,7 +27,7 @@ MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
 OCCLUSION_OFF = [str(Path(SCRIPT).parent / "occlusion/session"), "off"]
 FIXED = {
-    "begin dictation": [sys.executable, SCRIPT, "begin-dictation"],
+    "dictate": [sys.executable, SCRIPT, "begin-dictation"],
     "occlusion off": OCCLUSION_OFF,
     "turn off occlusion": OCCLUSION_OFF,
     "stop hand tracking": OCCLUSION_OFF,
@@ -62,6 +62,9 @@ def output(*args):
 
 def route(text):
     key = " ".join(text.lower().strip(" .!?,").split())
+    if key.startswith("dictate "):
+        # Preserve Frametop's one-shot shortcut as literal text, never another command.
+        return [str(ROOT / "voice/ft-voice"), "type", " ".join(text.split()[1:])]
     if key in ("yes", "no"):
         return FIXED[key]
     if key.split(" ", 1)[0] in ("yes", "no"):
@@ -106,7 +109,7 @@ def route(text):
 
 def completion(command):
     # Only fixed text goes to the overlay. Never display a transcript or an argument.
-    if command == FIXED["begin dictation"]:
+    if command == FIXED["dictate"]:
         if (HOME / ".config/framefix/stick-dictation").is_file():
             return "Dictation requested · Click right stick to finish"
         return "Dictation requested · Right Ctrl to finish"
@@ -182,7 +185,7 @@ if __name__ == "__main__":
         case ["begin-dictation"]:
             with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
                 client.settimeout(1)
-                client.sendto(b"start keyboard", "\0frametop_voice")
+                client.sendto(b"start framefix", "\0frametop_voice")
         case ["enable"] | ["disable"]:
             configure(sys.argv[1] == "enable")
         case ["command", *words] if words:

@@ -136,7 +136,8 @@ if __name__ == "__main__":
                               env=dict(os.environ, QT_FORCE_STDERR_LOGGING="1", QT_LOGGING_RULES="qml.warning=true", QT_MESSAGE_PATTERN="%{message}")) as viewer:
             for line in viewer.stderr:
                 event = line.strip()
-                if event in {"double-click-on", "double-click-off", "stick-dictation-on", "stick-dictation-off"}:
+                if event in {"double-click-on", "double-click-off", "stick-dictation-on", "stick-dictation-off",
+                             "live-dictation-on", "live-dictation-off"}:
                     name, enabled = event.rsplit("-", 1)
                     flag = capture.SPLIT.parent / name
                     try:
@@ -144,6 +145,8 @@ if __name__ == "__main__":
                             flag.touch(mode=0o600)
                         else:
                             flag.unlink(missing_ok=True)
+                        if name == "live-dictation":
+                            continue
                         with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
                             client.settimeout(0.5)
                             client.sendto(b"framefix-buttons", "\0frametop_relay")

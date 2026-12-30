@@ -4,7 +4,9 @@
 
 Added optional lower right trigger double-click, bumper click and drag, and right stick dictation to Framefix Commands. Begin dictation uses the local voice service. Voice routing, simulated button sequences and offscreen sheet tested. Live input, pointer targeting, game handoff and Konsole typing remain unverified. No owner result yet.
 
-Right stick finish is now the primary hint when enabled. An isolated simulation confirmed a right controller toggle calls stop during voice-started recording. The current offline recognizer delivers text only at completion. Live insertion remains open.
+Right stick finish is now the primary hint when enabled. An isolated simulation confirmed a right controller toggle calls stop during voice-started recording. The current offline recognizer delivers text only at completion. Owner subsequently confirmed dictation worked. The exact input method was unspecified.
+
+“Xbox, dictate” starts a take. A separate opt-in adapter adds stable text during Parakeet recognition. Synthetic checks cover append-only output, cancellation and the final words. Live latency, terminal focus and stutter still need a headset check.
 
 ## 2026-12-28 · Spatial roadmap
 
