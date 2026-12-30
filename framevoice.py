@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Deterministic host commands invoked by Frametop Voice."""
 import json
+import socket
 import os
 from pathlib import Path
 import subprocess as sp
@@ -26,6 +27,7 @@ MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
 OCCLUSION_OFF = [str(Path(SCRIPT).parent / "occlusion/session"), "off"]
 FIXED = {
+    "begin dictation": [sys.executable, SCRIPT, "begin-dictation"],
     "occlusion off": OCCLUSION_OFF,
     "turn off occlusion": OCCLUSION_OFF,
     "stop hand tracking": OCCLUSION_OFF,
@@ -104,6 +106,8 @@ def route(text):
 
 def completion(command):
     # Only fixed text goes to the overlay. Never display a transcript or an argument.
+    if command == FIXED["begin dictation"]:
+        return "Dictation requested · Right Ctrl to finish"
     if command == OCCLUSION_OFF:
         return "Framefix occlusion off"
     if command[:2] == [sys.executable, CONFIRM]:
@@ -173,6 +177,10 @@ def configure(enable):
 
 if __name__ == "__main__":
     match sys.argv[1:]:
+        case ["begin-dictation"]:
+            with socket.socket(socket.AF_UNIX, socket.SOCK_DGRAM) as client:
+                client.settimeout(1)
+                client.sendto(b"start keyboard", "\0frametop_voice")
         case ["enable"] | ["disable"]:
             configure(sys.argv[1] == "enable")
         case ["command", *words] if words:

@@ -9,6 +9,11 @@ import playback
 import voice_commands
 
 class TestVoice(unittest.TestCase):
+    def test_begin_dictation(self):
+        self.assertEqual(v.route("Begin dictation."), [v.sys.executable, v.SCRIPT, "begin-dictation"])
+        with self.assertRaises(ValueError):
+            v.route("begin dictation and press enter")
+
     def test_occlusion_off(self):
         for phrase in ("occlusion off", "turn off occlusion", "stop hand tracking"):
             self.assertEqual(v.route(phrase), v.OCCLUSION_OFF)

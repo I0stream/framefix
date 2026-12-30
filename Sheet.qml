@@ -95,6 +95,32 @@ ApplicationWindow {
             Layout.fillWidth: true
             spacing: 8
             Repeater {
+                model: [["double-click", "Right trigger double-click · bumper drag"],
+                        ["stick-dictation", "Right stick click for dictation"]]
+                delegate: CheckBox {
+                    id: controllerOption
+                    required property var modelData
+                    text: modelData[1]
+                    palette.windowText: "#d3dfee"
+                    FolderListModel {
+                        id: preference
+                        folder: splitAudio.folder
+                        nameFilters: [controllerOption.modelData[0]]
+                        showDirs: false
+                    }
+                    enabled: preference.status === FolderListModel.Ready
+                    checked: preference.count > 0
+                    nextCheckState: function() {
+                        console.warn(modelData[0] + (checked ? "-off" : "-on"))
+                        return checkState
+                    }
+                }
+            }
+        }
+        Flow {
+            Layout.fillWidth: true
+            spacing: 8
+            Repeater {
                 model: ([["One screen", "one"], ["Both screens", "both"], ["Level windows", "level"],
                         ["Save workspace", "save"], ["Close workspace", "hide"], ["Reopen workspace", "reopen"],
                         ["Hide Steam window", "hide-steam"], ["Show Steam window", "show-steam"]])

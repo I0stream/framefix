@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-30 · FF-DOUBLECLICK
+
+Desktop double-click and dictation approved. Verify both opt-in mappings and voice routing offline. Keep live rollout paused pending coordinated input relay update and headset checks.
+
 ## 2026-12-28 · Spatial roadmap
 
 Record room localization and shared spaces for later. Keep rollout paused and leave active sessions undisturbed.

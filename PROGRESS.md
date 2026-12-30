@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-30 · FF-DOUBLECLICK
+
+Added optional lower right trigger double-click, bumper click and drag, and right stick dictation to Framefix Commands. Begin dictation uses the local voice service. Voice routing, simulated button sequences and offscreen sheet tested. Live input, pointer targeting, game handoff and Konsole typing remain unverified. No owner result yet.
+
 ## 2026-12-28 · Spatial roadmap
 
 Added two deferred roadmap items with power-cycle and two-headset acceptance checks. Planning only. Neither feature has been implemented or tested.

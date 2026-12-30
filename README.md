@@ -123,6 +123,8 @@ Run `./check` to test against the installed Frametop release or `./check /path/t
 
 ## Keyboard launcher
 
+The optional Framefix Commands controller settings use the same pinned relay below. Enable SteamVR global overlay input separately if needed. Keep controller mappings in games off. Existing Frametop bindings take priority. The trigger and bumper need 3D mouse mode and act at its pointer, which may differ from the controller laser. Check targeting with disposable text before ordinary use. Uncheck to restore stock behavior. Right stick click toggles local dictation. Focus a prompt and keep it focused until typing finishes. Run `./framevoice.py enable` to refresh the voice commands.
+
 Run `./mouse/keyboard install` on Frametop 0.4.2. This briefly restarts the input relay. With the default Steam menu binding, tap **Start/Option** alone for Plasma’s application launcher or tap **Shift+Start/Option** for SteamVR. Release either key to toggle. Longer shortcuts such as **Shift+Start/Option+H** still work. Remote desktop keyboard routing and custom tap bindings take precedence. A changed relay checksum selects upstream behavior. Use `./mouse/keyboard remove` to restore the original relay.
 
 ## Mouse navigation

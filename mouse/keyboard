@@ -12,6 +12,7 @@ case ${1:-} in
  install)
     grep -Fxq "ExecStart=/usr/bin/python3 $stock" "$HOME/.config/systemd/user/$unit"
     python3 -c 'from relay import adapt, Path; import sys; sys.exit(adapt(Path(sys.argv[1]).read_bytes()) is None)' "$stock"
+    install -Dm644 controller.py "$(dirname "$helper")/controller.py"
     install -Dm644 relay.py "$helper"
     mkdir -p "$(dirname "$drop")"
     printf '%s\n' '# Framefix keyboard' '[Service]' 'ExecStart=' \

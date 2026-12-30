@@ -41,5 +41,56 @@ scenario += """
               [f"btn {name} 1", f"btn {name} 0"])
     helper.close()
 """
+from controller import DesktopButtons
+from types import SimpleNamespace
+from tempfile import TemporaryDirectory
+from unittest.mock import Mock
+
+with TemporaryDirectory() as folder:
+    prefs = Path(folder)
+    actions = []
+    pointer = SimpleNamespace(driver_down=set())
+
+    def click(name, value, now, source):
+        assert name == "left" and source == "right"
+        actions.append(value)
+        (pointer.driver_down.add if value else pointer.driver_down.remove)("trigger")
+
+    pointer.action = click
+    fake = SimpleNamespace(lease=SimpleNamespace(current=pointer), pause=SimpleNamespace(paused=False),
+                           vr_capture_until=0, desktop_until=10, rules={"controller_buttons": {}},
+                           pc_typing=lambda now: False, do_action=Mock())
+    buttons = DesktopButtons()
+    buttons.bind(fake, 0, prefs)
+    assert not buttons.buttons
+    for option in ("double-click", "stick-dictation"):
+        (prefs / option).touch()
+    buttons.bind(fake, 0, prefs)
+    for state in (1, 1, 0):
+        assert buttons.event(fake, buttons.trigger, state, 1)
+    for now in (1.05, 1.11, 1.17):
+        buttons.tick_buttons(fake, now)
+    assert actions == [1, 0, 1, 0]
+    for state in (1, 1, 0):
+        buttons.event(fake, buttons.stick, state, 2)
+    fake.do_action.assert_called_once_with("dictate", 1, 2, "right")
+    buttons.event(fake, buttons.bumper, 1, 3)
+    buttons.tick_buttons(fake, 4)
+    assert actions[-1] == 1
+    buttons.event(fake, buttons.bumper, 0, 5)
+    assert actions[4:] == [1, 0]
+    buttons.event(fake, buttons.trigger, 1, 6)
+    fake.pause.paused = True
+    buttons.bind(fake, 6, prefs)
+    assert actions[6:] == [1, 0] and not buttons.buttons
+    fake.pause.paused = False
+    fake.rules["controller_buttons"]["right/trigger"] = "left"
+    buttons.bind(fake, 7, prefs)
+    assert buttons.buttons == {buttons.stick}
+    fake.rules["controller_in_games"] = True
+    buttons.bind(fake, 8, prefs)
+    assert not buttons.buttons
+    print("Desktop trigger, drag, voice and binding guards passed")
+
 exec(compile(harness[:start] + scenario + harness[end:], str(test), "exec"),
      {"__file__": str(test), "__name__": "__main__", "adapt": adapt})
