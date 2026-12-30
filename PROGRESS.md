@@ -4,6 +4,8 @@
 
 Added optional lower right trigger double-click, bumper click and drag, and right stick dictation to Framefix Commands. Begin dictation uses the local voice service. Voice routing, simulated button sequences and offscreen sheet tested. Live input, pointer targeting, game handoff and Konsole typing remain unverified. No owner result yet.
 
+Right stick finish is now the primary hint when enabled. An isolated simulation confirmed a right controller toggle calls stop during voice-started recording. The current offline recognizer delivers text only at completion. Live insertion remains open.
+
 ## 2026-12-28 · Spatial roadmap
 
 Added two deferred roadmap items with power-cycle and two-headset acceptance checks. Planning only. Neither feature has been implemented or tested.

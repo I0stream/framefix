@@ -2,7 +2,7 @@
 
 ## 2026-12-30 · FF-DOUBLECLICK
 
-Desktop double-click and dictation approved. Verify both opt-in mappings and voice routing offline. Keep live rollout paused pending coordinated input relay update and headset checks.
+Desktop double-click and dictation approved. Offline checks passed. Prioritize right stick finish and review live text feasibility. Keep live rollout paused pending coordinated input relay update and headset checks.
 
 ## 2026-12-28 · Spatial roadmap
 

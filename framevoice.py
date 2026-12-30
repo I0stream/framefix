@@ -107,6 +107,8 @@ def route(text):
 def completion(command):
     # Only fixed text goes to the overlay. Never display a transcript or an argument.
     if command == FIXED["begin dictation"]:
+        if (HOME / ".config/framefix/stick-dictation").is_file():
+            return "Dictation requested · Click right stick to finish"
         return "Dictation requested · Right Ctrl to finish"
     if command == OCCLUSION_OFF:
         return "Framefix occlusion off"

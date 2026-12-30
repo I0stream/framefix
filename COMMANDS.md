@@ -8,7 +8,7 @@ Click the mint speech bubble beside the Frametop clock to open or focus this lis
 
 | Say | Result |
 | --- | --- |
-| **Begin dictation** | Focus an editable prompt in Konsole or Codex. Say your wake phrase (Xbox if configured), wait for the chime, say “begin dictation”, then wait for listening before speaking. Tap Right Ctrl to finish. Frametop types into the focused field. Review before pressing Enter. |
+| **Begin dictation** | Focus an editable prompt in Konsole or Codex. Say your wake phrase (Xbox if configured), wait for the chime, say “begin dictation”, then wait for listening before speaking. Click the right thumbstick once to finish with the stick option enabled. Right Ctrl is the keyboard fallback. Frametop types the full text into the focused field after you finish. Live word-by-word insertion is unavailable. Review before pressing Enter. |
 
 Keep focus in the same field until text appears. Try a scratch editor first. Voice commands pause during dictation. The optional right stick click starts or finishes dictation. Both controller options need the Framefix input relay. The lower trigger uses the desktop pointer and the bumper handles single clicks and drags. Clear either checkbox to undo it.
 

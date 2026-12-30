@@ -11,6 +11,13 @@ import voice_commands
 class TestVoice(unittest.TestCase):
     def test_begin_dictation(self):
         self.assertEqual(v.route("Begin dictation."), [v.sys.executable, v.SCRIPT, "begin-dictation"])
+        with tempfile.TemporaryDirectory() as folder, patch.object(v, "HOME", Path(folder)):
+            command = v.route("begin dictation")
+            self.assertIn("Right Ctrl", v.completion(command))
+            option = Path(folder) / ".config/framefix/stick-dictation"
+            option.parent.mkdir(parents=True)
+            option.touch()
+            self.assertIn("Click right stick", v.completion(command))
         with self.assertRaises(ValueError):
             v.route("begin dictation and press enter")
 
