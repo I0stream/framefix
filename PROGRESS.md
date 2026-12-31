@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-31 · Codex power
+
+The optional user service checks local turn markers and battery once per second. It releases idle protection when work stops, charge reaches 15% or battery data is unavailable. Display timers stay unchanged. Simulated cutoff, overlapping turns and cancellation passed. Live detection and temporary lock acquisition and release passed separately. Headset removal, Steam sleep and physical battery cutoff remain unverified.
+
 ## 2026-12-31 · Room, stereo masks and voice
 
 Simulations verified three-point registration and rollback. A 32-pixel repeated pattern initially gave 3,021 false matches. Same-view ambiguity checks removed them across seven synthetic periods. Stereo to curved masks measured 2.77 ms median and 3.27 ms p95 for the Census candidate versus 2.28/2.84 ms for the earlier reference run. No compositor change. Wake-off routing checked without switching off listening.

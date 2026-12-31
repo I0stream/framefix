@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=Framefix Codex power session
+Exec=sh -c "exec python3 -I ~/.local/lib/framefix/codex_awake.py --desktop"
+OnlyShowIn=KDE;
+NoDisplay=true

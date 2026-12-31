@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Codex power
+
+Check idle protection during active turns and release at 15%. Keep display standby unchanged. Physical removal test pending.
+
 ## 2026-12-31 · Room, stereo masks and voice
 
 Verify manual room registration and rollback offline. Compare the stereo candidate with the reference before any live cutouts. Verify Stop listening without muting the session. Keep Native Desktop and active work undisturbed.

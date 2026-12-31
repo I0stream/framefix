@@ -1,5 +1,6 @@
 #!/bin/bash
 set -eu
+python3 -m unittest test_codex_awake
 for file in occlusion/{prepare,session,bench,build-live,neural} grab/build build-tray install configure build-feedback rollback smoke ducking mouse/build mouse/keyboard mouse/switch mouse/launch; do bash -n "$file"; done
 root=$(realpath "${1:-$HOME/.local/share/frametop/releases/current}")
 python3 test_live_voice.py "$root"
