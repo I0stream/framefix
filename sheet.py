@@ -19,6 +19,32 @@ TRAY = Path.home() / ".local/lib/framefix/commands-tray"
 AUTOSTART = Path.home() / ".config/frametop/autostart/framefix-commands.desktop"
 MARK = "# Framefix command viewer\n"
 
+def primary_wake():
+    try:
+        config = json.loads((Path.home() / ".config/frametop-voice.json").read_text())
+        return (config.get("wake_phrases") or ["Xbox"])[0].title()
+    except (OSError, ValueError, AttributeError, TypeError, KeyError):
+        return "Xbox"
+
+
+def save_wake(value):
+    import framevoice
+    import feedback
+    try:
+        framevoice.configure(True, value)
+    except (OSError, ValueError, TypeError, AttributeError):
+        feedback.tell("Wake phrase could not be saved", "error")
+        return
+    try:
+        reply = framevoice.output(str(framevoice.ROOT / "voice/ft-voice"), "reload")
+        if not json.loads(reply).get("ok"):
+            raise ValueError
+    except (OSError, ValueError, AttributeError, subprocess.SubprocessError):
+        feedback.tell("Saved · Reload Frametop Voice to apply", "error")
+        return
+    feedback.tell("Wake phrase saved · Voice reloaded")
+
+
 def session_busy():
     # The session holds this lock from authorization through cleanup.
     lock = capture.RUNTIME / "frametop-hands/framefix.lock"
@@ -131,11 +157,14 @@ if __name__ == "__main__":
         menu = Path.home() / ".local/share/frametop/releases/current/steam/ft-steam"
         capture.SPLIT.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         with recording_monitor() as status, subprocess.Popen(
-                ["/usr/bin/qml6", str(HERE / "Sheet.qml"), "--", capture.SPLIT.parent.as_uri(), status, json.dumps(data)],
+                ["/usr/bin/qml6", str(HERE / "Sheet.qml"), "--", primary_wake(), capture.SPLIT.parent.as_uri(), status, json.dumps(data)],
                               stderr=subprocess.PIPE, text=True,
                               env=dict(os.environ, QT_FORCE_STDERR_LOGGING="1", QT_LOGGING_RULES="qml.warning=true", QT_MESSAGE_PATTERN="%{message}")) as viewer:
             for line in viewer.stderr:
                 event = line.strip()
+                if event.startswith("framefix-wake "):
+                    save_wake(event.removeprefix("framefix-wake "))
+                    continue
                 if event in {"double-click-on", "double-click-off", "stick-dictation-on", "stick-dictation-off",
                              "live-dictation-on", "live-dictation-off"}:
                     name, enabled = event.rsplit("-", 1)

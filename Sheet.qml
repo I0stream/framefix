@@ -33,7 +33,7 @@ ApplicationWindow {
         spacing: 14
         RowLayout {
             Layout.fillWidth: true
-            Label { text: "Frame"; font.pixelSize: 32; font.bold: true; color: "#84e5cc"; Layout.fillWidth: true }
+            Label { text: "Framefix"; font.pixelSize: 32; font.bold: true; color: "#84e5cc"; Layout.fillWidth: true }
             Button {
                 text: cutouts.count ? "Session busy" : "Occlusion on"
                 enabled: cutouts.status === FolderListModel.Ready && !cutouts.count && !launchDelay.running
@@ -72,6 +72,29 @@ ApplicationWindow {
             Button {
                 text: "Stop recording"
                 onClicked: console.warn("framefix-record-stop")
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Label { text: "Wake phrase"; color: "#d3dfee" }
+            TextField {
+                id: wake
+                Layout.fillWidth: true
+                maximumLength: 48
+                text: Qt.application.arguments[Qt.application.arguments.length - 4]
+                placeholderText: "English words, e.g. Hey Atlas"
+                validator: RegularExpressionValidator { regularExpression: /[A-Za-z]+( [A-Za-z]+)*/ }
+                onAccepted: saveWake.clicked()
+            }
+            Button {
+                id: saveWake
+                text: "Apply"
+                enabled: wake.acceptableInput
+                onClicked: console.warn("framefix-wake " + wake.text)
+            }
+            Button {
+                text: "Reset to Xbox"
+                onClicked: { wake.text = "Xbox"; saveWake.clicked() }
             }
         }
         FolderListModel {

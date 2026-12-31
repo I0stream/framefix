@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Codex voice and wake phrase
+
+Check Codex launch and wake phrase changes offline. Leave live microphone and headset checks to the owner.
+
 ## 2026-12-31 · Stick finish
 
 Coordinate a relay refresh and global overlay permission separately. Verify one click ends dictation without pasting. Keep occlusion offline pending alignment and performance checks.

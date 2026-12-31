@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-31 · Codex voice and wake phrase
+
+Simulated custom wake routing and both Codex launches passed. Live wake detection, terminal focus and two-way audio await owner testing.
+
 ## 2026-12-31 · Stick finish
 
 Owner reports that clicking the right stick pastes and leaves dictation running. Expected one toggle and no paste. The enabled preference had no handler in the installed adapter. The pointer reported no stick binding and global overlay input off. The clipboard source remains unconfirmed. Fake-device routing and simulated installation drift checks passed. Physical acceptance pending.

@@ -107,7 +107,8 @@ class TestVoice(unittest.TestCase):
             commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
             self.assertFalse(errors)
             self.assertEqual(len(commands), len(v.FIXED) + len(v.MEDIA) + len(v.phrases.LEADS) + 15)
-            hit = voice_commands.match("Frame, open browser.", commands)
+            self.assertIsNone(voice_commands.match("Frame, open browser.", commands))
+            hit = voice_commands.match("Old, open browser.", commands)
             self.assertEqual(v.route(hit.argv[-1]), [v.sys.executable, v.PANELS, "open", "org.chromium.Chromium"])
             v.configure(False)
             self.assertEqual(json.loads(v.CONFIG.read_text()), old)
@@ -183,12 +184,64 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
                 self.assertEqual(a.task("work","again"),"summary")
                 self.assertIn("again",(a.folder("work")[1]/"transcript").read_text())
 
+    def test_preserve_wake(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"voice"):
+            v.CONFIG.write_text(json.dumps({"wake_phrases": ["FRAME"], "sounds": False}))
+            v.configure(True)
+            data = json.loads(v.CONFIG.read_text())
+            self.assertEqual(data["wake_phrases"], ["FRAME"])
+            self.assertFalse(data["sounds"])
+
+    def test_voice_shortcut(self):
+        import codex_voice
+        with patch.object(codex_voice.time, "sleep"), patch.object(v.sp, "run") as send, \
+                patch.object(v.sp, "check_output", return_value="Trust project?") as screen:
+            codex_voice.start_voice(["tmux", "-L", "test"])
+            send.assert_not_called()
+            screen.return_value = "Codex\n› Ask anything"
+            codex_voice.start_voice(["tmux", "-L", "test"])
+            send.assert_called_once_with(["tmux", "-L", "test", "send-keys", "F8"], check=True)
+
+    def test_apply_wake(self):
+        import sheet
+        with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"voice"), \
+                patch.object(v.feedback, "tell") as tell, patch.object(v, "output", return_value='{"ok":true}') as run:
+            v.CONFIG.write_text(json.dumps({"wake_phrases":["XBOX","HELLO"],"wake_word":False}))
+            sheet.save_wake("Hey Atlas")
+            run.assert_called_once_with(str(v.ROOT / "voice/ft-voice"), "reload")
+            data = json.loads(v.CONFIG.read_text())
+            self.assertFalse(data["wake_word"])
+            self.assertEqual(data["wake_phrases"], ["HEY ATLAS","HELLO"])
+            run.side_effect = OSError
+            sheet.save_wake("Xbox")
+            self.assertEqual(tell.call_args.args[-1], "error")
+            self.assertEqual(json.loads(v.CONFIG.read_text())["wake_phrases"], ["XBOX","HELLO"])
+
+    def test_custom_launch(self):
+        with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"voice"):
+            v.configure(True, "Hey Atlas")
+            v.configure(True)
+            data = json.loads(v.CONFIG.read_text())
+            self.assertEqual(data["wake_phrases"], ["HEY ATLAS"])
+            commands, errors = voice_commands.parse(data["commands"])
+            self.assertFalse(errors)
+            self.assertIsNone(voice_commands.match("Xbox open codex", commands))
+            for suffix in ("", " voice"):
+                hit = voice_commands.match("Hey Atlas open codex" + suffix, commands)
+                argv = v.route(hit.argv[-1])
+                self.assertEqual(argv[:5], [v.FLOAT, "run", "/usr/bin/konsole", "--separate", "-e"])
+                self.assertEqual(argv[-1], str(Path(v.SCRIPT).parent / "codex_voice.py") if suffix else str(Path(v.SCRIPT).parent))
+            for invalid in ("", "hey; reboot", "x"*49):
+                with self.assertRaises(ValueError):
+                    v.configure(True, invalid)
+            self.assertEqual(json.loads(v.CONFIG.read_text()), data)
+
     def test_wake(self):
         with tempfile.TemporaryDirectory() as d, patch.object(v, "CONFIG", Path(d)/"voice"):
             v.configure(True)
             data = json.loads(v.CONFIG.read_text())
             self.assertTrue(data["wake_word"] and data["sounds"])
-            self.assertEqual(data["wake_phrases"], ["FRAME"])
+            self.assertEqual(data["wake_phrases"], ["XBOX"])
             self.assertEqual(data["advanced"]["wake"]["boost"], 1.575)
             commands, errors = voice_commands.parse(data["commands"])
             self.assertFalse(errors)
@@ -245,12 +298,12 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
             commands, errors = voice_commands.parse(json.loads(v.CONFIG.read_text())["commands"])
             self.assertFalse(errors)
             for request, action in [
-                ("Frame can you uhh do the thing, like uh make a screenshot", "screenshot"),
+                ("Xbox can you uhh do the thing, like uh make a screenshot", "screenshot"),
                 ("Can you take a screen shot for me?", "screenshot"),
                 ("Grab a quick screenshot please.", "screenshot"),
                 ("Start a recording", "start"), ("Record my screen", "start"),
                 ("Please stop the screen recording", "stop"), ("Finish recording", "stop")]:
-                text, _ = voice_commands.strip_wake(request, ["FRAME"])
+                text, _ = voice_commands.strip_wake(request, ["XBOX"])
                 hit = voice_commands.match(text, commands)
                 self.assertIsNotNone(hit, request)
                 self.assertEqual(v.route(" ".join(hit.argv[2:]))[-1],action)

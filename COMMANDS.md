@@ -1,8 +1,10 @@
 # Framefix voice commands
 
-Say **Frame**, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. A second sound and a brief headset message report the result. A rising three-note cue means recording started, descending notes mean the video was saved, and two quick high notes mean a screenshot was saved. Other commands use one completion tone. Two low notes indicate a problem. Frametop Voice’s Sounds setting controls these cues. Audio and notices may appear in recordings. Commands that launch another program confirm dispatch only.
+Say **Xbox** or your chosen wake phrase, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. A second sound and a brief headset message report the result. A rising three-note cue means recording started, descending notes mean the video was saved, and two quick high notes mean a screenshot was saved. Other commands use one completion tone. Two low notes indicate a problem. Frametop Voice’s Sounds setting controls these cues. Audio and notices may appear in recordings. Commands that launch another program confirm dispatch only.
 
 Click the mint speech bubble beside the Frametop clock to open or focus this list. Right-click and choose **Center commands** to bring it in front of you.
+
+In Framefix Commands, edit **Wake phrase** and press **Apply**. Use English letters and single spaces, up to 48 characters. Try “Hey Atlas”. This replaces the first phrase and keeps additional phrases. Choose **Reset to Xbox** to restore the default. Listening must be enabled in Frametop Voice. Substitute your phrase wherever examples say Xbox.
 
 ## Dictation
 
@@ -21,7 +23,7 @@ Keep focus in the same field until typing finishes. Live text cannot be recalled
 
 With Room View on and other trackers stopped, choose **Occlusion on** in the command sheet for lightweight hand and forearm cutouts. This is a button only. It opens Konsole for local camera authorization. Cancel at the prompt with Ctrl+C. **Session busy** means the Framefix session lock is held, including during startup or diagnostics. It does not confirm hand detection.
 
-Closing the sheet leaves tracking running. Choose **Occlusion off** or say **Frame**, wait for the chime, then say **stop hand tracking**. No recording is written. This control does not start scene depth or mask snow. If tracking affects smoothness, stop it immediately.
+Closing the sheet leaves tracking running. Choose **Occlusion off** or say **Xbox**, wait for the chime, then say **stop hand tracking**. No recording is written. This control does not start scene depth or mask snow. If tracking affects smoothness, stop it immediately.
 
 ## Capture
 
@@ -33,7 +35,7 @@ Closing the sheet leaves tracking running. Choose **Occlusion off** or say **Fra
 | **Stop recording** · Stop the recording · Finish recording | Finalize the video started by Framefix |
 | **Take a screenshot** · Make a screenshot · Grab a screen shot · Screenshot | Save a PNG of the headset view |
 
-Try **“Frame, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
+Try **“Xbox, can you uhh do the thing, like uh make a screenshot?”** Common pauses, filler words and polite requests work. A long silence can end the command early. Ask for one action at a time. The parser rejects requests like “don't start recording” and “start recording and stop recording”.
 
 The start cue waits for video packets, which can take a few seconds. The headset notice indicates whether the mic was requested. It cannot detect whether your voice is audible. On the Framefix command sheet, check **Separate game and Frame mic tracks** before saying **Start recording** or pressing the start button. This enables the built-in mic for future recordings and keeps game/system audio and mic audio on separate tracks alongside the playback mix in one MP4. Other system sounds may be on the game track. In a multitrack editor, mute the mix to edit the two sources independently.
 
@@ -56,7 +58,7 @@ Videos go to `~/Videos/framecorder/` and may sync to devices paired with Frameco
 | **Volume up** · Volume down | Change headset output by five percentage points |
 | **Mute** · Unmute | Silence or restore headset output, including the wake chime |
 
-**Music while listening.** Say **Frame**, wait for the chime and music dip, then say **next song**. Active Chromium and Spotify audio dips while the command is heard and transcribed. It returns afterward, on a timeout or on disconnection. Master volume stays unchanged. Other audio playing through Chromium can dip too. The wake phrase itself must still be heard over the music. From the project folder run `./ducking remove` to disable this behavior or `./ducking install` to restore it.
+**Music while listening.** Say **Xbox**, wait for the chime and music dip, then say **next song**. Active Chromium and Spotify audio dips while the command is heard and transcribed. It returns afterward, on a timeout or on disconnection. Master volume stays unchanged. Other audio playing through Chromium can dip too. The wake phrase itself must still be heard over the music. From the project folder run `./ducking remove` to disable this behavior or `./ducking install` to restore it.
 
 Chromium can expose the active media tab without naming its website. If Spotify is in a browser, another active tab may receive the command. With multiple matching players, Framefix skips the action.
 
@@ -104,13 +106,15 @@ Try **“Could you please open the browser?”** Opening a floating app can brin
 | --- | --- |
 | Hold **left D-pad down**, speak, release | Dictate into the focused field with the input relay active |
 | **Type** followed by text · **Dictate** followed by text | Frametop’s default voice hook types into the focused field |
-| **Frame yes** · **Frame no** | Answer the visible Codex approval in the active Frametop Konsole tab. Yes sends the one-time Y shortcut. No sends the listed Esc or N shortcut. |
+| **Xbox yes** · **Xbox no** | Answer the visible Codex approval in the active Frametop Konsole tab. Yes sends the one-time Y shortcut. No sends the listed Esc or N shortcut. |
+| **Open Codex** | Say “Xbox, open Codex” for a new interactive Konsole in the Framefix checkout. Exit with /quit. |
+| **Open Codex voice** | Say “Xbox, open Codex voice” to request two-way audio in a new Codex terminal. Requires tmux, sign-in, voice access, microphone and speakers. Audio goes to Codex. If startup needs attention, finish setup and press F8 once at the prompt. Use /voice stop to end audio, then /quit. |
 | **Codex** followed by a question | Review the prompt in the desktop approval dialog. Approved prompts use the signed-in Codex account and may send project context. |
 | **Project Framefix** | Select the default project. Other names come from `~/.config/framefix-projects.json`. |
 | **Show transcript** | Open completed Codex turns for this project |
 | **Cancel Codex** · Interrupt Codex | Stop the current background task |
 
-Read the request first. Say **Frame**, wait for the chime, then say only **yes** or **no**. Nearby voices can also trigger recognition. The helper checks the active Konsole window and foreground Codex process, and compares the visible text twice in memory. It requires the English “Yes, proceed (y)” and “No, and tell Codex what to do differently” choices. It sends no Enter, writes no transcript and does not answer shell prompts, password requests, desktop dialogs or persistent permission options. Click the visible Konsole panel and release held keys first. The Frametop keyboard relay requires matching panel focus and uses US physical key positions. It sends once without retrying. Check the terminal for the result. Use the keyboard if the prompt or key layout differs.
+Read the request first. Say **Xbox**, wait for the chime, then say only **yes** or **no**. Nearby voices can also trigger recognition. The helper checks the active Konsole window and foreground Codex process, and compares the visible text twice in memory. It requires the English “Yes, proceed (y)” and “No, and tell Codex what to do differently” choices. It sends no Enter, writes no transcript and does not answer shell prompts, password requests, desktop dialogs or persistent permission options. Click the visible Konsole panel and release held keys first. The Frametop keyboard relay requires matching panel focus and uses US physical key positions. It sends once without retrying. Check the terminal for the result. Use the keyboard if the prompt or key layout differs.
 
 Use **Frametop Settings → Voice** to change the wake phrase, sounds or controller binding. Avoid speaking secrets. Frametop may log recognized commands.
 

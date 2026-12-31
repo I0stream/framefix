@@ -1,6 +1,7 @@
 #!/usr/bin/python3
 """Deterministic host commands invoked by Frametop Voice."""
 import json
+import re
 import socket
 import os
 from pathlib import Path
@@ -64,6 +65,11 @@ def output(*args):
 
 def route(text):
     key = " ".join(text.lower().strip(" .!?,").split())
+    if key in ("open codex", "open codex voice"):
+        terminal = [FLOAT, "run", "/usr/bin/konsole", "--separate", "-e"]
+        if key.endswith(" voice"):
+            return terminal + [sys.executable, str(Path(SCRIPT).with_name("codex_voice.py"))]
+        return terminal + [str(HOME / ".local/bin/codex"), "-C", str(Path(SCRIPT).parent)]
     if key.startswith("dictate "):
         # Preserve Frametop's one-shot shortcut as literal text, never another command.
         return [str(ROOT / "voice/ft-voice"), "type", " ".join(text.split()[1:])]
@@ -169,18 +175,23 @@ def execute(text):
     feedback.tell(completion(command))
     return 0
 
-def configure(enable):
+def configure(enable, wake=None):
     data = json.loads(CONFIG.read_text()) if CONFIG.exists() else {}
     prefix = [str(Path(__file__).resolve()), "command"]
     commands = [c for c in data.get("commands", []) if c.get("run", [])[:2] != prefix]
     if enable:
-        commands.append({"say": ["frame"], "run": prefix})
+        if wake is not None:
+            if not re.fullmatch(r"[A-Za-z]+(?: [A-Za-z]+)*", wake) or len(wake) > 48:
+                raise ValueError("Use English words")
+            data["wake_phrases"] = list(dict.fromkeys([wake.upper(), *data.get("wake_phrases", [])[1:]]))
+        for phrase in data.get("wake_phrases", ["XBOX"]):
+            commands.append({"say": [phrase.lower()], "run": prefix})
         for phrase in [*FIXED, "open", "close", "workspace", "project", "codex",
                        "cancel codex", "interrupt codex", "show transcript", *MEDIA, *phrases.LEADS, "next", "previous", "skip", "last", "spotify"]:
             commands.append({"say": [phrase], "run": prefix + [phrase]})
         data.setdefault("wake_word", True)
         if "wake_phrases" not in data:
-            data["wake_phrases"] = ["FRAME"]
+            data["wake_phrases"] = ["XBOX"]
             data.setdefault("advanced", {}).setdefault("wake", {}).setdefault("boost", 1.575)
         data.setdefault("sounds", True)
     data["commands"] = commands
