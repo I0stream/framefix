@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-31 · Stick finish
+
+Owner reports that clicking the right stick pastes and leaves dictation running. Expected one toggle and no paste. The enabled preference had no handler in the installed adapter. The pointer reported no stick binding and global overlay input off. The clipboard source remains unconfirmed. Fake-device routing and simulated installation drift checks passed. Physical acceptance pending.
+
 ## 2026-12-31 · Codex power
 
 The optional user service checks local turn markers and battery once per second. It releases idle protection when work stops, charge reaches 15% or battery data is unavailable. Display timers stay unchanged. Simulated cutoff, overlapping turns and cancellation passed. Live detection and temporary lock acquisition and release passed separately. Headset removal, Steam sleep and physical battery cutoff remain unverified.

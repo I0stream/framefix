@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Stick finish
+
+Coordinate a relay refresh and global overlay permission separately. Verify one click ends dictation without pasting. Keep occlusion offline pending alignment and performance checks.
+
 ## 2026-12-31 · Codex power
 
 Check idle protection during active turns and release at 15%. Keep display standby unchanged. Physical removal test pending.

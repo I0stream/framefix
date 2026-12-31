@@ -18,6 +18,7 @@ FRAMETOP_SOURCE="$root" ./snow test
 ./occlusion/bench pipeline census
 ./room test "$root"
 bash mouse/test-launch
+bash mouse/test-keyboard
 timeout 25 python3 mouse/test-relay.py "$root"
 python3 "$root/input/test/scroll-test.py"
 ./grab/check "$root"

@@ -1,0 +1,15 @@
+#!/bin/bash
+# Check deployment drift without starting or stopping the relay.
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+tmp=$(mktemp -d)
+export HOME="$tmp"
+trap 'rm -rf -- "$tmp"' EXIT
+dest=$HOME/.local/share/framefix/mouse
+mkdir -p "$dest"
+cp relay.py "$dest"
+if ./keyboard status; then exit 1; fi
+cp controller.py "$dest"
+./keyboard status
+echo '# old' >> "$dest/relay.py"
+if ./keyboard status; then exit 1; fi

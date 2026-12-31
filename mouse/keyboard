@@ -4,12 +4,21 @@ cd "$(dirname "$(realpath "$0")")"
 unit=frametop-input-relay.service
 drop=$HOME/.config/systemd/user/$unit.d/80-framefix-keys.conf
 helper=$HOME/.local/share/framefix/mouse/relay.py
-stock=$(realpath ~/.local/share/frametop/releases/current)/input/input-relay.py
 if [[ -L $drop ]] || { [[ -e $drop ]] && ! grep -qx '# Framefix keyboard' "$drop"; }; then
     echo "Preserving unmanaged override" >&2; exit 1
 fi
 case ${1:-} in
+ status)
+    for file in relay.py controller.py; do
+        if ! cmp -s "$file" "$(dirname "$helper")/$file"; then
+            echo "Installed $file missing or different. Coordinate a relay refresh." >&2
+            exit 1
+        fi
+    done
+    echo "Relay files match. Live bindings need a separate check."
+    exit 0 ;;
  install)
+    stock=$(realpath ~/.local/share/frametop/releases/current)/input/input-relay.py
     grep -Fxq "ExecStart=/usr/bin/python3 $stock" "$HOME/.config/systemd/user/$unit"
     python3 -c 'from relay import adapt, Path; import sys; sys.exit(adapt(Path(sys.argv[1]).read_bytes()) is None)' "$stock"
     install -Dm644 controller.py "$(dirname "$helper")/controller.py"
