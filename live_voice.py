@@ -20,6 +20,7 @@ class LiveWords:
         self.sent = []
         self.completed = []
         self.cancelled = False
+        self.stopped = False
 
     def poll(self):
         n = len(self.chunks)
@@ -38,7 +39,7 @@ class LiveWords:
         self.job = asyncio.create_task(self.update(end, pause or end != n or n - self.start >= 55))
 
     async def update(self, end, final):
-        if self.cancelled or self.start == end:
+        if self.cancelled or self.stopped or self.start == end:
             return
         try:
             v = self.voice
@@ -52,6 +53,21 @@ class LiveWords:
             if self.cancelled or not self.allowed():
                 self.cancelled = True
                 return
+            # Reserve only a separate utterance, never a suffix of dictated text.
+            phrase = " ".join(word.lower().strip(".,!?") for word in words)
+            if not self.sent and phrase and any(command.startswith(phrase) for command in
+                                              ("stop listening", "xbox stop listening")):
+                if not final:
+                    return
+                if phrase in ("stop listening", "xbox stop listening"):
+                    self.stopped = True
+                    v.wake_enabled = False
+                    v.reset_kws()
+                    v.update_mic()
+                    if v.take is self.take:
+                        # Finish outside this job: finish() waits for the job.
+                        v.spawn(v.stop_dictation())
+                    return
             # A revision behind the cursor cannot safely be repaired with Backspace.
             # Stop on a persistent mismatch instead of replaying or skipping words.
             if words[:len(self.sent)] != self.sent:

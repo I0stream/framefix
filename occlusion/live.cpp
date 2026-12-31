@@ -1,7 +1,7 @@
 // Local ring probe. Report timing and coverage only. No image files or display.
 #include "preview.h"
 #include "fhring.h"
-#include "match.h"
+#include "masks.h"
 #include "rectify.h"
 #include <fcntl.h>
 #include <sys/stat.h>
@@ -24,13 +24,15 @@ int main(int argc,char **argv){
     if(argc!=2 && argc!=3) return 2;
     std::unique_ptr<QApplication> app;
     std::unique_ptr<alignment::Preview> preview;
+    const bool showMasks=argc==3 && !strcmp(argv[2],"masks");
     if(argc==3){
         char *end=nullptr;
-        double distance=strtod(argv[2],&end);
-        if(*end) return 2;
+        double distance=showMasks?4*masks::foot:strtod(argv[2],&end);
+        if(!showMasks && *end) return 2;
         app=std::make_unique<QApplication>(argc,argv);
         preview=std::make_unique<alignment::Preview>();
         if(!preview->init(distance)) return 9;
+        if(showMasks) preview->window.setWindowTitle("4 ft test panel · white cutouts · left / right");
     }
     int fd=open(argv[1],O_RDONLY|O_NOFOLLOW|O_NONBLOCK|O_CLOEXEC);
     struct stat st{};
@@ -44,7 +46,8 @@ int main(int argc,char **argv){
     auto &a=cams.at("left"),&b=cams.at("right");
     depth::Rectifier r(a,b,W,H,96);
     int index[2]={-1,-1};
-    std::vector<unsigned char> raw[2],rect[2];
+    masks::Pair raw;
+    std::vector<unsigned char> rect[2];
     for(unsigned i=0;i<h.ncams;i++){
         auto &c=h.cams[i];
         if(!(c.flags&FH_CAM_COLOR) || (c.flags&FH_CAM_DARK)) continue;
@@ -66,11 +69,11 @@ int main(int argc,char **argv){
         if(preview){
             app->processEvents();
             if(!preview->window.isVisible()) return 0;
-            if(lastDraw && now()-lastDraw>300000000){
+            if(lastDraw && now()-lastDraw>(showMasks?50000000:300000000)){
                 preview->window.setText("Waiting for fresh stereo input");
                 lastDraw=0;
             }
-            if(now()-lastDraw<100000000){usleep(5000);continue;}
+            if(now()-lastDraw<(showMasks?33000000:100000000)){usleep(5000);continue;}
         }
         usleep(1500);
         uint64_t pos[2],n[2];
@@ -96,8 +99,18 @@ int main(int argc,char **argv){
         if(!ok) continue;
         if(preview){
             if(now()-earliest>50000000) continue;
-            lastDraw=now();
-            preview->draw(raw);
+
+            if(showMasks){
+                std::array<V3,2> eyes{preview->view(vr::Eye_Left).origin,preview->view(vr::Eye_Right).origin};
+                auto mask=masks::project(r,a.origin,raw,(now()-earliest)/1e6,
+                    (double(slot[0].capture_ns)-slot[1].capture_ns)/1e6,eyes,true);
+                if(now()-earliest>50000000) continue;
+                QImage image(2*W,H,QImage::Format_Grayscale8);
+                for(int e=0;e<2;e++) for(int y=0;y<H;y++) for(int x=0;x<W;x++)
+                    image.scanLine(y)[x+e*W]=mask[e][y*W+x]?255:0;
+                preview->window.setPixmap(QPixmap::fromImage(image.scaled(4*W,2*H)));
+            } else preview->draw(raw.data());
+            lastDraw=showMasks?earliest:now();
             for(int e=0;e<2;e++) last[e]=n[e];
             age.push_back((now()-earliest)/1e6);
             continue;

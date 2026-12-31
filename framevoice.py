@@ -26,7 +26,9 @@ CONFIRM = str(Path(SCRIPT).with_name("confirm.py"))
 MEDIA = [verb + suffix for verb in ("pause", "play", "resume")
          for suffix in ("", " media", " music", " spotify")]
 OCCLUSION_OFF = [str(Path(SCRIPT).parent / "occlusion/session"), "off"]
+WAKE_OFF = [str(ROOT / "voice/ft-voice"), "wake", "off"]
 FIXED = {
+    "stop listening": WAKE_OFF,
     "dictate": [sys.executable, SCRIPT, "begin-dictation"],
     "occlusion off": OCCLUSION_OFF,
     "turn off occlusion": OCCLUSION_OFF,
@@ -113,6 +115,8 @@ def completion(command):
         if (HOME / ".config/framefix/stick-dictation").is_file():
             return "Dictation requested · Click right stick to finish"
         return "Dictation requested · Right Ctrl to finish"
+    if command == WAKE_OFF:
+        return "Wake listening off · Use Voice settings to resume"
     if command == OCCLUSION_OFF:
         return "Framefix occlusion off"
     if command[:2] == [sys.executable, CONFIRM]:
@@ -148,6 +152,10 @@ def execute(text):
                                12: "Approval changed", 13: "Konsole window unclear",
                                14: "Click Konsole and release keys"}.get(code, "Konsole unavailable"), "error")
                 return 1
+        elif command == WAKE_OFF:
+            reply = json.loads(output(*WAKE_OFF))
+            if not reply.get("ok") or reply.get("wake_enabled") is not False:
+                raise ValueError("Voice did not confirm wake off")
         elif command == FIXED["save workspace"]:
             result = sp.run(command, timeout=70)
             if result.returncode == 12:

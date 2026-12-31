@@ -13,6 +13,9 @@ PYTHONPATH="$root/layout" python3 -m unittest test_screen_row test_height_check
 bash test-snow
 FRAMETOP_SOURCE="$root" ./snow test
 ./occlusion/bench rank
+./occlusion/bench census
+./occlusion/bench pipeline census
+./room test "$root"
 bash mouse/test-launch
 timeout 25 python3 mouse/test-relay.py "$root"
 python3 "$root/input/test/scroll-test.py"

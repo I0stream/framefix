@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## 2026-12-31 · Room, stereo masks and voice
+
+Simulations verified three-point registration and rollback. A 32-pixel repeated pattern initially gave 3,021 false matches. Same-view ambiguity checks removed them across seven synthetic periods. Stereo to curved masks measured 2.77 ms median and 3.27 ms p95 for the Census candidate versus 2.28/2.84 ms for the earlier reference run. No compositor change. Wake-off routing checked without switching off listening.
+
+Owner checks pending separately. Repeat room registration after power-off and inspect a non-sensitive stereo target only after local camera authorization. Verify wake-off and manual recovery. No live alignment, positional accuracy or performance claim.
+
 ## 2026-12-30 · FF-DOUBLECLICK
 
 Added optional lower right trigger double-click, bumper click and drag, and right stick dictation to Framefix Commands. Begin dictation uses the local voice service. Voice routing, simulated button sequences and offscreen sheet tested. Live input, pointer targeting, game handoff and Konsole typing remain unverified. No owner result yet.

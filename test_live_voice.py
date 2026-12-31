@@ -63,6 +63,21 @@ async def test():
     await live.finish()
     assert typed() == ""
 
+    live, feed, typed = scenario("Xbox, stop", "Xbox, stop listening.", "Xbox, stop listening.")
+    live.voice.take = live.take
+    live.voice.stop_dictation = Mock()
+    await feed(17)
+    await feed(8, False)
+    assert typed() == "" and live.stopped and not live.voice.wake_enabled
+    live.voice.stop_dictation.assert_called_once()
+    await live.finish()
+    assert typed() == ""
+
+    live, feed, typed = scenario("Please stop listening.")
+    await feed(5)
+    await live.finish()
+    assert typed() == "Please stop listening. "
+
     live, feed, typed = scenario("Turn on lights.")
     await feed(5)
     await live.finish()

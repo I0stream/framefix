@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Room, stereo masks and voice
+
+Verify manual room registration and rollback offline. Compare the stereo candidate with the reference before any live cutouts. Verify Stop listening without muting the session. Keep Native Desktop and active work undisturbed.
+
 ## 2026-12-30 · FF-DOUBLECLICK
 
 Desktop double-click and dictation approved. Offline checks passed. Owner reports dictation worked. Check “Xbox, dictate” and incremental typing separately before everyday use. Keep live rollout paused pending coordinated input relay update and headset checks.

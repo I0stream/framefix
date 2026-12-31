@@ -1,48 +1,11 @@
-#include "depth.h"
-#include "rectify.h"
-#include "match.h"
-#include <cassert>
-
-using Pair=std::array<std::vector<unsigned char>,2>;
-using Mask=std::array<Image,2>;
-constexpr double foot=.3048;
-const depth::Panel panel{{0,0,-4*foot},{1,0,0},{0,1,0},{0,0,1},1.6,.9};
-
-// Both cameras and the eyes share a stationary head frame in this probe.
-// Return a new empty mask for any unavailable pair, never the preceding mask.
-Mask project(const depth::Rectifier& r,V3 origin,const Pair& input,double age,double skew){
-    assert(r.w==W && r.h==H);
-    Mask out{};
-    if(!(age>=0 && age<=50 && std::abs(skew)<=3)) return out;
-    Pair rect;
-    for(int e=0;e<2;e++)
-        if(!r.apply(e,input[e],rect[e])) return out;
-    Image a,b;
-    std::copy(rect[0].begin(),rect[0].end(),a.begin());
-    std::copy(rect[1].begin(),rect[1].end(),b.begin());
-    auto disparity=reciprocal(a,b);
-    for(int y=2;y<H-2;y++) for(int x=2;x<W-2;x++){
-        int d=disparity[y*W+x];
-        if(!d) continue;
-        bool valid=true;
-        for(int j=-2;j<=2;j++) for(int k=-2;k<=2;k++){
-            int i=(y+j)*W+x+k;
-            if(r.map[0][i].index<0 || r.map[1][i-d].index<0) valid=false;
-        }
-        if(!valid) continue;
-        V3 surface=origin+r.direction(x,y)*(r.focal*r.baseline/d);
-        for(int e=0;e<2;e++){
-            auto uv=panel.cylinder({e?.032:-.032,0,0},surface,4*foot);
-            if(uv){
-                int u=std::min(W-1,int((*uv)[0]*W)),v=std::min(H-1,int((*uv)[1]*H));
-                out[e][v*W+u]=1;
-            }
-        }
-    }
-    return out;
-}
-
-int main(){
+#include "masks.h"
+int main(int argc,char **argv){
+    using namespace masks;
+    const bool advanced=argc==2 && std::string(argv[1])=="census";
+    auto simulate=[&](const depth::Rectifier& r,V3 origin,const Pair& frames,double age,double skew){
+        std::array<V3,2> eyes{{{-.032,0,0},{.032,0,0}}};
+        return project(r,origin,frames,age,skew,eyes,advanced);
+    };
     std::map<std::string,Camera> cams;
     std::string error;
     if(!load_color_calibration(cams,"left","right",true,2,error)) return 1;
@@ -71,15 +34,15 @@ int main(){
         }
     };
     render(false);
-    assert(project(r,a.origin,frames,10,1)==Mask{});
+    assert(simulate(r,a.origin,frames,10,1)==Mask{});
     render(true);
-    assert(project(r,a.origin,frames,51,1)==Mask{});
-    assert(project(r,a.origin,frames,10,4)==Mask{});
-    assert(project(r,a.origin,{},10,1)==Mask{});
+    assert(simulate(r,a.origin,frames,51,1)==Mask{});
+    assert(simulate(r,a.origin,frames,10,4)==Mask{});
+    assert(simulate(r,a.origin,{},10,1)==Mask{});
     std::vector<double> times;
     for(int n=0;n<40;n++){
         auto start=std::chrono::steady_clock::now();
-        auto mask=project(r,a.origin,frames,10,1);
+        auto mask=simulate(r,a.origin,frames,10,1);
         times.push_back(std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-start).count());
         double centers[2]{};
         for(int e=0;e<2;e++){

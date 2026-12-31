@@ -1,0 +1,17 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$(realpath "$0")")"
+ft=${2:-$HOME/.local/share/frametop/releases/current}
+lib=/opt/steamvr/bin/linuxarm64
+tmp=$(mktemp -d)
+trap 'rm -f "$tmp/point"; rmdir "$tmp"' EXIT
+case ${1:-} in
+    test|save|restore|undo) ;;
+    *) echo 'Use ./room save, restore or undo'; exit 2 ;;
+esac
+g++ -std=c++17 -O2 -I"$ft/screens/build/include" room-point.cpp -L"$lib" -Wl,-rpath,"$lib" -lopenvr_api -o "$tmp/point"
+if [[ $1 == test ]]; then
+    python3 -m unittest test_room
+else
+    PYTHONPATH="$ft/layout" python3 room.py "$1" "$tmp/point"
+fi

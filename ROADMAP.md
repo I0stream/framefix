@@ -32,7 +32,9 @@ Investigate reported stutter before advancing occlusion or spatial features. Wit
 - [ ] Add **Keep level** to each window’s menu for **Frame controller grabs only**. Match Frametop’s existing mouse drag behavior and leave mouse input unchanged. During a controller grab, keep the window facing the wearer as it moves around, above, below, closer or farther away. Lock roll relative to gravity. Compare the same drag with the mouse and each controller. Verify that twisting the controller keeps the horizontal edge level, release holds the final pose and disabling the option restores regular controller grabs.
 - [ ] Verify saved curved and flat choices alongside Keep Level in the separate controller build. Reopen desktop, floating and remote panels, compare app keys, change the radius and check recovery after a coordinated restart.
 
-## Deferred — room localization and shared spaces
+## Room localization and deferred shared spaces
+
+[Room A](ROOM.md) supports manual registration and desktop pose recovery. Automatic room recognition and the full power-cycle acceptance test remain open.
 
 1. [ ] **Remember placements across power cycles.** Save the position and orientation of windows, virtual speakers and game objects relative to the room. Place an object beside a desk, power Frame fully off and back on, then start from a different spot facing another direction. The object should still line up with the desk. If room recognition is uncertain, ask before restoring and preserve the saved layout.
 2. [ ] **Share a space between Frames.** Let a second Frame join by invitation. Both wearers can see and move shared objects from their own viewpoints and opt in to showing each other exactly what they see. Test a game scene, a shared Frametop window and virtual speakers that sound anchored to the same positions as each listener moves. Verify changes in both directions and that either wearer can stop sharing. Use a common room reference for co-located sessions.

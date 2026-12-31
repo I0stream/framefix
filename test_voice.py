@@ -9,6 +9,14 @@ import playback
 import voice_commands
 
 class TestVoice(unittest.TestCase):
+    def test_stop_listening(self):
+        self.assertEqual(v.route("Stop listening."), [str(v.ROOT / "voice/ft-voice"), "wake", "off"])
+        with self.assertRaises(ValueError):
+            v.route("stop listening tomorrow")
+        with patch.object(v, "output", return_value='{"ok":true,"wake_enabled":false}') as send, patch.object(v.feedback, "tell"):
+            self.assertEqual(v.execute("stop listening"), 0)
+            send.assert_called_once_with(*v.WAKE_OFF)
+
     def test_begin_dictation(self):
         self.assertEqual(v.route("Dictate."), [v.sys.executable, v.SCRIPT, "begin-dictation"])
         with tempfile.TemporaryDirectory() as folder, patch.object(v, "HOME", Path(folder)):

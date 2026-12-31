@@ -24,6 +24,7 @@ here=$(dirname "$(realpath "$0")")
 extra=()
 tracking=()
 alignment=()
+if [[ ${1:-} == masks ]]; then alignment=(masks); set -- stereo; fi
 if [[ ${1:-} == align ]]; then
     case ${2:-} in
         1) alignment=(0.3048) ;;
@@ -58,7 +59,7 @@ case ${1:-status} in
         ;;
     detached-light) tracking=(--threads 2 --nice 12 --max-hz 18 --full-rate 0) ;;
     on|detached) ;;
-    *) die "Use align, stereo, light, start, on, off, status or check" ;;
+    *) die "Use masks, align, stereo, light, start, on, off, status or check" ;;
 esac
 verify
 active steamvr || die "SteamVR must already be running."
