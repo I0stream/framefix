@@ -368,7 +368,38 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
         self.assertTrue(any("Next song" in row[1] for row in rows))
         self.assertEqual(v.route("show commands"),v.route("open command sheet"))
         self.assertEqual(v.route("show commands")[-1],panels.SHEET)
-        self.assertEqual(panels.launch_args(panels.SHEET)[-2:],[str(sheet.HERE / "sheet.py"), "--viewer"])
+        self.assertEqual(panels.launch_args(panels.SHEET, center=True)[-2:],[str(sheet.HERE / "sheet.py"), "--viewer"])
+
+    def test_desktop_sheet(self):
+        from unittest.mock import Mock
+        docked = dict(id="sheet", panel=1, floating=False, activeAt=1)
+        floating = dict(docked, panel=6, floating=True)
+        for existing in ([], [docked], [floating]):
+            with self.subTest(existing=existing), patch.object(panels.sp, "run") as run, \
+                    patch.object(panels, "windows", side_effect=[existing, [docked]]), \
+                    patch.object(panels.time, "sleep"):
+                sock = Mock()
+                panels.open_app(sock, panels.SHEET, {"screens": [{}]})
+                commands = [c.args[0] for c in run.call_args_list]
+                self.assertIn([panels.FLOAT, "activate", "sheet"], commands)
+                if not existing:
+                    self.assertIn([panels.FLOAT, "launch", "framefix-sheet-viewer", "screen=1"], commands)
+                elif existing[0]["floating"]:
+                    self.assertIn([panels.FLOAT, "dock", "sheet"], commands)
+                else:
+                    self.assertEqual(len(commands), 1)
+                self.assertEqual([c.args[0] for c in sock.ask.call_args_list], ["reveal 1", "show"])
+
+    def test_viewer_entry(self):
+        import sheet
+        with tempfile.TemporaryDirectory() as folder:
+            viewer = Path(folder) / sheet.VIEWER.name
+            with patch.object(sheet, "VIEWER", viewer):
+                sheet.viewer_entry()
+                self.assertIn("NoDisplay=true", viewer.read_text())
+                self.assertIn('sheet.py" --viewer', viewer.read_text())
+                sheet.viewer_entry(True)
+                self.assertFalse(viewer.exists())
 
     def test_free_sheet(self):
         from unittest.mock import Mock
@@ -392,7 +423,7 @@ print(json.dumps(dict(type='thread.started', thread_id='test-id')))
         docked = dict(id="sheet",panel=1,floating=False)
         floating = dict(id="sheet",panel=6,floating=True)
         with patch.object(panels.sp,"run") as run, patch.object(panels,"windows",return_value=[floating]):
-            self.assertEqual(panels.float_sheet(docked),floating)
+            self.assertEqual(panels.set_sheet_mode(docked, True),floating)
             self.assertEqual(run.call_args.args[0],[panels.FLOAT,"float","sheet"])
 
     def test_center_commands(self):

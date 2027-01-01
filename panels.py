@@ -15,11 +15,13 @@ FLOAT = str(ROOT / "float/ft-float")
 BROWSER = "org.chromium.Chromium"
 SHEET = "framefix-commands"
 
-def launch_args(app):
+def launch_args(app, center=False):
     if app == BROWSER:
         from browser_tabs import PROFILE as profile
         return [FLOAT, "run", "/usr/bin/flatpak", "run", BROWSER, f"--user-data-dir={profile}"]
     if app == SHEET:
+        if not center:
+            return [FLOAT, "launch", sheet.VIEWER.stem, "screen=1"]
         return [FLOAT, "run", "/usr/bin/python3", str(sheet.HERE / "sheet.py"), "--viewer"]
     return [FLOAT, "launch", app]
 
@@ -147,17 +149,17 @@ def remember_screens(ft, action):
     ft.save_layout(layout)
 
 
-def float_sheet(win):
-    """If the user docked the sheet, wait for its own output before moving it."""
-    if win["floating"]:
+def set_sheet_mode(win, floating):
+    """Wait for the same window to move before revealing or positioning its panel."""
+    if win["floating"] == floating:
         return win
-    sp.run([FLOAT, "float", win["id"]], check=True, timeout=6)
+    sp.run([FLOAT, "float" if floating else "dock", win["id"]], check=True, timeout=6)
     for _ in range(24):
         time.sleep(.1)
         for current in windows(SHEET):
-            if current["id"] == win["id"] and current["floating"] and current["panel"]:
+            if current["id"] == win["id"] and current["floating"] == floating and current["panel"]:
                 return current
-    raise ValueError("The command sheet did not acquire a floating panel")
+    raise ValueError("The command sheet did not reach the requested display")
 
 def position_sheet(sock, panel, center):
     # Frametop uses degrees about +Y and looks down -Z at zero yaw.
@@ -181,18 +183,21 @@ def position_sheet(sock, panel, center):
 def open_app(sock, app, layout, center=False):
     matches = windows(app)
     if not matches:
-        sp.run(launch_args(app), check=True, timeout=8)
+        sp.run(launch_args(app, center), check=True, timeout=8)
         for _ in range(40):
             time.sleep(.25)
             matches = windows(app)
-            if matches and matches[0]["floating"]:
+            if matches and matches[0]["panel"] and (matches[0]["floating"] or (app == SHEET and not center)):
                 break
     if not matches:
         raise ValueError("Application did not open")
     win = max(matches, key=lambda w: w["activeAt"])
     sp.run([FLOAT, "activate", win["id"]], check=True, timeout=6)
     if app == SHEET:
-        win = float_sheet(win)
+        win = set_sheet_mode(win, center)
+        if not center and win["panel"]:
+            sock.ask(f"reveal {win['panel']}")
+            return sock.ask("show")
     panel = win["panel"]
     if not panel:
         raise ValueError("No panel assigned")

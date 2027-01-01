@@ -329,3 +329,7 @@ Synthetic evidence includes peer filtering, role separation, replay refusal, loc
 ## 2027-01-01 · Change window
 
 Owner confirmed the first iPad share works and requested switching from Frame without reconnecting. The host pauses outgoing video for the picker and replaces the track on the same WebRTC sender. Cancel resumes the old source. Private display B checks two harmless windows, cancellation and Stop. Safari switching and headset timing await owner feedback.
+
+## 2027-01-01 · Desktop menu default
+
+Owner requested a regular desktop menu. Ordinary open forced both a floating launch and a lift of docked windows. A hidden viewer entry now targets desktop 1 on launch. Opening an existing sheet reveals its desktop or docks the floating sheet. Center commands keeps the explicit VR option. Mock checks cover launch, focus and docking. Physical placement and owner acceptance remain open.

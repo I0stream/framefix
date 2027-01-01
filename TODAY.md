@@ -102,3 +102,7 @@ Keep compositor trials paused and verify desktop continuity. Test [Desktop in Co
 ## 2027-01-01 · Switch the iPad view
 
 Initial sharing works per owner. Keep desktop continuity and the compositor pause in place. Check Change window with two harmless windows and cancel once. Verify Safari stays paired and Stop ends capture. Matched frame timing remains open.
+
+## 2027-01-01 · Desktop menu
+
+Check Menu A from the tray. Open on desktop 1, click again to focus, choose Center commands to float, then click normally to dock. Escape closes the menu. Confirm desktop continuity and keep compositor trials paused. The iPad switch check remains open.

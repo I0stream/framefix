@@ -15,6 +15,7 @@ import capture
 HERE = Path(__file__).resolve().parent
 TITLE = "Framefix Commands"
 ENTRY = Path.home() / ".local/share/applications/framefix-commands.desktop"
+VIEWER = ENTRY.with_name("framefix-sheet-viewer.desktop")
 TRAY = Path.home() / ".local/lib/framefix/commands-tray"
 AUTOSTART = Path.home() / ".config/frametop/autostart/framefix-commands.desktop"
 MARK = "# Framefix command viewer\n"
@@ -123,13 +124,20 @@ NoDisplay=true
 Terminal=false
 """)
 
+def viewer_entry(remove=False):
+    # A separate desktop ID lets ft-float launch on a screen without recursively
+    # invoking the normal open-or-focus launcher.
+    write_entry(VIEWER, TITLE, "Desktop command viewer", HERE / "sheet.py",
+                " --viewer", remove, hidden=True)
+
 def launcher(remove=False):
     tray_entry(remove)
+    viewer_entry(remove)
     write_entry(ENTRY, TITLE, "Search local voice commands", HERE / "sheet.py", "", remove)
     write_entry(ENTRY.with_name("framefix-reopen.desktop"), "Framefix Reopen Workspace",
                 "Restore saved apps and panels", HERE / "panels.py", " reopen", remove)
 
-def write_entry(entry, title, comment, script, args, remove):
+def write_entry(entry, title, comment, script, args, remove, hidden=False):
     if entry.is_symlink() or (entry.exists() and not entry.read_text().startswith(MARK)):
         raise RuntimeError("Preserving unmanaged desktop entry")
     if remove:
@@ -139,6 +147,7 @@ def write_entry(entry, title, comment, script, args, remove):
     entry.write_text(MARK + f"""[Desktop Entry]
 Type=Application
 Name={title}
+NoDisplay={"true" if hidden else "false"}
 Comment={comment}
 Exec=/usr/bin/python3 "{script}"{args}
 Icon=help-contents

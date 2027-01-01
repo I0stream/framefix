@@ -2,7 +2,7 @@
 
 Say **Xbox** or your chosen wake phrase, wait for the short high chime, then speak. The wake detector and command parser run locally. The tone means Frame is listening. A second sound and a brief headset message report the result. A rising three-note cue means recording started, descending notes mean the video was saved, and two quick high notes mean a screenshot was saved. Other commands use one completion tone. Two low notes indicate a problem. Frametop Voice’s Sounds setting controls these cues. Audio and notices may appear in recordings. Commands that launch another program confirm dispatch only.
 
-Click the mint speech bubble beside the Frametop clock to open or focus this list. Right-click and choose **Center commands** to bring it in front of you.
+Click the mint speech bubble beside the Frametop clock to open or focus this list on the desktop. Right-click and choose **Center commands** to bring it in front of you.
 
 In Framefix Commands, edit **Wake phrase** and press **Apply**. Use English letters and single spaces, up to 48 characters. Try “Hey Atlas”. This replaces the first phrase and keeps additional phrases. Choose **Reset to Xbox** to restore the default. Listening must be enabled in Frametop Voice. Substitute your phrase wherever examples say Xbox.
 
@@ -66,8 +66,8 @@ Chromium can expose the active media tab without naming its website. If Spotify 
 
 | Say | Result |
 | --- | --- |
-| **Center commands** · Centre commands | Bring the command sheet in front of you. Drag its grab bar to leave it where you want. |
-| **Show commands** · Open command sheet | Search this sheet offline in Framefix Commands |
+| **Center commands** · Centre commands | Float the command sheet in VR in front of you. Drag its grab bar to leave it where you want. |
+| **Show commands** · Open command sheet | Open the desktop menu or dock the floating menu again |
 | **Open browser** · Open Chromium · Open Chrome | Reuse an existing Frametop Chromium window or launch one with a separate browser profile |
 | **Close browser** | Ask a single matching browser window to close |
 | **Open files** · Close files | Dolphin file manager |
