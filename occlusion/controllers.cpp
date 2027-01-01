@@ -3,6 +3,26 @@
 #include <chrono>
 #include <cassert>
 
+// Measure inward error of the reduced convex parts before edge feathering.
+// Use independent directions, including oblique views of both grips.
+static double outlineError(bool right){
+    auto full=framefix::modelParts(right), reduced=framefix::load(right);
+    double worst=0;
+    for(int i=0;i<1024;i++){
+        double z=(i+.5)/512.-1, r=std::sqrt(1-z*z), angle=i*2.39996323;
+        double x=r*std::cos(angle),y=r*std::sin(angle);
+        auto extent=[&](const auto &points){
+            assert(!points.empty());
+            double best=-1;
+            for(auto &p:points) best=std::max(best,x*p[0]+y*p[1]+z*p[2]);
+            return best;
+        };
+        for(int k=0;k<3;k++)
+            worst=std::max(worst,extent(full[k])-extent(reduced[k]));
+    }
+    return worst;
+}
+
 int main(int argc,char **argv){
     if (argc==2 && std::string(argv[1])=="live") {
         vr::EVRInitError err{};
@@ -22,6 +42,12 @@ int main(int argc,char **argv){
         vr::VR_Shutdown();
         return live.hulls.empty();
     }
+    auto startLoad=std::chrono::steady_clock::now();
+    for(bool right:{false,true}) assert(!framefix::load(right)[0].empty());
+    printf("Model preparation %.2f ms\n",std::chrono::duration<double,std::milli>(std::chrono::steady_clock::now()-startLoad).count());
+    double worst=std::max(outlineError(false),outlineError(true));
+    printf("Maximum sampled controller part shortfall %.2f mm\n",1000*worst);
+    assert(worst<.003);
     handcut::Panel panel{Identity(),1.6,.9,0,1920,1080};
     panel.pose.m[2][3]=-1.2f;
     double eyes[2][3]={{-.032,0,0},{.032,0,0}};

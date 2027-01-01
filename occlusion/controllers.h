@@ -12,10 +12,10 @@ using Shape = std::array<std::vector<Point>,3>;
 
 // Reduce the local SteamVR model once. Keep the trigger, body and grip separate
 // so a single convex outline cannot bridge the empty space below the trigger.
-inline Shape load(bool right) {
+inline Shape modelParts(bool right) {
     std::string name = right ? "frame_controller_right" : "frame_controller_left";
     std::ifstream file("/opt/steamvr/drivers/frame_controller/resources/rendermodels/"+name+"/"+name+".obj");
-    Shape parts, result;
+    Shape parts;
     std::string line;
     while (std::getline(file,line)) {
         if (line.compare(0,2,"v ")) continue;
@@ -26,14 +26,41 @@ inline Shape load(bool right) {
         if (p[1]>-.028f && p[2]<.085f) parts[1].push_back(p);
         if (p[2]>.070f) parts[2].push_back(p);
     }
+    return parts;
+}
+
+inline Shape load(bool right) {
+    Shape parts=modelParts(right), result;
     for (int i=0;i<3;i++) {
         auto &src=parts[i], &dst=result[i];
         if (src.size()<4) return {};
-        for (int x=-1;x<=1;x++) for (int y=-1;y<=1;y++) for (int z=-1;z<=1;z++) {
-            if (!x && !y && !z) continue;
-            auto dot=[&](const Point &p){return x*p[0]+y*p[1]+z*p[2];};
-            auto p=*std::max_element(src.begin(),src.end(),[&](auto &a,auto &b){return dot(a)<dot(b);});
-            if (std::find(dst.begin(),dst.end(),p)==dst.end()) dst.push_back(p);
+        // Add the most underrepresented extreme first. Bound per-frame
+        // projection cost even for a detailed model.
+        constexpr int samples=384;
+        std::array<Point,samples> directions, extremes;
+        std::array<float,samples> target, current;
+        current.fill(-1);
+        auto dot=[](Point a,Point b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];};
+        for(int j=0;j<samples;j++){
+            float z=(2*j+1.f)/samples-1, r=std::sqrt(1-z*z), angle=j*2.39996323f;
+            Point d=directions[j]={r*std::cos(angle),r*std::sin(angle),z};
+            target[j]=-1;
+            for(auto &p:src){
+                float v=dot(d,p);
+                if(v>target[j]) { target[j]=v; extremes[j]=p; }
+            }
+        }
+        while(dst.size()<26){
+            int best=-1;
+            float gap=.00065f;
+            for(int j=0;j<samples;j++){
+                float error=target[j]-current[j];
+                if(error>gap){ best=j; gap=error; }
+            }
+            if(best<0) break;
+            dst.push_back(extremes[best]);
+            for(int j=0;j<samples;j++)
+                current[j]=std::max(current[j],dot(directions[j],dst.back()));
         }
         if (dst.size()<4) return {};
     }

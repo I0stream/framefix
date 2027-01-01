@@ -65,6 +65,8 @@ Framecorder stops automatically. The script verifies video packets and duration,
 
 ### Tracked controllers
 
+**Controllers A** requires the matching source and installed Frame controller models. Run `./occlusion/bench controllers` without arguments. Expect preparation time, sampled shortfall below 3 mm and projection timings. Ctrl+C cancels. Report Controllers A pass or the first failure. This offline check compares the reduced convex parts against model vertices across 1,024 directions per part before projection. It cannot measure physical fit, concave gaps or visible lag. The floating GPU test also checks that a laptop stays visible when controllers move behind a window or lose tracking.
+
 The isolated `./grab/build --floating` experiment also supports both physical Frame controllers while Room View and cutouts are enabled. It reads the installed SteamVR models locally and approximates the trigger, body and grip with separate convex hulls. Valid controller poses work independently of hand detections. Unknown models, virtual pointers and invalid tracking contribute no mask. Native SteamVR panels remain outside this renderer.
 
 - `./occlusion/bench controllers` checks synthetic stereo projection, depth rejection and tracking validity with the locally installed models.

@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-31 · Physical controllers
+
+Owner wants natural controller visibility through windows. Maximum sampled inward error of convex parts fell from 5.53 to 2.70 mm on local models. Synthetic stereo projection measured 19.06 µs median and 20.10 µs p95. Model preparation took 15.71 ms and needs to move outside interactive rendering before deployment. Offscreen GPU checks passed for both controllers alongside the laptop, solid gaps, depth rejection and tracking loss. No live alignment or overlay changes.
+
 ## 2026-12-31 · Laptop occlusion
 
 Owner wants a real laptop to obscure windows behind it alongside body occlusion. Synthetic lid, keyboard and limb projection measured 1.93 µs median and 1.98 µs p95 for one stereo panel. Offscreen GPU readback passed for the lid, keyboard, stereo edge, outside, nearer window and registration removal. No physical test or live integration. Laptop A in occlusion/README.md is the offline check.

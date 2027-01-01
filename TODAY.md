@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Physical controllers
+
+Check controller outlines, tracking loss and laptop coexistence offline. Keep Steam overlays unchanged. Resolve first-use model load before live trials.
+
 ## 2026-12-31 · Laptop occlusion
 
 Test a stationary laptop and limb together offline. Keep live cutouts off pending registration, alignment and matched performance checks.

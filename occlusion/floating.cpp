@@ -87,5 +87,40 @@ int main(){
         }
     }
     puts("Laptop lid, keyboard, outside, nearer panel and removal passed in both eyes");
+    // Keep the laptop visible while the controllers move behind the
+    // panel or lose tracking. Reuse the same source to catch stale holes.
+    panel.pose.m[2][3]=-1.2f;
+    panel.curve=0;
+    for(int pass=0;pass<3;pass++){
+        handcut::Matte scene;
+        assert(exampleLaptop().append(scene,true));
+        for(int side:{-1,1}){
+            pose.mDeviceToAbsoluteTracking.m[0][3]=side*.25f;
+            pose.mDeviceToAbsoluteTracking.m[2][3]=pass==1?-1.6f:-.55f;
+            pose.bPoseIsValid=pass!=2;
+            assert(framefix::append(scene,pose,side<0?"frame_controller_left":
+                                   "frame_controller_right")==pose.bPoseIsValid);
+        }
+        assert(handcut::Project(panel,scene,positions,eyes));
+        auto out=r.Composite(1,&b,67,b,eyes,{60,40,1280,720});
+        r.Finish();
+        out=r.Composite(1,&b,67,b,eyes,{60,40,1280,720});
+        assert(out);
+        glBindFramebuffer(GL_FRAMEBUFFER,out->fbo);
+        for(int eye:{0,1}){
+            auto alpha=[&](int x){
+                unsigned char px[4]{};
+                glReadPixels(eye*1280+x,360,1,1,GL_RGBA,GL_UNSIGNED_BYTE,px);
+                assert(glGetError()==GL_NO_ERROR);
+                return px[3];
+            };
+            assert(alpha(640)==0);
+            for(int side:{-1,1}){
+                assert(alpha(640+side*436+(eye?-30:30))==(pass?255:0));
+                assert(alpha(640+side*300)==255);
+            }
+        }
+    }
+    puts("Both controllers, gap, laptop, depth and tracking loss passed in both eyes");
     r.DropPanel(1);
 }
