@@ -146,3 +146,11 @@ Run `./occlusion/bench census` for synthetic repeated textures and exposure chan
 **Mask A** requires Room View on, other trackers and cutouts off, no recording or screen sharing, and local camera authorization. Save work first. Run `./occlusion/session masks` in Konsole. Keep still and place a textured object about two feet away against a background over six feet away. The five-second desktop preview shows the two eyes side by side. White marks indicate proposed cutouts in a four-foot curved test panel. The far background should stay black. Move the object away and check for lingering white patches. Close the window or press Ctrl+C to stop. Report Mask A pass or the first eye and distance that failed. No frames are saved by the probe.
 
 This preview uses assumed camera ordering and crop. It cannot establish actual Room View alignment, motion compensation or final display latency. Complete independent stationary and moving alignment tests before changing panel alpha. Use the existing Framefix **Occlusion on** for hand and forearm cutouts only.
+
+## Laptop in front of a window
+
+**Laptop A** runs offline with the matching Frametop source. Run `./occlusion/bench laptop`. Expect a stereo projection timing line and a successful exit. Ctrl+C cancels. Report Laptop A pass or the first error. The test uses synthetic laptop corners and a simulated limb. It needs no camera, headset restart or settings changes.
+
+The two hinge endpoints, top left and front left define separate display and keyboard surfaces in standing coordinates. This can represent a glossy screen without matching its changing contents. Both eyes project the surfaces independently. A closer window should stay solid. The caller must invalidate registration when the laptop moves, the lid angle changes or tracking resets. No live registration or automatic movement detection exists yet.
+
+For a separate offscreen GPU test, run `./occlusion/bench floating` outside performance samples. It briefly uses the render device with a synthetic cropped window and checks alpha for both eyes. Its printed copy timing excludes the laptop checks. No compositor is installed. Live use still requires measured registration, alignment checks, a rollback test and matched workload timing.

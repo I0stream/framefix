@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-31 · Laptop occlusion
+
+Owner wants a real laptop to obscure windows behind it alongside body occlusion. Synthetic lid, keyboard and limb projection measured 1.93 µs median and 1.98 µs p95 for one stereo panel. Offscreen GPU readback passed for the lid, keyboard, stereo edge, outside, nearer window and registration removal. No physical test or live integration. Laptop A in occlusion/README.md is the offline check.
+
 ## 2026-12-31 · Screen preference
 
 Owner reports One screen works until restart. Reproduced stale startup visibility offline. The menu now saves the first two screens’ visibility in the arrangement and startup profile. Simulated One screen and Both screens passed with and without a startup profile. Physical restart pending.

@@ -4,6 +4,7 @@
 #include <cassert>
 #include <chrono>
 #include "controllers.h"
+#include "test_laptop.h"
 
 int main(){
     handcut::Renderer r;
@@ -59,5 +60,32 @@ int main(){
             assert(glGetError()==GL_NO_ERROR && px[3]==(pass?255:0));
         }
     }
+    // Reuse the same cropped source. Removing registration must restore
+    // even an unchanged client buffer on the next completed draw.
+    for(int pass=0;pass<3;pass++){
+        handcut::Matte desk;
+        assert(exampleLaptop().append(desk,pass!=2)==(pass!=2));
+        panel.pose.m[2][3]=pass==1?-.4f:-1.2f;
+        assert(handcut::Project(panel,desk,positions,eyes)==(pass==0));
+        auto out=r.Composite(1,&b,66,b,eyes,{60,40,1280,720});
+        r.Finish();
+        out=r.Composite(1,&b,66,b,eyes,{60,40,1280,720});
+        assert(out);
+        glBindFramebuffer(GL_FRAMEBUFFER,out->fbo);
+        for(int eye:{0,1}){
+            auto alpha=[&](int x,int y){
+                unsigned char px[4]{};
+                glReadPixels(eye*1280+x,y,1,1,GL_RGBA,GL_UNSIGNED_BYTE,px);
+                assert(glGetError()==GL_NO_ERROR);
+                return px[3];
+            };
+            assert(alpha(640,360)==(pass?255:0));
+            assert(alpha(640,520)==(pass?255:0));
+            assert(alpha(100,360)==255);
+            // At lid height the right silhouette edge differs by eye.
+            assert(alpha(845,360)==(!pass && !eye?0:255));
+        }
+    }
+    puts("Laptop lid, keyboard, outside, nearer panel and removal passed in both eyes");
     r.DropPanel(1);
 }

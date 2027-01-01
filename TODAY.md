@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Laptop occlusion
+
+Test a stationary laptop and limb together offline. Keep live cutouts off pending registration, alignment and matched performance checks.
+
 ## 2026-12-31 · Screen preference
 
 Check One screen and Both screens across startup offline. Leave the headset restart to the owner.

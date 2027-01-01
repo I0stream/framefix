@@ -8,6 +8,9 @@ lib=/opt/steamvr/bin/linuxarm64
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 case "${1:-hands}" in
+  laptop)
+    g++ -O2 -std=c++17 -I"$s" -I"$s/build/include" laptop.cpp "$s/handcut.cpp" -o "$tmp/probe"
+    "$tmp/probe" ;;
   floating|controllers)
     ./prepare "$tmp"
     sed 's@\.\./handcut.h@handcut.h@; /^int main(/,$d' "$s/tests/matte_bench.cpp" > "$tmp/matte_helpers.h"
