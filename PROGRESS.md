@@ -325,3 +325,7 @@ Owner saw one desktop after Both screens. Live inspection found two revealed des
 Owner saw the headset mirror when trying to read a stationary terminal. The observed Steam Link capture was VR. Commands now offers a separate direct browser share and a headset handoff. [Pairing and safety](cast/README.md). No automatic capture or compositor changes.
 
 Synthetic evidence includes peer filtering, role separation, replay refusal, lockout and stream interlock tests. Two headless Chromium profiles exchanged a generated video over loopback. Real Safari, portal source selection, stop latency and headset timing remain unverified. Owner check “Private display A” uses a harmless window first. Move your head and open a different window. The selected window alone should remain visible. Tap Stop and confirm capture ends. Report pass or the first mismatch without screenshots.
+
+## 2027-01-01 · Change window
+
+Owner confirmed the first iPad share works and requested switching from Frame without reconnecting. The host pauses outgoing video for the picker and replaces the track on the same WebRTC sender. Cancel resumes the old source. Private display B checks two harmless windows, cancellation and Stop. Safari switching and headset timing await owner feedback.

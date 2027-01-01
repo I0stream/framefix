@@ -98,3 +98,7 @@ Check Both screens from One screen. Verify desktop 2 appears on the right withou
 ## 2027-01-01 · Private iPad display
 
 Keep compositor trials paused and verify desktop continuity. Test [Desktop in Commands](cast/README.md) with a harmless window on trusted Wi-Fi. Check isolation, legibility and stop behavior, then compare matched idle and sharing frame times. Keep Steam Link for headset viewing.
+
+## 2027-01-01 · Switch the iPad view
+
+Initial sharing works per owner. Keep desktop continuity and the compositor pause in place. Check Change window with two harmless windows and cancel once. Verify Safari stays paired and Stop ends capture. Matched frame timing remains open.
