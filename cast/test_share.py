@@ -3,6 +3,7 @@ import ipaddress
 from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
+from unittest.mock import patch
 
 from share import Pair, Endpoint, last_ipad, certificate
 
@@ -48,6 +49,15 @@ class Cast(unittest.TestCase):
         p.exchange(True, "/stop", p.host, "")
         self.assertTrue(p.done.is_set())
         self.assertIsNone(p.exchange(False, "/poll", viewer, ""))
+
+    def test_five_digit_pairing(self):
+        with patch("share.secrets.randbelow", return_value=42) as draw:
+            pair = Pair()
+        draw.assert_called_once_with(100000)
+        self.assertEqual(pair.pin, "00042")
+        self.assertIsNone(pair.exchange(False, "/offer", "42", "offer"))
+        self.assertIsNone(pair.exchange(False, "/offer", "00000042", "offer"))
+        self.assertIn("token", pair.exchange(False, "/offer", "00042", "offer"))
 
     def test_lockout(self):
         for _ in range(5):

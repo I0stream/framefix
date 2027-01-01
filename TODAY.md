@@ -106,3 +106,7 @@ Initial sharing works per owner. Keep desktop continuity and the compositor paus
 ## 2027-01-01 · Desktop menu
 
 Check Menu A from the tray. Open on desktop 1, click again to focus, choose Center commands to float, then click normally to dock. Escape closes the menu. Confirm desktop continuity and keep compositor trials paused. The iPad switch check remains open.
+
+## 2027-01-01 · Five-digit casting
+
+Check a fresh Safari pairing with five digits and compare the second code. Desktop placement and iPad switching checks remain open.

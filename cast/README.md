@@ -6,7 +6,7 @@ For Desktop use a trusted private Wi-Fi network, Chromium on FrameTop and Safari
 
 1. Choose Desktop in Framefix Commands. Check the address against the iPad's Settings → Wi-Fi → ⓘ → IP Address. Cancel if different.
 2. Type the exact HTTPS address displayed by the Frame in Safari. A temporary self-signed certificate will cause a warning. It provides encryption without verified server identity. Use only on a network you control. If unsure, stop. Never install a certificate profile or disable browser protections.
-3. Enter the eight digits. Compare the second code on both screens before approving on the Frame. A mismatch means stop. This compares the browser offer and cannot authenticate a maliciously replaced viewer page.
+3. Enter the five digits, including any leading zeros. Compare the second code on both screens before approving on the Frame. A mismatch means stop. This compares the browser offer and cannot authenticate a maliciously replaced viewer page.
 4. Choose Window and a harmless test window first. Entire Screen includes notifications and other apps. The portal can label a whole FrameTop output as a screen. Check the preview and cancel if ambiguous.
 5. In the Frame browser, choose **Change window**. The outgoing video pauses while you choose. Cancel resumes the previous source. Select the next window before closing the old one. The iPad stays paired.
 6. Tap Stop in the viewer or the Frame browser. End a pending session with Stop desktop in Commands. Confirm the browser capture indicator disappears before typing anything sensitive. Close the sharing browser window if necessary. Starting Steam Link again can expose the headset view immediately.

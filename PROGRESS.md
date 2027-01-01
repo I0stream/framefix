@@ -333,3 +333,7 @@ Owner confirmed the first iPad share works and requested switching from Frame wi
 ## 2027-01-01 · Desktop menu default
 
 Owner requested a regular desktop menu. Ordinary open forced both a floating launch and a lift of docked windows. A hidden viewer entry now targets desktop 1 on launch. Opening an existing sheet reveals its desktop or docks the floating sheet. Center commands keeps the explicit VR option. Mock checks cover launch, focus and docking. Physical placement and owner acceptance remain open.
+
+## 2027-01-01 · Five-digit casting
+
+Owner requested a shorter pairing code. Generator and Safari input now use five digits. Tests cover leading zeros, incorrect lengths and five-attempt lockout. Peer filtering and the second comparison remain unchanged. Fresh iPad pairing awaits confirmation.

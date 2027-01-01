@@ -19,7 +19,7 @@ body.live main>*:not(#stop){display:none}
 <h1 id="title">Private display</h1>
 <p id="note">Preparing local connection…</p>
 <strong id="detail"></strong>
-<form hidden id="form"><input id="pin" inputmode="numeric" pattern="[0-9]{8}" placeholder="8-digit code" required autocomplete="off"><button>Pair iPad</button></form>
+<form hidden id="form"><input id="pin" inputmode="numeric" pattern="[0-9]{5}" maxlength="5" placeholder="5-digit code" required autocomplete="off"><button>Pair iPad</button></form>
 <div><button hidden id="share">Codes match · Choose source</button></div>
 <button hidden id="change">Change window</button>
 <button id="stop">Stop</button>

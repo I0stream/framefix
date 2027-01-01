@@ -60,7 +60,7 @@ def certificate(folder, ip):
 
 class Pair:
     def __init__(self):
-        self.pin = f"{secrets.randbelow(10**8):08d}"
+        self.pin = f"{secrets.randbelow(10**5):05d}"
         self.host = secrets.token_urlsafe(32)
         self.viewer = secrets.token_urlsafe(32)
         self.tries = 5
