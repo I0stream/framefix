@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Screen preference
+
+Check One screen and Both screens across startup offline. Leave the headset restart to the owner.
+
 ## 2026-12-31 · Codex voice and wake phrase
 
 Check Codex launch and wake phrase changes offline. Leave live microphone and headset checks to the owner.

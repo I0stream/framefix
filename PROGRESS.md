@@ -1,5 +1,9 @@
 # Framefix verification log
 
+## 2026-12-31 · Screen preference
+
+Owner reports One screen works until restart. Reproduced stale startup visibility offline. The menu now saves the first two screens’ visibility in the arrangement and startup profile. Simulated One screen and Both screens passed with and without a startup profile. Physical restart pending.
+
 ## 2026-12-31 · Codex voice and wake phrase
 
 Simulated custom wake routing and both Codex launches passed. Live wake detection, terminal focus and two-way audio await owner testing.

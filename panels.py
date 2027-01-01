@@ -93,9 +93,34 @@ def level_windows(sock, layout):
         except RuntimeError as error:
             print(error, file=sys.stderr)  # A window may have closed since spotlist.
 
-def panel_action(sock, action):
+def panel_action(sock, action, ft=None):
     for command in PANEL_ACTIONS[action]:
         sock.ask(command)
+    if ft is not None and action in ("one", "both"):
+        remember_screens(ft, action)
+
+
+def remember_screens(ft, action):
+    layout = ft.load_layout()
+    screens = layout.setdefault("screens", [])
+    if ft.screen_count(layout) < 2:
+        return
+    while len(screens) < 2:
+        screens.append({})
+    screens[0].pop("hidden", None)
+    if action == "one":
+        screens[1]["hidden"] = True
+    else:
+        screens[1].pop("hidden", None)
+
+    # Frametop reapplies profile visibility after loading the arrangement.
+    name = ft.start_profile(layout)
+    if name:
+        profile = layout.setdefault("profiles", {}).setdefault(name, {})
+        hidden = [n for n in profile.get("hidden", []) if n not in (1, 2)]
+        profile["hidden"] = ([2] if action == "one" else []) + hidden
+    ft.save_layout(layout)
+
 
 def float_sheet(win):
     """If the user docked the sheet, wait for its own output before moving it."""
@@ -184,7 +209,7 @@ if __name__ == "__main__":
     if action == "level":
         level_windows(sock, layout)
     elif action in PANEL_ACTIONS:
-        panel_action(sock, action)
+        panel_action(sock, action, ft_layout)
         if action in ("one", "both"):
             for panel in range(1, 2 if action == "one" else 3):
                 level_panel(sock, panel)

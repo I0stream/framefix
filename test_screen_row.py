@@ -146,3 +146,28 @@ class Row(unittest.TestCase):
         commands = [c.args[0] for c in sock.ask.call_args_list]
         self.assertEqual([s for s in commands if s.startswith("pose ")],
                          ["pose 1 0 0 1 2 0 1 0 1.80000 -1 0 0 3"])
+
+
+class ScreenStartup(unittest.TestCase):
+    def test_last_menu_choice_survives_startup(self):
+        import os
+        import ft_layout as ft
+        import panels
+
+        with tempfile.TemporaryDirectory() as directory, patch.object(
+                ft, "LAYOUT_PATH", str(Path(directory) / "layout.json")), patch.dict(
+                os.environ, FT_PROFILE=""):
+            for default in ("Work", None):
+                ft.save_layout(dict(default_profile=default, screens=[{}, {}],
+                                    layouts={"Work": [{}, {}]},
+                                    profiles={"Work": {"hidden": [1], "windows": []},
+                                              "Focus": {"hidden": [2]}}))
+                for action in ("one", "both"):
+                    panels.panel_action(Mock(), action, ft)
+                    layout = ft.load_layout()
+                    name = ft.start_profile(layout)
+                    if name:
+                        ft.use_hidden(layout, name)
+                    self.assertFalse(layout["screens"][0].get("hidden"))
+                    self.assertEqual(bool(layout["screens"][1].get("hidden")), action == "one")
+                    self.assertEqual(layout["profiles"]["Focus"], {"hidden": [2]})
