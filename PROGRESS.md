@@ -315,3 +315,7 @@ The active relay and pointer were running with the native Steam page. The startu
 - Owner reports intermittent stutter in regular use. Feature rollout paused. No cause established or settings changed.
 - Live timing-only check at 144 Hz reported 118 repeated scanouts across six five-second windows, ranging from zero to 62 per window. Worst single record had five repeats. No missing frame indices. Activity was uncontrolled and perceptual correlation is pending. The prior 90 Hz result is not a matched baseline.
 - Next repeat with the same workload and refresh rate, then isolate one optional component at a time in a coordinated session.
+
+## 2027-01-01 · Second desktop
+
+Owner saw one desktop after Both screens. Live inspection found two revealed desktops only five degrees apart. Both screens now places free desktop 2 to the right before revealing it. Focused simulations passed. Live placement left desktop 1 unchanged and confirmed matching heights with about 67 degrees of separation. Physical menu check pending.

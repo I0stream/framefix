@@ -171,3 +171,27 @@ class ScreenStartup(unittest.TestCase):
                     self.assertFalse(layout["screens"][0].get("hidden"))
                     self.assertEqual(bool(layout["screens"][1].get("hidden")), action == "one")
                     self.assertEqual(layout["profiles"]["Focus"], {"hidden": [2]})
+
+
+class SecondDesktop(unittest.TestCase):
+    def test_both_places_second_right_of_first_even_after_turning(self):
+        import panels
+        for pin in ("none", "head"):
+            commands = []
+            def ask(cmd):
+                commands.append(cmd)
+                return {"head": "ok 10 1 4 -90",
+                        "get 1": "ok 8 1.5 4 0 0 -1 0 1 0 1 0 0 1.6 .9 2 none",
+                        "get 2": f"ok 7 1 4 0 0 -1 0 1 0 1 0 0 1.6 .9 3 {pin}"}.get(cmd, "ok")
+            panels.select_screens(Mock(ask=ask), "both", Mock(screen_count=lambda _: 1))
+            moves = [cmd for cmd in commands if cmd.startswith("place 2 ")]
+            if pin == "head":
+                self.assertFalse(moves)
+                continue
+            self.assertEqual(len(moves), 1)
+            x, y, z, yaw, *_ = map(float, moves[0].split()[2:])
+            self.assertAlmostEqual(y, 1.5)
+            self.assertLess(z, 4)
+            self.assertAlmostEqual(math.hypot(x-10, z-4), 2, places=4)
+            self.assertLess(yaw, 45)
+            self.assertLess(commands.index(moves[0]), commands.index("reveal 2"))

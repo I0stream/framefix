@@ -7,7 +7,7 @@ import subprocess as sp
 import sys
 import time
 import sheet
-from screen_height import WORKSPACE, save_reference, verify_reopen
+from screen_height import WORKSPACE, head, save_reference, verify_reopen
 
 ROOT = Path.home() / ".local/share/frametop/releases/current"
 FLOAT = str(ROOT / "float/ft-float")
@@ -98,6 +98,31 @@ def panel_action(sock, action, ft=None):
         sock.ask(command)
     if ft is not None and action in ("one", "both"):
         remember_screens(ft, action)
+
+
+def place_second_right(sock):
+    first, second = (sock.ask(f"get {n}").split() for n in (1, 2))
+    if second[16] != "none":
+        return
+    ex, _, ez, _ = head(sock)
+    dx, dz = float(first[1]) - ex, float(first[3]) - ez
+    radius = math.hypot(dx, dz)
+    if radius < .1:
+        raise RuntimeError("Move the first desktop away before adding another")
+    # Centre both panels on the same horizontal circle, independent of head yaw.
+    gap = .12
+    angle = (float(first[13]) / 2 + gap + float(second[13]) / 2) / radius
+    yaw = math.atan2(-dx, -dz) - angle
+    x, z = ex - radius * math.sin(yaw), ez - radius * math.cos(yaw)
+    sock.ask(f"place 2 {x:.5f} {first[2]} {z:.5f} {math.degrees(yaw):.4f} 0 0")
+    sock.ask(f"curve 2 {radius:.5f}")
+
+
+def select_screens(sock, action, ft):
+    if action == "both":
+        place_second_right(sock)
+    panel_action(sock, action, ft)
+    level_panel(sock, 1)
 
 
 def remember_screens(ft, action):
@@ -208,11 +233,10 @@ if __name__ == "__main__":
     sock = ft_layout.screens_socket()
     if action == "level":
         level_windows(sock, layout)
+    elif action in ("one", "both"):
+        select_screens(sock, action, ft_layout)
     elif action in PANEL_ACTIONS:
         panel_action(sock, action, ft_layout)
-        if action in ("one", "both"):
-            for panel in range(1, 2 if action == "one" else 3):
-                level_panel(sock, panel)
     elif action in ("hide", "show"):
         print(visibility(sock, action, layout))
     elif action in ("open", "center"):

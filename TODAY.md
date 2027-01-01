@@ -90,3 +90,7 @@ Reply **Height A pass** or **Height A, first reopen, screen 2 too high**. Includ
 ## Daily routine
 
 At the first work session each day add a dated section with up to three priorities, a usable outcome and the next test. Carry forward unresolved basics explicitly. Keep previous outcomes in [PROGRESS.md](PROGRESS.md). Use [ROADMAP.md](ROADMAP.md) for longer-term scope. A proposed daily list can change with the owner's plans.
+
+## 2027-01-01 · Second desktop
+
+Check Both screens from One screen. Verify desktop 2 appears on the right without moving desktop 1. Owner confirmation pending.
