@@ -25,6 +25,18 @@ ApplicationWindow {
         nameFilters: ["cutouts-busy"]
         showDirs: false
     }
+    Dialog {
+        id: headset
+        title: "Headset · Steam Link"
+        anchors.centerIn: parent
+        modal: true
+        standardButtons: Dialog.Ok
+        Label {
+            width: 370
+            wrapMode: Text.Wrap
+            text: "Confirm desktop sharing has stopped. On the iPad, open Steam Link and tap Start Playing. This shows your entire headset view."
+        }
+    }
     Shortcut { sequence: "Escape"; onActivated: window.close() }
     Shortcut { sequence: "Ctrl+F"; onActivated: search.forceActiveFocus() }
     ColumnLayout {
@@ -153,6 +165,22 @@ ApplicationWindow {
                     text: modelData[0]
                     onClicked: console.warn("framefix-panel-" + modelData[1])
                 }
+            }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Label { text: "iPad"; color: "#84ebcd"; Layout.fillWidth: true }
+            Button {
+                text: "Headset · Steam Link"
+                onClicked: { console.warn("framefix-cast-stop"); headset.open() }
+            }
+            Button {
+                text: "Desktop · Safari"
+                onClicked: console.warn("framefix-cast-start")
+            }
+            Button {
+                text: "Stop desktop"
+                onClicked: console.warn("framefix-cast-stop")
             }
         }
         Label {

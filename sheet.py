@@ -191,6 +191,12 @@ if __name__ == "__main__":
                     except OSError as error:
                         print(error, file=sys.stderr)
                     continue
+                if event in {"framefix-cast-start", "framefix-cast-stop"}:
+                    # Pairing and browser lifetime must never block other sheet commands.
+                    action = event.removeprefix("framefix-cast-")
+                    threading.Thread(target=subprocess.run, daemon=True,
+                                     args=([sys.executable, HERE / "cast/share.py", action],)).start()
+                    continue
                 if event == "framefix-occlusion-on":
                     threading.Thread(target=start_cutouts, daemon=True).start()
                     continue

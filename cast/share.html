@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Framefix · Private display</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1421;color:#edf4ff;font:18px system-ui}
+main{max-width:620px;margin:6vh auto;padding:24px}small{color:#84ebcd;letter-spacing:.13em}
+h1{font-size:32px}p{line-height:1.5;color:#bdcce0}strong{font:600 24px monospace;white-space:pre-line;overflow-wrap:anywhere}
+button,input{padding:14px 18px;font:inherit;border:0;border-radius:10px;margin:8px 0}
+input{width:100%}button{background:#84ebcd;color:#082a29;cursor:pointer}
+#stop{background:#462634;color:#ffc9d2}video{width:100vw;height:100dvh;object-fit:contain;background:black}
+body.live main{position:fixed;bottom:8px;right:12px;margin:0;padding:0}
+body.live main>*:not(#stop){display:none}
+</style>
+<video id="screen" autoplay muted playsinline hidden></video>
+<main>
+<small>FRAMEFIX　/　VIEW ONLY</small>
+<h1 id="title">Private display</h1>
+<p id="note">Preparing local connection…</p>
+<strong id="detail"></strong>
+<form hidden id="form"><input id="pin" inputmode="numeric" pattern="[0-9]{8}" placeholder="8-digit code" required autocomplete="off"><button>Pair iPad</button></form>
+<div><button hidden id="share">Codes match · Choose source</button></div>
+<button id="stop">Stop</button>
+</main>
+<script>
+const host = IS_HOST, el = id => document.getElementById(id);
+const video = el('screen'), note = el('note'), detail = el('detail');
+let token = location.hash.slice(1), pc, stream, ended = false, offer;
+history.replaceState(null, '', '/');
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+async function call(path, body = '') {
+  const r = await fetch(path, {method:'POST', headers:{'X-Pair':token}, body,
+    cache:'no-store', signal:AbortSignal.timeout(5000)});
+  if (!r.ok) throw Error('Pairing refused');
+  return r.json();
+}
+function stop(message = 'Sharing ended. Reopen Desktop in Framefix to pair again.') {
+  if (ended) return;
+  ended = true;
+  stream?.getTracks().forEach(track => track.stop());
+  pc?.close();
+  video.srcObject = null;
+  video.hidden = true;
+  document.body.classList.remove('live');
+  for (const id of ['form','share','stop']) el(id).hidden = true;
+  detail.textContent = '';
+  note.textContent = message;
+  if (host) call('/stop').catch(()=>{});
+}
+el('stop').onclick = () => stop();
+window.addEventListener('pagehide', () => stop());
+document.addEventListener('visibilitychange', () => {
+  if (!host && document.hidden && pc) stop();
+});
+function peer() {
+  pc = new RTCPeerConnection({iceServers:[]});
+  pc.onconnectionstatechange = () => {
+    if (['closed','failed','disconnected'].includes(pc.connectionState)) stop();
+    if (pc.connectionState === 'connected') {
+      clearTimeout(timeout);
+      if (host) {
+        detail.textContent = '';
+        note.textContent = 'Sharing video with one iPad. Stop before opening secrets.';
+      } else call('/connected').catch(()=>stop());
+    }
+  };
+  const timeout = setTimeout(() => stop('Connection timed out.'), 150000);
+}
+async function localSDP(desc) {
+  await pc.setLocalDescription(desc);
+  for (let i=0; i<100 && pc.iceGatheringState !== 'complete'; i++) await wait(60);
+  return pc.localDescription.sdp;
+}
+async function code(sdp) {
+  const bytes = await crypto.subtle.digest('SHA-256',new TextEncoder().encode(sdp));
+  return Array.from(new Uint8Array(bytes).slice(0,5), n=>n.toString(16).padStart(2,'0')).join('').toUpperCase();
+}
+async function control() {
+  el('title').textContent = 'Share with iPad';
+  while (!ended) {
+    const state = await call('/poll');
+    if (!state.offer) {
+      note.textContent = 'Open this address in Safari on the confirmed iPad (' + state.peer +
+        '). Private Wi-Fi only. The temporary local certificate is self-signed. Never install a profile.';
+      detail.textContent = state.url + '\nPairing code  ' + state.pin;
+    } else if (!offer) {
+      offer = state.offer;
+      detail.textContent = await code(offer);
+      note.textContent = 'Check this code on the iPad. If it differs, stop. Prefer Window for a terminal. Entire Screen includes other windows and notifications.';
+      el('share').hidden = false;
+    }
+    await wait(pc ? 2000 : 750);
+  }
+}
+el('share').onclick = async () => {
+  el('share').hidden = true;
+  try {
+    stream = await navigator.mediaDevices.getDisplayMedia({
+      video:{displaySurface:'window',frameRate:{ideal:15,max:24}},audio:false,
+      selfBrowserSurface:'exclude',systemAudio:'exclude',surfaceSwitching:'exclude'});
+    if (ended) { stream.getTracks().forEach(t=>t.stop()); return; }
+    const track = stream.getVideoTracks()[0];
+    track.onended = () => stop();
+    track.contentHint = 'detail';
+    if (track.getSettings().displaySurface !== 'window' &&
+        !confirm('This may show your entire desktop, including notifications. Share it?')) return stop();
+    peer();
+    await pc.setRemoteDescription({type:'offer',sdp:offer});
+    pc.addTrack(track,stream);
+    await call('/answer',await localSDP(await pc.createAnswer()));
+  } catch { stop('Capture cancelled or unavailable. Check the FrameTop window picker.'); }
+};
+el('form').onsubmit = async event => {
+  event.preventDefault();
+  el('form').hidden = true;
+  token = el('pin').value;
+  el('pin').value = '';
+  try {
+    peer();
+    pc.addTransceiver('video',{direction:'recvonly'});
+    pc.ontrack = e => {
+      video.srcObject = new MediaStream([e.track]);
+      video.hidden = false;
+      document.body.classList.add('live');
+      video.play().catch(()=>stop());
+    };
+    const sdp = await localSDP(await pc.createOffer());
+    token = (await call('/offer',sdp)).token;
+    detail.textContent = await code(sdp);
+    note.textContent = 'Compare on the Frame, then choose a window or desktop there.';
+    while (!ended) {
+      const state = await call('/poll');
+      if (state.answer) {
+        await pc.setRemoteDescription({type:'answer',sdp:state.answer});
+        return;
+      }
+      await wait(750);
+    }
+  } catch { stop('Pairing failed. Check the code and local network permission.'); }
+};
+if (host) control().catch(()=>stop());
+else {
+  note.textContent = 'Enter the one-time code shown on the Frame.';
+  el('form').hidden = false;
+}
+</script>
+</html>

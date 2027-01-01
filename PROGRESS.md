@@ -319,3 +319,9 @@ The active relay and pointer were running with the native Steam page. The startu
 ## 2027-01-01 · Second desktop
 
 Owner saw one desktop after Both screens. Live inspection found two revealed desktops only five degrees apart. Both screens now places free desktop 2 to the right before revealing it. Focused simulations passed. Live placement left desktop 1 unchanged and confirmed matching heights with about 67 degrees of separation. Physical menu check pending.
+
+## 2027-01-01 · Optional iPad view
+
+Owner saw the headset mirror when trying to read a stationary terminal. The observed Steam Link capture was VR. Commands now offers a separate direct browser share and a headset handoff. [Pairing and safety](cast/README.md). No automatic capture or compositor changes.
+
+Synthetic evidence includes peer filtering, role separation, replay refusal, lockout and stream interlock tests. Two headless Chromium profiles exchanged a generated video over loopback. Real Safari, portal source selection, stop latency and headset timing remain unverified. Owner check “Private display A” uses a harmless window first. Move your head and open a different window. The selected window alone should remain visible. Tap Stop and confirm capture ends. Report pass or the first mismatch without screenshots.

@@ -94,3 +94,7 @@ At the first work session each day add a dated section with up to three prioriti
 ## 2027-01-01 · Second desktop
 
 Check Both screens from One screen. Verify desktop 2 appears on the right without moving desktop 1. Owner confirmation pending.
+
+## 2027-01-01 · Private iPad display
+
+Keep compositor trials paused and verify desktop continuity. Test [Desktop in Commands](cast/README.md) with a harmless window on trusted Wi-Fi. Check isolation, legibility and stop behavior, then compare matched idle and sharing frame times. Keep Steam Link for headset viewing.
