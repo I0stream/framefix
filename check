@@ -33,6 +33,8 @@ g++ -std=c++17 -O2 -I"$root/hands/track" occlusion/alignment.cpp "$root/hands/tr
 if "$tmp/depth-test" /dev/null; then exit 1; fi
 mkdir "$tmp/floating"
 ./occlusion/prepare "$tmp/floating" "$root"
+g++ -std=c++17 -O2 -I"$tmp/floating" -I"$root/screens" -I"$root/screens/build/include" occlusion/grip.cpp "$tmp/floating/handcut.cpp" -o "$tmp/grip"
+"$tmp/grip"
 PYTHONPATH="$root/recorder" python3 occlusion/test_timing.py
 python3 mouse/test-sheet.py
 g++ -std=c++17 -O2 mouse/test.cpp -o "$tmp/edge-test"

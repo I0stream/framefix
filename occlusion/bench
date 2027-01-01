@@ -8,6 +8,10 @@ lib=/opt/steamvr/bin/linuxarm64
 tmp=$(mktemp -d)
 trap 'rm -rf -- "$tmp"' EXIT
 case "${1:-hands}" in
+  grip)
+    ./prepare "$tmp"
+    g++ -O2 -std=c++17 -I"$tmp" -I"$s" -I"$s/build/include" grip.cpp "$tmp/handcut.cpp" -o "$tmp/probe"
+    "$tmp/probe" ;;
   laptop)
     g++ -O2 -std=c++17 -I"$s" -I"$s/build/include" laptop.cpp "$s/handcut.cpp" -o "$tmp/probe"
     "$tmp/probe" ;;

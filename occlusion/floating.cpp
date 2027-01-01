@@ -5,6 +5,7 @@
 #include <chrono>
 #include "controllers.h"
 #include "test_laptop.h"
+#include "grip.h"
 
 int main(){
     handcut::Renderer r;
@@ -122,5 +123,35 @@ int main(){
         }
     }
     puts("Both controllers, gap, laptop, depth and tracking loss passed in both eyes");
+    // Sweep from the palm past the wrist to the bottom edge. The hand
+    // and controller observations can drop independently.
+    double head[3]{};
+    handcut::MatteParams params;
+    params.shape=handcut::MatteShape::Mesh;
+    pose.bPoseIsValid=true;
+    pose.mDeviceToAbsoluteTracking=Identity();
+    pose.mDeviceToAbsoluteTracking.m[1][3]=.11f;
+    pose.mDeviceToAbsoluteTracking.m[2][3]=-.6f;
+    for(int pass=0;pass<4;pass++){
+        handcut::Matte scene;
+        bool hand=pass<2, controller=pass==0 || pass==2;
+        if(hand) handcut::BuildMatte({grip()},{},head,params,scene);
+        if(controller) assert(framefix::append(scene,pose,"frame_controller_right"));
+        assert(handcut::Project(panel,scene,positions,eyes)==(hand || controller));
+        auto out=r.Composite(1,&b,68,b,eyes,{60,40,1280,720});
+        r.Finish();
+        out=r.Composite(1,&b,68,b,eyes,{60,40,1280,720});
+        assert(out);
+        glBindFramebuffer(GL_FRAMEBUFFER,out->fbo);
+        for(int eye:{0,1}){
+            unsigned char column[720][4]{};
+            glReadPixels(640+(eye?-26:26),0,1,720,GL_RGBA,GL_UNSIGNED_BYTE,column);
+            assert(glGetError()==GL_NO_ERROR);
+            assert(column[184][3]==(hand || controller?0:255));
+            for(int y=320;y<=666;y++) assert(column[y][3]==(hand?0:255));
+            if(hand) for(int y=184;y<320;y++) assert(column[y][3]==0);
+        }
+    }
+    puts("Continuous palm, wrist and forearm with independent tracking loss passed");
     r.DropPanel(1);
 }

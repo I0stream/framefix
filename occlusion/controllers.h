@@ -67,6 +67,11 @@ inline Shape load(bool right) {
     return result;
 }
 
+inline const Shape &controllerShape(bool right) {
+    static const Shape shapes[]={load(false),load(true)};
+    return shapes[right];
+}
+
 inline bool append(handcut::Matte &m, const vr::TrackedDevicePose_t &pose, const std::string &model) {
     if (!pose.bDeviceIsConnected || !pose.bPoseIsValid || pose.eTrackingResult!=vr::TrackingResult_Running_OK)
         return false;
@@ -74,9 +79,9 @@ inline bool append(handcut::Matte &m, const vr::TrackedDevicePose_t &pose, const
     if (!right && model!="frame_controller_left" && model!="{frame_controller}frame_controller_left") return false;
     const auto &t=pose.mDeviceToAbsoluteTracking.m;
     for (auto &row:t) for (float v:row) if (!std::isfinite(v)) return false;
-    static const Shape shapes[]={load(false),load(true)};
-    if (shapes[right][0].empty()) return false;
-    for (const auto &part:shapes[right]) {
+    const Shape &shape=controllerShape(right);
+    if (shape[0].empty()) return false;
+    for (const auto &part:shape) {
         handcut::Hull hull;
         hull.v.reserve(part.size());
         for (auto &p:part) {

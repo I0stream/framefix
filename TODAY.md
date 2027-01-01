@@ -1,5 +1,9 @@
 # Framefix daily work
 
+## 2026-12-31 · Grip continuity
+
+Check palm to forearm continuity across a window edge offline. Keep live compositor changes pending coordinated alignment, performance and rollback checks.
+
 ## 2026-12-31 · Physical controllers
 
 Check controller outlines, tracking loss and laptop coexistence offline. Keep Steam overlays unchanged. Resolve first-use model load before live trials.

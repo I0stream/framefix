@@ -1,5 +1,11 @@
 # Framefix verification log
 
+## 2026-12-31 · Grip continuity
+
+Owner observation at 0:07 of a headset recording shows a virtual controller over a window while the hand disappears at the lower edge. Expected continuous hand and forearm visibility. Cutouts were off at the separate status check. The recording does not establish tracking failure.
+
+Reproduced a separate 18 cm forearm limit with synthetic input. Experimental mesh now extends well-tracked fitted stereo arms and prepares controller shapes before interactive rendering. Corrected the test to use inferred elbows. Offscreen stereo palm-to-arm continuity, independent tracking loss, laptop and controller checks passed. Physical alignment, motion and performance unverified.
+
 ## 2026-12-31 · Physical controllers
 
 Owner wants natural controller visibility through windows. Maximum sampled inward error of convex parts fell from 5.53 to 2.70 mm on local models. Synthetic stereo projection measured 19.06 µs median and 20.10 µs p95. Model preparation took 15.71 ms and needs to move outside interactive rendering before deployment. Offscreen GPU checks passed for both controllers alongside the laptop, solid gaps, depth rejection and tracking loss. No live alignment or overlay changes.

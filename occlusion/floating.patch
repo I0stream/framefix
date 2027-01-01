@@ -103,6 +103,9 @@
 +        const handcut::Output *out = cut && CutterReady() ? g_cutter.Composite(i, s.key, s.frames, s.buf, spots, crop) : nullptr;
 @@ -3550,0 +3563 @@
 +            if (s.floating) ApplyCrop(s);
+@@ -5864,0 +5878,2 @@
++    // Prepare both models before the first interactive frame.
++    (void)framefix::controllerShape(false);
 @@ -6942 +6955,6 @@
 -            auto at = [&] { s.ToBuffer(ev.data.mouse.x, ev.data.mouse.y, &e.x, &e.y); };
 +            auto at = [&] {
@@ -111,3 +114,16 @@
 +                    e.y = s.cropY + s.cropH - ev.data.mouse.y;
 +                } else s.ToBuffer(ev.data.mouse.x, ev.data.mouse.y, &e.x, &e.y);
 +            };
+--- handcut.cpp
++++ handcut.cpp
+@@ -506,3 +506,2 @@
+-        // the forearm: a stub of a tapered tube from the wrist toward the elbow (flatter than
+-        // round). A stub, as the capsules' (16 cm): the elbow is a guess (13-15 degrees off in
+-        // the forearm probe), and a longer piece costs a bigger redraw for little.
++        // Only extend the tapered forearm for a plausible fitted stereo estimate.
++        // The elbow is inferred, so keep the short fallback for weak observations.
+@@ -513 +512,3 @@
+-        len = std::min(len, 0.18 * k);
++        const bool reliable = h.fit && h.stereo && h.hasElbow && h.confidence >= .8f &&
++                              len >= .18 && len <= .36;
++        len = std::min(len, reliable ? std::min(.26, .24 * k) : .18 * k);
